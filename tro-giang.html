@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Trợ giảng ghi phiếu – Ms. Minh Thư</title>
+<title>Đăng nhập Phiếu học tập – Ms. Minh Thư</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico?v=202611021041"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#1F4D1A">
@@ -38,8 +38,8 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(44,
 <div class="wrap">
  <div class="top">
   <img src="logo.png" alt="">
-  <h1>Ghi phiếu học tập</h1>
-  <p>Dành cho trợ giảng · Tiếng Anh Ms. Minh Thư</p>
+  <h1>Phiếu học tập</h1>
+  <p>Tiếng Anh Ms. Minh Thư · Grow with English</p>
  </div>
  <form class="card" id="f" autocomplete="on">
   <h2>Đăng nhập</h2>
@@ -51,32 +51,36 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(44,
   <button class="go" id="go">Đăng nhập</button>
   <div class="msg" id="msg"></div>
  </form>
- <p class="note">Sau khi đăng nhập, bạn chỉ thấy 3 mục: Nhập phiếu · Học sinh · Phiếu đã lưu.<br>Quên mật khẩu? Nhắn cô Minh Thư 0966.101.957 (Zalo) để cấp lại.</p>
+ <p class="note">Tài khoản trợ giảng dùng được 3 mục: Nhập phiếu · Học sinh · Phiếu đã lưu.<br>Quên mật khẩu? Nhắn cô Minh Thư 0966.101.957 (Zalo) để cấp lại.</p>
 </div>
-<script src="sync.js?v=202611271800"></script>
+<script src="sync.js?v=202611281000"></script>
 <script>
 const $=s=>document.querySelector(s), msg=$('#msg');
 const cur=(()=>{try{return JSON.parse(localStorage.getItem('gwe-tg')||'null');}catch(e){return null;}})();
 const hasCode=(()=>{try{return localStorage.getItem('gwe-sync-code')||'';}catch(e){return '';}})();
-if(cur&&/^tg:/.test(hasCode)&&!/het=1/.test(location.search))location.replace('index.html');
-if(/het=1/.test(location.search)){msg.textContent='Phiên đăng nhập đã hết – vui lòng đăng nhập lại.';}
+// quay về đúng trang đã mở (index / khảo từ / báo cáo); chỉ nhận tên file .html trong cùng thư mục
+const ve=(()=>{const v=new URLSearchParams(location.search).get('ve')||'';return /^[a-z0-9-]+\.html$/i.test(v)&&v!=='tro-giang.html'?v:'index.html';})();
+if(cur&&/^tg:/.test(hasCode)&&!/het=1/.test(location.search))location.replace(ve);
+if(/het=1/.test(location.search)){msg.textContent='Vui lòng đăng nhập bằng tài khoản cô Minh Thư cấp.';}
 $('#eye').onclick=()=>{const p=$('#p');p.type=p.type==='password'?'text':'password';$('#eye').textContent=p.type==='password'?'Hiện':'Ẩn';};
 $('#f').onsubmit=async e=>{e.preventDefault();
   const user=$('#u').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('#p').value;
   if(!user||!pw)return;
-  // máy đang dùng mã nhóm của cô → hỏi trước khi chuyển sang tài khoản trợ giảng
-  if(hasCode&&!/^tg:/.test(hasCode)&&!confirm('Máy này đang dùng mã nhóm của cô Minh Thư (đầy đủ chức năng).\nĐăng nhập trợ giảng sẽ chuyển máy này sang chế độ chỉ 3 mục. Tiếp tục?'))return;
   $('#go').disabled=true;msg.className='msg';msg.textContent='Đang kiểm tra…';
   try{
     const r=await syncCall({action:'tgLogin',user,pw});
     if(!r.ok){msg.textContent=r.code==='locked'?'Sai quá nhiều lần – thử lại sau 15 phút.':r.code==='off'?'Tài khoản đang bị tắt – liên hệ cô Minh Thư.':
       r.code==='wrong'?'Sai tên đăng nhập hoặc mật khẩu.':'Máy chủ chưa sẵn sàng – báo cô Minh Thư giúp nhé.';$('#go').disabled=false;return;}
-    // đổi người dùng trên cùng máy → xoá dữ liệu cũ trong máy, kéo lại từ Sheet
-    if(!cur||cur.user!==r.user)['gwe-phieu-hoc-tap-v1','gwe-sync-del-phieu','gwe-sync-known-phieu'].forEach(k=>{try{if(/^tg:/.test(hasCode)||!hasCode)localStorage.removeItem(k);}catch(e){}});
+    const role=r.role==='co'?'co':'tg';
+    // máy đang dùng mã nhóm/tài khoản của cô mà đăng nhập trợ giảng → hỏi trước (máy sẽ chỉ còn 3 mục)
+    const wasCo=(hasCode&&!/^tg:/.test(hasCode))||(cur&&cur.role==='co');
+    if(role==='tg'&&wasCo&&!confirm('Máy này đang dùng tài khoản của cô Minh Thư (đầy đủ chức năng).\nĐăng nhập trợ giảng sẽ chuyển máy này sang chế độ chỉ 3 mục. Tiếp tục?')){$('#go').disabled=false;msg.textContent='';return;}
+    // trợ giảng đổi người trên cùng máy → xoá dữ liệu phiếu cũ trong máy, kéo lại từ Sheet (máy cô thì giữ nguyên)
+    if(role==='tg'&&!wasCo&&(!cur||cur.user!==r.user))['gwe-phieu-hoc-tap-v1','gwe-sync-del-phieu','gwe-sync-known-phieu'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     localStorage.setItem('gwe-sync-code',r.token);
-    localStorage.setItem('gwe-tg',JSON.stringify({user:r.user,ten:r.ten}));
-    msg.className='msg ok';msg.textContent='Xin chào '+r.ten+'! Đang mở trang ghi phiếu…';
-    location.replace('index.html');
+    localStorage.setItem('gwe-tg',JSON.stringify({user:r.user,ten:r.ten,role}));
+    msg.className='msg ok';msg.textContent='Xin chào '+r.ten+'! Đang mở trang…';
+    location.replace(ve);
   }catch(err){msg.textContent='Chưa kết nối được (mất mạng?) – thử lại nhé.';$('#go').disabled=false;}
 };
 </script>

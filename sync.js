@@ -26,15 +26,20 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
     }
     if (/^tg/.test(d.action)) { // tài khoản trợ giảng (giống Apps Script, mật khẩu để nguyên vì chỉ là thử)
       const T = srv.__tg = srv.__tg || {}, u = String(d.user || '').toLowerCase().replace(/\s+/g, ''), done = o => { localStorage.setItem(DEMO_KEY, JSON.stringify(srv)); return Promise.resolve(o); };
+      const lastCo = k => { const c = Object.keys(T).filter(x => T[x].role === 'co' && T[x].on); return c.length === 1 && c[0] === k; };
       if (d.action === 'tgLogin') { const a = T[u]; if (!a || a.pw !== d.pw) return done({ ok: false, code: 'wrong' }); if (!a.on) return done({ ok: false, code: 'off' });
-        return done({ ok: true, user: u, ten: a.ten, token: 'tg:' + u + ':' + '0'.repeat(32) }); }
-      if (d.action === 'tgList') return done({ ok: true, items: Object.keys(T).map(k => ({ user: k, ten: T[k].ten, on: T[k].on, at: T[k].at })) });
+        return done({ ok: true, user: u, ten: a.ten, role: a.role, token: 'tg:' + u + ':' + '0'.repeat(32) }); }
+      if (d.action === 'tgList') return done({ ok: true, items: Object.keys(T).map(k => ({ user: k, ten: T[k].ten, on: T[k].on, at: T[k].at, role: T[k].role })) });
       if (d.action === 'tgSave') { const a = T[u]; if (!a && String(d.pw || '').length < 6) return done({ ok: false, error: 'Mật khẩu cần ít nhất 6 ký tự.' });
-        T[u] = { ten: d.ten || (a && a.ten) || u, pw: d.pw || (a && a.pw), on: d.on !== false, at: a ? a.at : new Date().toISOString() }; return done({ ok: true }); }
-      if (d.action === 'tgDel') { delete T[u]; return done({ ok: true }); }
+        const role = d.role || (a && a.role) || 'tg';
+        if (a && (d.on === false || role !== 'co') && lastCo(u)) return done({ ok: false, error: 'Đây là tài khoản Cô duy nhất – tạo thêm 1 tài khoản Cô khác trước rồi mới tắt/đổi quyền.' });
+        T[u] = { ten: d.ten || (a && a.ten) || u, pw: d.pw || (a && a.pw), on: d.on !== false, at: a ? a.at : new Date().toISOString(), role }; return done({ ok: true }); }
+      if (d.action === 'tgDel') { if (lastCo(u)) return done({ ok: false, error: 'Đây là tài khoản Cô duy nhất – không xoá được.' }); delete T[u]; return done({ ok: true }); }
     }
     if (d.action === 'pull') {
-      const tg = /^tg:([^:]+):/.exec(getCode()); if (tg) { const a = (srv.__tg || {})[tg[1]]; if (!a || !a.on) return Promise.resolve({ ok: false, code: 'badcode' }); }
+      const T = srv.__tg || {}, tg = /^tg:([^:]+):/.exec(getCode());
+      if (tg) { const a = T[tg[1]]; if (!a || !a.on) return Promise.resolve({ ok: false, code: 'badcode' }); }
+      else if (Object.values(T).some(a => a.role === 'co' && a.on)) return Promise.resolve({ ok: false, code: 'badcode' }); // đã có tài khoản Cô → mã nhóm trần hết dùng
       const data = {}; Object.keys(srv).forEach(k => { if (k.indexOf('__') !== 0) data[k] = Object.values(srv[k]); });
       return Promise.resolve({ ok: true, data });
     }
@@ -72,13 +77,10 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
       run(true);
     };
     function show(s, txt) { state = s; btn.dataset.s = s; btn.textContent = txt; }
+    // Từ 28/11/2026: không nhập mã nhóm nữa – mọi máy đăng nhập bằng tài khoản ở tro-giang.html
     function askCode() {
-      if (window.TG_MODE) { // máy trợ giảng: không nhập mã nhóm, đăng nhập lại bằng tài khoản
-        alert('Phiên đăng nhập trợ giảng đã hết (cô đã đổi mật khẩu hoặc tắt tài khoản). Vui lòng đăng nhập lại.');
-        location.href = 'tro-giang.html?het=1'; return;
-      }
-      const c = (prompt('Nhập MÃ NHÓM cô Minh Thư đưa (chỉ cần nhập 1 lần trên máy này):', getCode()) || '').trim();
-      if (!c) return; setCode(c); run(true);
+      const ve = (location.pathname.split('/').pop() || 'index.html');
+      location.href = 'tro-giang.html?het=1&ve=' + encodeURIComponent(ve);
     }
     const hhmm = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
@@ -126,7 +128,7 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
     }
 
     async function run(manual) {
-      if (SYNC_URL && !getCode()) { show('nocode', '🔑 Nhập mã nhóm'); if (manual) askCode(); return; }
+      if (SYNC_URL && !getCode()) { show('nocode', '🔑 Đăng nhập'); askCode(); return; }
       if (running) { again = true; return; }
       running = true; show('busy', '⏳ Đang đồng bộ…');
       try {
@@ -148,8 +150,7 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
         show('ok', (SYNC_URL ? '☁️ Đã đồng bộ ' : '🧪 Chế độ thử · ') + hhmm(lastOk));
         if (manual) toast(n ? `Đã gửi ${n} thay đổi lên Sheet` : 'Dữ liệu đã khớp với Sheet chung');
       } catch (e) {
-        if (e && e.code === 'badcode' && window.TG_MODE) { setCode(''); show('badcode', '🔑 Đăng nhập lại'); askCode(); }
-        else if (e && e.code === 'badcode') { setCode(''); show('badcode', '🔑 Sai mã nhóm'); if (manual) toast('Sai mã nhóm – bấm nút 🔑 để nhập lại'); }
+        if (e && e.code === 'badcode') { setCode(''); try { localStorage.removeItem('gwe-tg'); } catch (x) {} show('badcode', '🔑 Đăng nhập lại'); askCode(); }
         else { const n = pendingList().n; show('err', n ? `⚠️ ${n} thay đổi chờ gửi` : '⚠️ Chưa nối được Sheet');
           if (manual) toast('Chưa gửi được (mất mạng?) – phiếu vẫn lưu trong máy, có mạng web tự gửi lại'); console.warn(e); }
       } finally {
