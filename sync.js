@@ -29,19 +29,27 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
       const lastCo = k => { const c = Object.keys(T).filter(x => T[x].role === 'co' && T[x].on); return c.length === 1 && c[0] === k; };
       if (d.action === 'tgLogin') { const a = T[u]; if (!a || a.pw !== d.pw) return done({ ok: false, code: 'wrong' }); if (!a.on) return done({ ok: false, code: 'off' });
         return done({ ok: true, user: u, ten: a.ten, role: a.role, token: 'tg:' + u + ':' + '0'.repeat(32) }); }
-      if (d.action === 'tgList') return done({ ok: true, items: Object.keys(T).map(k => ({ user: k, ten: T[k].ten, on: T[k].on, at: T[k].at, role: T[k].role })) });
+      if (d.action === 'tgList') return done({ ok: true, items: Object.keys(T).map(k => ({ user: k, ten: T[k].ten, on: T[k].on, at: T[k].at, role: T[k].role, hs: T[k].hs || [] })) });
       if (d.action === 'tgSave') { const a = T[u]; if (!a && String(d.pw || '').length < 6) return done({ ok: false, error: 'Mật khẩu cần ít nhất 6 ký tự.' });
         const role = d.role || (a && a.role) || 'tg';
         if (a && (d.on === false || role !== 'co') && lastCo(u)) return done({ ok: false, error: 'Đây là tài khoản Cô duy nhất – tạo thêm 1 tài khoản Cô khác trước rồi mới tắt/đổi quyền.' });
-        T[u] = { ten: d.ten || (a && a.ten) || u, pw: d.pw || (a && a.pw), on: d.on !== false, at: a ? a.at : new Date().toISOString(), role }; return done({ ok: true }); }
+        T[u] = { ten: d.ten || (a && a.ten) || u, pw: d.pw || (a && a.pw), on: d.on !== false, at: a ? a.at : new Date().toISOString(), role, hs: Array.isArray(d.hs) ? d.hs : ((a && a.hs) || []) }; return done({ ok: true }); }
       if (d.action === 'tgDel') { if (lastCo(u)) return done({ ok: false, error: 'Đây là tài khoản Cô duy nhất – không xoá được.' }); delete T[u]; return done({ ok: true }); }
     }
-    if (d.action === 'pull') {
-      const T = srv.__tg || {}, tg = /^tg:([^:]+):/.exec(getCode());
-      if (tg) { const a = T[tg[1]]; if (!a || !a.on) return Promise.resolve({ ok: false, code: 'badcode' }); }
+    const T = srv.__tg || {}, tgm = /^tg:([^:]+):/.exec(getCode()), acc = tgm ? T[tgm[1]] : null;
+    if (d.action === 'pull' || d.action === 'push') {
+      if (tgm) { if (!acc || !acc.on) return Promise.resolve({ ok: false, code: 'badcode' }); }
       else if (Object.values(T).some(a => a.role === 'co' && a.on)) return Promise.resolve({ ok: false, code: 'badcode' }); // đã có tài khoản Cô → mã nhóm trần hết dùng
-      const data = {}; Object.keys(srv).forEach(k => { if (k.indexOf('__') !== 0) data[k] = Object.values(srv[k]); });
+    }
+    const isTg = acc && acc.role !== 'co', S = {}; if (isTg) (acc.hs || []).forEach(id => S[id] = 1);
+    if (d.action === 'pull') {
+      const data = {}; Object.keys(srv).forEach(k => { if (k.indexOf('__') !== 0) data[k] = Object.values(srv[k]).filter(r => !isTg || (!r.deleted && (k === 'students' ? S[r.id] : S[r.studentId]))); });
       return Promise.resolve({ ok: true, data });
+    }
+    if (isTg) { // trợ giảng: chỉ sửa HS được giao; HS mới tự giao
+      const it = d.items || {}, ex = k => (srv[k] || {});
+      it.students = (it.students || []).filter(r => { if (S[r.id]) return true; const o = ex('students')[r.id]; if (!r.deleted && (!o || o.deleted)) { S[r.id] = 1; acc.hs = (acc.hs || []).concat(r.id); return true; } return false; });
+      Object.keys(it).forEach(k => { if (k !== 'students') it[k] = it[k].filter(r => { const o = ex(k)[r.id]; if (o && !o.deleted && !S[o.studentId]) return false; return r.deleted ? true : !!S[r.studentId]; }); });
     }
     let saved = 0;
     Object.keys(d.items || {}).forEach(k => {
@@ -66,6 +74,7 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
     try { known = JSON.parse(localStorage.getItem(KNOWN_KEY) || '{}'); } catch (e) {}
     const keep = () => { try { localStorage.setItem(DEL_KEY, JSON.stringify(dels)); localStorage.setItem(KNOWN_KEY, JSON.stringify(known)); } catch (e) {} };
     let running = false, again = false, timer = null, state = 'idle', lastOk = 0, pulled = false;
+    let PRUNE = false; try { const a = JSON.parse(localStorage.getItem('gwe-tg') || 'null'); PRUNE = !!(a && a.role !== 'co'); } catch (e) {}
 
     /* ---------- nút trạng thái trên đầu trang ---------- */
     const btn = document.createElement('button');
@@ -101,7 +110,7 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
     function merge(data) {
       let changed = false;
       opts.cols.forEach(col => {
-        const remote = data[col] || [], kn = known[col] = {};
+        const remote = data[col] || [], prev = known[col] || {}, kn = known[col] = {};
         let arr = opts.get(col).slice();
         remote.forEach(r => {
           kn[r.id] = r.updated || 0;
@@ -118,6 +127,12 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
           }
           if (r.updated > (l.updated || 0)) { arr[i] = r; changed = true; }
         });
+        // máy trợ giảng: HS cô thôi giao (đã từng đồng bộ mà Sheet không gửi về nữa) → bỏ khỏi máy; bản đang sửa chưa gửi thì giữ
+        if (PRUNE) {
+          const rid = {}; remote.forEach(r => rid[r.id] = 1);
+          const n0 = arr.length; arr = arr.filter(x => rid[x.id] || !(x.id in prev) || (x.updated || 0) > prev[x.id]);
+          if (arr.length !== n0) changed = true;
+        }
         opts.set(col, arr);
       });
       return changed;

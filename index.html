@@ -12,9 +12,13 @@ window.ACC=(()=>{try{return JSON.parse(localStorage.getItem('gwe-tg')||'null');}
 window.TG_MODE=ACC&&ACC.role!=='co'?ACC:null; // tài khoản Cô (role co) = đầy đủ chức năng
 if(window.TG_MODE)document.documentElement.classList.add('tg');</script>
 <style>
-html.tg nav.tabs [data-v=caidat],html.tg #navLich,html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCard{display:none!important}
+html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCard,html.tg .co-only,html.tg #nuocBox,html.tg #lPrep [data-plan]{display:none!important}
 .tg-who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:#2C6424;font-weight:600}
 .tg-who button{border:1px solid #d9b9a3;background:#fff;color:#B4501C;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tg-who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.tg-who .sm{display:none}
+@media(max-width:640px){.tg-who{gap:4px;font-size:12px}.tg-who .nm{max-width:90px}.tg-who .rl{display:none}.tg-who button{padding:3px 8px;font-size:12px;white-space:nowrap}}
+@media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link rel="stylesheet" href="style.css?v=202611271400">
@@ -311,14 +315,14 @@ html.tg nav.tabs [data-v=caidat],html.tg #navLich,html.tg #navPlan,html.tg #navC
 
 <!-- ================= CÀI ĐẶT ================= -->
 <section class="view" id="v-caidat">
- <div class="card">
+ <div class="card co-only">
   <h3>Sao lưu dữ liệu</h3>
   <p class="hint">Học sinh và phiếu đã lưu được gửi lên <b>Google Sheet chung</b> (nút ☁️ góc trên) – máy nào mở trang này cũng thấy. Bản sao lưu .json dưới đây để dự phòng.</p>
   <div class="btns"><button class="btn" id="bExport">⬇️ Tải bản sao lưu (.json)</button>
    <label class="btn g">⬆️ Khôi phục từ file<input type="file" id="fImport" accept=".json" hidden></label></div>
   <p class="hint" id="backupInfo"></p>
  </div>
- <div class="card">
+ <div class="card co-only">
   <h3>Chuyển danh sách học sinh sang máy khác</h3>
   <p class="hint">Chỉ chuyển danh sách HS (tên, lớp, số buổi), không đụng tới phiếu đã lưu ở máy kia. Máy laptop: bấm nút dưới → gửi file vào Zalo "Cloud của tôi". Điện thoại: mở file trong Zalo, lưu về máy → vào trang này → "Khôi phục từ file" → chọn file. HS trùng tên được cập nhật, HS mới được thêm vào.</p>
   <div class="btns"><button class="btn" id="bExportHS">📤 Xuất danh sách HS</button></div>
@@ -349,6 +353,13 @@ html.tg nav.tabs [data-v=caidat],html.tg #navLich,html.tg #navPlan,html.tg #navC
   <div class="btns"><button class="btn" id="tgSave">➕ Tạo / cập nhật tài khoản</button></div>
   <div id="tgMsg" class="hint"></div>
   <div class="tbl-wrap"><table class="list" id="tgTable"></table></div>
+  <div id="tgHsBox" style="display:none;margin-top:12px;border:1.5px solid #CFE3C4;border-radius:12px;padding:12px;background:#F6FBF3">
+   <b id="tgHsTitle"></b>
+   <p class="hint" style="margin:4px 0 8px">Tick các em giao cho trợ giảng này. Máy trợ giảng chỉ nhận thông tin, phiếu, lịch của các em được tick (cập nhật ≤1 phút). Em trợ giảng tự thêm mới sẽ tự được giao.</p>
+   <input type="text" id="tgHsFind" placeholder="🔍 Tìm tên hoặc lớp…" autocomplete="off">
+   <div id="tgHsList" style="max-height:320px;overflow:auto;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px"></div>
+   <div class="btns"><button class="btn" id="tgHsSave">💾 Lưu danh sách</button><button class="btn g" id="tgHsClose">Đóng</button><span class="hint" id="tgHsCount"></span></div>
+  </div>
  </div>
 </section>
 
@@ -373,7 +384,7 @@ html.tg nav.tabs [data-v=caidat],html.tg #navLich,html.tg #navPlan,html.tg #navC
 <script src="ngu-phap-unit.js?v=202611171400"></script>
 <script src="lo-trinh-unit.js?v=202611172130"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="sync.js?v=202611281000"></script>
+<script src="sync.js?v=202611281400"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -1110,7 +1121,7 @@ let lich={on:false,days:{}}; // days[sid] = {0:'ca 1', 3:''} – 0 = Thứ 2 …
 try{const s=localStorage.getItem(LKEY);if(s)lich={...lich,...JSON.parse(s)};}catch(e){}
 const saveLich=()=>{try{localStorage.setItem(LKEY,JSON.stringify(lich));}catch(e){}};
 // mở trang với đuôi #lich một lần → máy này hiện tab Lịch học
-if(window.TG_MODE)lich.on=false; // máy trợ giảng: không có Lịch/Lộ trình/Chăm sóc PH
+if(window.TG_MODE)lich.on=true; // máy trợ giảng: có Lịch học (chỉ HS được giao), KHÔNG có Lộ trình/Chăm sóc PH (ẩn bằng CSS html.tg)
 else if(location.hash==='#lich'&&!lich.on){lich.on=true;saveLich();}
 if(lich.on)$('#navLich').style.display='';
 // 🥤 Uống nước – mỗi HS 1 tháng 1 lần; lich.nuoc[sid] = ['2026-11-18', …] (chỉ máy cô)
@@ -1126,9 +1137,9 @@ window.renderNuoc=()=>{
 };
 // nhãn ở tab Học sinh: em đã uống trong tháng này (bấm để bỏ nếu tích nhầm)
 const nuocThang=id=>{const m=today().slice(0,7);return ((lich.nuoc||{})[id]||[]).filter(x=>x.slice(0,7)===m);};
-window.nuocTag=s=>{if(!lich.on)return '';const l=nuocThang(s.id);
+window.nuocTag=s=>{if(!lich.on||window.TG_MODE)return '';const l=nuocThang(s.id);
   return l.length?`<div><button type="button" class="kt-tag nuoc" data-a="nuoc" data-id="${s.id}" title="Bấm để bỏ nếu tích nhầm">🥤 Đã uống nước ${l.map(x=>{const[dd,mm]=dmy(x);return dd+'/'+mm;}).join(', ')}</button></div>`:'';};
-window.nuocSum=()=>{if(!lich.on)return '';const n=db.students.filter(s=>nuocThang(s.id).length).length;
+window.nuocSum=()=>{if(!lich.on||window.TG_MODE)return '';const n=db.students.filter(s=>nuocThang(s.id).length).length;
   return `<div style="margin-top:4px"><b>🥤 Uống nước tháng ${+today().slice(5,7)}:</b> <span class="kt-tag nuoc">${n}/${db.students.length} em đã uống</span> <span class="hint">– mỗi em 1 tháng 1 lần; em đã uống thì ô tích ở Nhập phiếu tự ẩn.</span></div>`;};
 window.nuocUndo=s=>{if(!confirm('Bỏ dấu đã uống nước tháng này của '+s.name+'?'))return;const m=today().slice(0,7);
   lich.nuoc[s.id]=(lich.nuoc[s.id]||[]).filter(x=>x.slice(0,7)!==m);if(!lich.nuoc[s.id].length)delete lich.nuoc[s.id];saveLich();renderStudents();renderNuoc();};
@@ -1739,7 +1750,7 @@ window.addEventListener('load',preRender);
 /* ---------- Tài khoản đang đăng nhập: tên + Đăng xuất trên đầu trang ---------- */
 if(window.ACC){
   const tg=!!window.TG_MODE,w=document.createElement('div');w.className='tg-who';
-  w.innerHTML=`👤 ${esc(ACC.ten||ACC.user)}${tg?'':' <span style="font-weight:500;color:#888">(Cô)</span>'} <button type="button" id="tgOut">Đăng xuất</button>`;
+  w.innerHTML=`<span class="nm" title="${esc(ACC.ten||ACC.user)}">👤 ${esc(ACC.ten||ACC.user)}</span>${tg?'':' <span class="rl" style="font-weight:500;color:#888">(Cô)</span>'} <button type="button" id="tgOut" title="Đăng xuất ${esc(ACC.ten||ACC.user)}"><span class="lg">Đăng xuất</span><span class="sm">👤 Thoát</span></button>`;
   $('header.app').insertBefore(w,$('header.app .sync-btn'));
   $('#tgOut').onclick=async()=>{
     if(!confirm('Đăng xuất tài khoản trên máy này?'))return;
@@ -1763,7 +1774,8 @@ window.tgLoad=async()=>{if(window.TG_MODE)return;
     msg.innerHTML=hasCo?'🔒 Đã bật đăng nhập bằng tài khoản – mã nhóm không còn dùng để vào trang.'
       :'🔓 Chưa có tài khoản <b>Cô (quản lý)</b> → máy nào có mã nhóm vẫn vào được. Tạo tài khoản Cô cho mình để chặn các máy cũ.';
     tb.innerHTML=tgItems.length?'<tr><th>Tên</th><th>Đăng nhập</th><th>Quyền</th><th>Trạng thái</th><th></th></tr>'+tgItems.map(a=>`<tr><td><b>${esc(a.ten)}</b></td><td>${esc(a.user)}</td>
-      <td>${a.role==='co'?'<b style="color:#B4501C">Cô (quản lý)</b>':'Trợ giảng'}</td>
+      <td>${a.role==='co'?'<b style="color:#B4501C">Cô (quản lý)</b><div class="hint">tất cả HS</div>':`Trợ giảng<div><button class="btn" data-tg="hs" data-u="${esc(a.user)}" style="padding:3px 9px;font-size:13px;margin-top:4px">👩‍🎓 Học sinh phụ trách (${(a.hs||[]).filter(id=>stu(id)).length})</button></div>
+        <div class="hint">${(a.hs||[]).map(id=>stu(id)).filter(Boolean).map(s=>esc(s.name)).join(', ')||'chưa giao em nào'}</div>`}</td>
       <td>${a.on?'<span style="color:#2E7D32">● Đang dùng</span>':'<span style="color:#999">○ Đã tắt</span>'}</td>
       <td style="white-space:nowrap"><button class="btn g" data-tg="pw" data-u="${esc(a.user)}" style="padding:5px 9px">🔑 Đổi mật khẩu</button>
       <button class="btn g" data-tg="on" data-u="${esc(a.user)}" style="padding:5px 9px">${a.on?'⏸ Tắt':'▶ Bật'}</button>
@@ -1789,7 +1801,22 @@ $('#tgSave').onclick=async()=>{const ten=$('#tgTen').value.trim(),user=$('#tgUse
         if(r.ok&&r.role!=='co'){alert('⚠️ Máy chủ chưa có bản Apps Script mới nên tài khoản vừa tạo chưa có quyền Cô.\nCô dán file quan-ly-hs.gs mới → Triển khai phiên bản mới, rồi bấm 🔑 Đổi mật khẩu tài khoản này, chọn Quyền "Cô (quản lý)" và lưu lại.');return;}
         if(r.ok){localStorage.setItem('gwe-sync-code',r.token);localStorage.setItem('gwe-tg',JSON.stringify({user:r.user,ten:r.ten,role:'co'}));
           alert('Đã bật đăng nhập bằng tài khoản. Máy này đã tự đăng nhập bằng "'+user+'".\nCác máy/trình duyệt khác của cô: mở link '+TG_LINK+' và đăng nhập bằng tài khoản này.');location.reload();}}catch(e){}}}};
+// giao HS cho trợ giảng: tick chọn → tgSave {hs:[id…]}
+let tgHsUser=null,tgHsSel={};
+const tgHsDraw=()=>{const q=$('#tgHsFind').value.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase().trim();
+  const bd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase();
+  const kh=s=>{const m=String(s.cls||'').match(/\d+/);return m?+m[0]:99;};
+  const list=db.students.slice().sort((a,b)=>(tgHsSel[b.id]?1:0)-(tgHsSel[a.id]?1:0)||kh(a)-kh(b)||a.name.localeCompare(b.name,'vi')).filter(s=>!q||bd(s.name+' '+s.cls).includes(q));
+  $('#tgHsList').innerHTML=list.map(s=>`<label style="display:flex;gap:6px;align-items:center;font-size:14px;padding:3px 0"><input type="checkbox" data-hs="${s.id}" ${tgHsSel[s.id]?'checked':''}> ${esc(s.name)}${s.cls?' <span class="hint">– '+esc(s.cls)+'</span>':''}</label>`).join('')||'<span class="hint">Không có em nào khớp</span>';
+  $('#tgHsCount').textContent='Đã chọn '+Object.keys(tgHsSel).length+' em';};
+$('#tgHsFind').oninput=tgHsDraw;
+$('#tgHsList').onchange=e=>{const c=e.target.closest('[data-hs]');if(!c)return;if(c.checked)tgHsSel[c.dataset.hs]=1;else delete tgHsSel[c.dataset.hs];$('#tgHsCount').textContent='Đã chọn '+Object.keys(tgHsSel).length+' em';};
+$('#tgHsClose').onclick=()=>{$('#tgHsBox').style.display='none';tgHsUser=null;};
+$('#tgHsSave').onclick=async()=>{const a=tgItems.find(x=>x.user===tgHsUser);if(!a)return;
+  if(await tgDo({action:'tgSave',user:a.user,ten:a.ten,on:a.on,hs:Object.keys(tgHsSel)},'Đã lưu: '+a.ten+' phụ trách '+Object.keys(tgHsSel).length+' em'))$('#tgHsBox').style.display='none';};
 $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)return;const a=tgItems.find(x=>x.user===b.dataset.u);if(!a)return;
+  if(b.dataset.tg==='hs'){tgHsUser=a.user;tgHsSel={};(a.hs||[]).forEach(id=>{if(stu(id))tgHsSel[id]=1;});$('#tgHsTitle').textContent='👩‍🎓 Học sinh do '+a.ten+' ('+a.user+') phụ trách';
+    $('#tgHsFind').value='';tgHsDraw();const box=$('#tgHsBox');box.style.display='';box.scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(b.dataset.tg==='pw'){$('#tgTen').value=a.ten;$('#tgUser').value=a.user;$('#tgRole').value=a.role==='co'?'co':'tg';$('#tgPw').value=tgGenPw();$('#tgPw').focus();toast('Đã tạo mật khẩu mới – bấm "Tạo / cập nhật tài khoản" để lưu');}
   if(b.dataset.tg==='on')tgDo({action:'tgSave',user:a.user,ten:a.ten,on:!a.on},a.on?'Đã tắt – máy trợ giảng sẽ bị đăng xuất':'Đã bật lại tài khoản');
   if(b.dataset.tg==='del'&&confirm(`Xoá tài khoản "${a.user}" (${a.ten})? Máy trợ giảng sẽ bị đăng xuất. Phiếu đã ghi vẫn giữ nguyên.`))tgDo({action:'tgDel',user:a.user},'Đã xoá tài khoản');};
