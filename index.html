@@ -384,7 +384,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 <script src="ngu-phap-unit.js?v=202611171400"></script>
 <script src="lo-trinh-unit.js?v=202611172130"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="sync.js?v=202611281400"></script>
+<script src="sync.js?v=202611281600"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -534,6 +534,8 @@ function renderChips(){
   });
 }
 
+// máy trợ giảng: chỉ sửa/xoá phiếu do chính mình ghi (cô yêu cầu 2026-11-28); máy cô thì mọi phiếu
+function tgOwn(x){const T=window.TG_MODE;if(!T||!x)return true;return x.tgUser?x.tgUser===T.user:!!x.tg&&x.tg===(T.ten||T.user);}
 function saveCurrent(){
   const r=readForm();
   if(!r.studentId){toast('Chọn học sinh trước đã ạ');return null;}
@@ -543,9 +545,10 @@ function saveCurrent(){
     toast(id==='fVUnit'?'Ô Khảo từ vựng (bài) chưa ghi số Unit hoặc mã đề':'Ô Khảo từ vựng bài (buổi sau) chưa ghi số Unit hoặc mã đề');return null;}
   const pf=editingId?null:planFill; // phiếu mới điền từ lộ trình → lưu xong đánh dấu bài đã học
   let rec; const i=editingId?db.sessions.findIndex(x=>x.id===editingId):-1;
+  if(i>=0&&!tgOwn(db.sessions[i])){toast('Phiếu này cô ghi – trợ giảng chỉ xem, không sửa được. Bấm "Phiếu mới" để ghi phiếu khác.');return null;}
   if(i>=0){rec=db.sessions[i]={...db.sessions[i],...r};}
   else{rec={id:uid(),created:String(Date.now()),...r};db.sessions.push(rec);setEditing(rec.id);}
-  if(window.TG_MODE)rec.tg=TG_MODE.ten||TG_MODE.user; // phiếu do trợ giảng ghi
+  if(window.TG_MODE){rec.tg=TG_MODE.ten||TG_MODE.user;rec.tgUser=TG_MODE.user;} // phiếu do trợ giảng ghi
   SYNC.touch('sessions',rec); persist();planAfterSave(rec,pf);lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved);ocrHide();return r;
 }
 $('#bSave').onclick=saveCurrent;
@@ -975,6 +978,7 @@ function renderStudents(){
       $('#sPUser').value=s.portalUser||'';$('#sPPhone').value=s.portalPhone||'';$('#sPPin').value=s.portalPin||'';
       $('#hsFormTitle').textContent='Sửa thông tin: '+s.name;$('#bCancelS').style.display='';window.scrollTo({top:0,behavior:'smooth'});}
     if(b.dataset.a==='del'){const n=sessOf(s.id).length;
+      if(sessOf(s.id).some(x=>!tgOwn(x))){alert(`Học sinh ${s.name} có phiếu do cô ghi – trợ giảng không xóa được. Nhắn cô Minh Thư nếu cần xóa.`);return;}
       if(confirm(`Xóa học sinh ${s.name}${n?` và ${n} phiếu đã lưu`:''}? Không khôi phục được (trừ khi có bản sao lưu).`)){
         sessOf(s.id).forEach(x=>SYNC.remove('sessions',x.id));SYNC.remove('students',s.id);
         db.students=db.students.filter(x=>x.id!==s.id);db.sessions=db.sessions.filter(x=>x.studentId!==s.id);persist();fillStudentSelects();renderStudents();}}
@@ -1057,13 +1061,14 @@ function renderSaved(){
    (list.length?list.map(x=>{const s=stu(x.studentId)||{name:'?'};const[d,m]=dmy(x.fDate);
     return `<tr><td>${d}/${m}</td><td>${esc(s.name)}</td><td>${esc(x.fNo)}/${esc(x.fTotal)}</td><td>${x.abs?`<b style="color:#B23A12">${x.abs==='cp'?'Nghỉ có phép':'Nghỉ không phép'}</b>${x.fMakeup?`<div class="hint">bù: ${esc(x.fMakeup)}</div>`:''}`:`${x.bu?'<b style="color:#1F5FA0">Học bù</b> ':''}${hw[x.hw]||''}${x.fPct?` (${esc(x.fPct)}%)`:''}`}</td>
      <td>${x.fVScore!==''&&x.fVScore!=null?esc(x.fVScore)+'/'+esc(x.fVNum):'—'}</td><td>${att[x.att]||''}</td>
-     <td style="white-space:nowrap"><button class="btn" data-a="op" data-id="${x.id}" style="padding:5px 9px">Mở</button>
-     <button class="btn r" data-a="del" data-id="${x.id}" style="padding:5px 9px">Xóa</button></td></tr>`;}).join('')
+     <td style="white-space:nowrap">${tgOwn(x)?`<button class="btn" data-a="op" data-id="${x.id}" style="padding:5px 9px">Mở</button>
+     <button class="btn r" data-a="del" data-id="${x.id}" style="padding:5px 9px">Xóa</button>`:`<button class="btn ghost" data-a="op" data-id="${x.id}" style="padding:5px 9px" title="Phiếu cô ghi – chỉ xem">👁 Xem</button>
+     <span class="hint" style="font-size:12px">🔒 Cô ghi</span>`}</td></tr>`;}).join('')
     :'<tr><td colspan="7" class="hint">Chưa có phiếu nào.</td></tr>');
   $$('#lTable button').forEach(b=>b.onclick=()=>{
     const x=db.sessions.find(y=>y.id===b.dataset.id);
-    if(b.dataset.a==='op'){$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();window.scrollTo({top:0});}
-    if(b.dataset.a==='del'&&confirm('Xóa phiếu này?')){SYNC.remove('sessions',x.id);db.sessions=db.sessions.filter(y=>y.id!==x.id);persist();if(editingId===x.id)setEditing(null);renderSaved();}
+    if(b.dataset.a==='op'){$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();window.scrollTo({top:0});if(!tgOwn(x))toast('Phiếu cô ghi – chỉ xem, không sửa được');}
+    if(b.dataset.a==='del'&&tgOwn(x)&&confirm('Xóa phiếu này?')){SYNC.remove('sessions',x.id);db.sessions=db.sessions.filter(y=>y.id!==x.id);persist();if(editingId===x.id)setEditing(null);renderSaved();}
   });
 }
 $('#lStudent').onchange=renderSaved; $('#lFind').addEventListener('input',renderSaved); $('#lMonth').onchange=renderSaved; $('#lMonth2').onchange=renderSaved;

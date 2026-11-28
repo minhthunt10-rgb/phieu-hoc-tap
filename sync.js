@@ -48,8 +48,12 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
     }
     if (isTg) { // trợ giảng: chỉ sửa HS được giao; HS mới tự giao
       const it = d.items || {}, ex = k => (srv[k] || {});
-      it.students = (it.students || []).filter(r => { if (S[r.id]) return true; const o = ex('students')[r.id]; if (!r.deleted && (!o || o.deleted)) { S[r.id] = 1; acc.hs = (acc.hs || []).concat(r.id); return true; } return false; });
-      Object.keys(it).forEach(k => { if (k !== 'students') it[k] = it[k].filter(r => { const o = ex(k)[r.id]; if (o && !o.deleted && !S[o.studentId]) return false; return r.deleted ? true : !!S[r.studentId]; }); });
+      const own = o => o.tgUser ? o.tgUser === tgm[1] : !!o.tg && o.tg === acc.ten; // phiếu do chính TG này ghi
+      it.students = (it.students || []).filter(r => { if (r.deleted && Object.values(ex('sessions')).some(x => !x.deleted && x.studentId === r.id && !own(x))) return false;
+        if (S[r.id]) return true; const o = ex('students')[r.id]; if (!r.deleted && (!o || o.deleted)) { S[r.id] = 1; acc.hs = (acc.hs || []).concat(r.id); return true; } return false; });
+      Object.keys(it).forEach(k => { if (k !== 'students') it[k] = it[k].filter(r => { const o = ex(k)[r.id]; if (o && !o.deleted && !S[o.studentId]) return false;
+        if (k === 'sessions') { if (o && !o.deleted && !own(o)) return false; if (!r.deleted) { r.tgUser = tgm[1]; r.tg = acc.ten; } }
+        return r.deleted ? true : !!S[r.studentId]; }); });
     }
     let saved = 0;
     Object.keys(d.items || {}).forEach(k => {
