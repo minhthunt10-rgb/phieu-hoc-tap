@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611291200">
+<link rel="stylesheet" href="style.css?v=202611291500">
 </head>
 <body>
 <header class="app">
@@ -123,6 +123,8 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 
    <div class="card sec2">
     <h3>Mục tiêu / nội dung buổi học <span class="pill">nội dung chung</span></h3>
+    <!-- kế hoạch cô soạn ở Lịch học cho HS + ngày đang chọn (đồng bộ sang máy trợ giảng) -->
+    <div id="baiBox" class="nuoc-box bai-box" style="display:none"></div>
     <label class="f">Ngữ pháp</label>
     <textarea id="fGram" placeholder="VD: Sửa BTVN + Tổng ôn kiến thức GHK1 (U1+2+3)"></textarea>
     <div class="chips" data-for="fGram" data-list="gram" data-sep="&#10;"></div>
@@ -403,7 +405,7 @@ const DEF_CFG={
   prep:['Sửa BT tổng ôn','Ôn tập','Ôn lại công thức ngữ pháp đã học','Đọc trước bài mới Unit …','Chuẩn bị kiểm tra giữa kỳ','Chuẩn bị kiểm tra cuối kỳ','Ôn tập để làm bài kiểm tra buổi sau','Mang đủ sách vở, tài liệu'],
   msg:'Ms. Minh Thư gửi phụ huynh phiếu học tập buổi {buoi} ngày {ngay} của con {ten} ạ. PH xem giúp cô và nhắc con làm BTVN nhé ạ!'
 };
-let db={students:[],sessions:[],cfg:{...DEF_CFG},lastBackup:null};
+let db={students:[],sessions:[],reports:[],cfg:{...DEF_CFG},lastBackup:null};
 try{const s=localStorage.getItem(KEY); if(s){const o=JSON.parse(s); db={...db,...o,cfg:{...DEF_CFG,...(o.cfg||{})}};}}catch(e){}
 // bản cũ chỉ có ít câu mẫu: bổ sung câu mới, giữ câu cô đã sửa
 if((db.cfg.ver||1)<2){['hw','att'].forEach(k=>DEF_CFG[k].forEach(t=>{if(!db.cfg[k].includes(t))db.cfg[k].push(t);}));db.cfg.ver=2;}
@@ -826,7 +828,7 @@ function startFill(sid,no){ // từ tab Học sinh: bổ sung phiếu buổi "no
 // ô bài khảo từ: trống hoặc có số / mã đề (Unit 5, C17-T1-P1); chỉ "Unit" là thiếu
 const unitOk=v=>{v=String(v||'').trim();return !v||/\d/.test(v);};
 function checkUnits(){$$('.unit-warn').forEach(w=>{const el=$('#'+w.dataset.for),bad=!unitOk(el.value);el.classList.toggle('bad',bad);w.style.display=bad?'block':'none';});}
-function updatePreview(){ktCheck();checkUnits();renderPrevHw();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){ktCheck();checkUnits();renderPrevHw();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -1126,13 +1128,17 @@ $('#fImport').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new F
   rd.readAsText(f);e.target.value='';};
 
 /* ---------- Đồng bộ Sheet chung (sync.js) ---------- */
-const SYNC=createSync({app:'phieu',cols:['students','sessions'],get:c=>db[c],set:(c,a)=>db[c]=a,save:persist,
+if(!Array.isArray(db.reports))db.reports=[];
+// reports: chỉ dùng bản ghi kế hoạch học (id <hs>_P<ngày>) để máy trợ giảng thấy kế hoạch cô soạn ở Lịch học (2026-11-29)
+const SYNC=createSync({app:'phieu',cols:['students','sessions','reports'],get:c=>db[c]||[],set:(c,a)=>db[c]=a,save:persist,
   // HS trùng tên được gộp vào id trên Sheet: đổi luôn HS đang chọn trong ô nhập
   remap:(o,n)=>{$$('#fStudent option, #lStudent option').forEach(x=>{if(x.value===o)x.value=n;});},
   onChange:()=>{const fresh=!$('#fStudent').value;fillStudentSelects();const v=($('nav.tabs button.on')||{}).dataset;
     if(v&&v.v==='hs')renderStudents(); if(v&&v.v==='luu')renderSaved();
     // máy mới chưa có HS: kéo danh sách về xong thì điền sẵn phiếu cho HS đầu tiên
-    if(fresh&&$('#fStudent').value)prefillFor($('#fStudent').value,false);}});
+    if(fresh&&$('#fStudent').value)prefillFor($('#fStudent').value,false);
+    // máy trợ giảng: kế hoạch cô vừa soạn kéo về thì hiện ngay (máy cô không vẽ lại để khỏi mất ô đang gõ)
+    if(window.TG_MODE&&v&&v.v==='lich')renderLich(); if(window.renderBaiBox)renderBaiBox();}});
 
 /* ---------- Lịch học: chỉ trên máy cô (khoá riêng, KHÔNG nằm trong db nên không đồng bộ) ---------- */
 const LKEY='gwe-lich-hoc-v1', THU=['T2','T3','T4','T5','T6','T7','CN'];
@@ -1303,13 +1309,15 @@ function renderLich(){
   const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const mon=new Date($('#lDay').value+'T00:00:00');mon.setDate(mon.getDate()-d);
   $('#lDow').innerHTML=THU.map((t,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);
-    const n=db.students.filter(s=>lich.days[s.id]&&i in lich.days[s.id]).length;
+    const n=db.students.filter(s=>lich.days[s.id]&&i in lich.days[s.id]||window.TG_MODE&&baiRec(s.id,iso(x))).length;
     return `<button type="button" class="${i===d?'on':''}${iso(x)===today()?' td':''}" data-d="${iso(x)}"><b>${t}</b><span>${x.getDate()}/${x.getMonth()+1}</span><small>${n} HS</small></button>`;}).join('');
   $$('#lDow button').forEach(b=>b.onclick=()=>{$('#lDay').value=b.dataset.d;renderLich();});
-  const hs=db.students.filter(s=>lich.days[s.id]&&d in lich.days[s.id])
+  const LD=s=>lich.days[s.id]||{};
+  // máy trợ giảng: em nào cô đã soạn kế hoạch cho ngày này cũng hiện, dù máy này chưa xếp lịch em đó
+  const hs=db.students.filter(s=>d in LD(s)||(window.TG_MODE&&baiRec(s.id,$('#lDay').value)))
     // lớp cao → thấp (chưa ghi lớp xếp cuối), cùng lớp thì theo ca rồi tên (cô yêu cầu)
     .sort((a,b)=>{const ka=khoi(a),kb=khoi(b);return (ka===99)-(kb===99)||kb-ka
-      ||String(lich.days[a.id][d]).localeCompare(String(lich.days[b.id][d]))||byKhoi(a,b);});
+      ||String(LD(a)[d]||'').localeCompare(String(LD(b)[d]||''))||byKhoi(a,b);});
   // dấu tích "đã soạn đủ" lưu theo từng ngày (lich.done[ngày][sid]) – chỉ trên máy này
   const day=$('#lDay').value, dn=(lich.done=lich.done||{})[day]||{};
   // đếm "đã soạn" chỉ tính các em có tài liệu cần photo
@@ -1319,7 +1327,7 @@ function renderLich(){
   $('#lPrep').innerHTML=!hs.length?'<p class="hint">Ngày này chưa có học sinh nào trong lịch.</p>':
     `<p class="hint"><b>${hs.length} học sinh</b> – <b class="lich-cnt${nDone===needIn.length?' ok':''}">✅ Đã soạn ${nDone}/${needIn.length} em cần photo</b> – 🖨️ = tài liệu cần in (dòng có "Phát"/"Kiểm tra"), 📌 = cần chuẩn bị.</p><div class="lich-day">`+hs.map(s=>{
       // việc cần làm ngày đang chọn = phần giao ở phiếu buổi TRƯỚC ngày đó (không lấy phiếu cùng ngày – cô chốt)
-      const p=sessOf(s.id).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop(), ca=lich.days[s.id][d], ok=!!dn[s.id];
+      const p=sessOf(s.id).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop(), ca=LD(s)[d], ok=!!dn[s.id];
       const ls=p?[p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'',p.fPrep].join('\n').split('\n').map(t=>t.trim()).filter(Boolean):[];
       const inn=ls.filter(t=>IN_RE.test(t)), prep=p?[p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'',...String(p.fPrep||'').split('\n')].map(t=>t.trim()).filter(t=>t&&!IN_RE.test(t)):[];
       // ô tích "Đã soạn đủ" chỉ hiện ở em có tài liệu cần photo (cô chốt)
@@ -1342,7 +1350,7 @@ function renderLich(){
     if(Object.keys(r).length)o[id]=r; else delete o[id];
     if(!Object.keys(o).length)delete B[day];
     Object.keys(B).sort().slice(0,-30).forEach(k=>delete B[k]); // giữ 30 ngày
-    saveLich();const st=$(`#lPrep [data-baist="${id}"]`);if(st)st.textContent='✓ Đã tự lưu lúc '+new Date().toTimeString().slice(0,5);};
+    saveLich();baiPut(id,day,r); /* đồng bộ để trợ giảng phụ trách em này cũng thấy */const st=$(`#lPrep [data-baist="${id}"]`);if(st)st.textContent='✓ Đã tự lưu lúc '+new Date().toTimeString().slice(0,5);};
   $$('#lPrep [data-bai]').forEach(t=>t.oninput=()=>baiSave(t.dataset.bai));
   // câu gợi ý: giống chip ở Nhập phiếu (nối xuống dòng, chỗ "…" được bôi sẵn)
   $$('#lPrep .lb-chips button').forEach(b=>b.onclick=()=>{const c=b.parentElement,t=c.previousElementSibling;
@@ -1393,15 +1401,30 @@ function renderLich(){
 let baiEdit=null;
 // 3 phần: g = nội dung học (→ ô Ngữ pháp), n = giao BTVN (→ BTVN buổi kế tiếp), p = bài buổi sau (→ Lý thuyết và bài tập cần chuẩn bị)
 const BAI_K=[['g','Nội dung học hôm nay','gram','Sửa BTVN + Tổng ôn ngữ pháp Unit …'],['n','Giao BTVN','next','Làm BT … (tr…)'],['p','Bài buổi sau (cần chuẩn bị)','prep','Sửa BT … + ôn tập']];
-const baiGet=(sid,day)=>{const v=((lich.bai||{})[day]||{})[sid];return !v?{}:typeof v==='string'?{g:v}:v;}; // bản cũ chỉ lưu chuỗi = nội dung học
+// kế hoạch học: bản đồng bộ (db.reports, id <hs>_P<ngày>) đi trước – trợ giảng phụ trách em đó cũng thấy; lich.bai là bản cũ chỉ trên máy cô
+const baiRec=(sid,day)=>(db.reports||[]).find(r=>r.id===sid+'_P'+day&&!r.deleted);
+const baiGet=(sid,day)=>{const r=baiRec(sid,day);if(r&&r.plan)return {...r.plan};
+  const v=((lich.bai||{})[day]||{})[sid];return !v?{}:typeof v==='string'?{g:v}:v;}; // bản cũ chỉ lưu chuỗi = nội dung học
+function baiPut(sid,day,v){let r=baiRec(sid,day);
+  if(!r){if(!Object.keys(v).length)return;r={id:sid+'_P'+day,studentId:sid,month:'P'+day,cmt:''};db.reports.push(r);}
+  r.plan={...v};r.cmt=''; // cmt để trống: cổng phụ huynh chỉ hiện báo cáo có nhận xét
+  SYNC.touch('reports',r);persist();}
+// Nhập phiếu: hiện kế hoạch cô soạn cho em + ngày đang chọn, bấm để điền vào phiếu
+function renderBaiBox(){const box=$('#baiBox');if(!box)return;const sid=$('#fStudent').value,day=$('#fDate').value;
+  const v=sid&&day?baiGet(sid,day):{};if(!Object.keys(v).length){box.style.display='none';return;}
+  box.style.display='';box.innerHTML=`<b>📝 Kế hoạch cô soạn cho buổi này</b>`
+    +BAI_K.filter(([k])=>v[k]).map(([k,l])=>`<div class="lb-txt"><span class="lb-k">${l}:</span> ${esc(v[k]).replace(/\n/g,'; ')}</div>`).join('')
+    +`<button type="button" class="btn sm" id="baiFill">⬇️ Điền vào phiếu</button>`;
+  $('#baiFill').onclick=()=>{if(v.g)$('#fGram').value=v.g;if(v.n)$('#fNext').value=v.n;if(v.p)$('#fPrep').value=v.p;updatePreview();toast('Đã điền kế hoạch vào phiếu');};}
 function baiHTML(sid,day){
   const v=baiGet(sid,day);
   if(baiEdit===sid+'@'+day)return `<div class="lich-bai"><span>📝 Kế hoạch học hôm nay</span>`+BAI_K.map(([k,l,list,ph])=>
       `<label class="lb-l">${l}</label><textarea rows="2" data-bai="${sid}" data-k="${k}" placeholder="VD: ${esc(ph)}">${esc(v[k]||'')}</textarea>`
       +`<div class="chips lb-chips">${(db.cfg[list]||[]).map(t=>`<button type="button">${esc(t)}</button>`).join('')}</div>`).join('')
     +`<div class="lb-btns"><button type="button" class="btn sm" data-baisave="${sid}">✓ Xong</button><small class="lb-st" data-baist="${sid}">Gõ đến đâu tự lưu đến đó</small></div></div>`;
-  if(Object.keys(v).length)return `<div class="lich-bai saved"><span>📝 Kế hoạch học hôm nay <button type="button" class="lb-edit" data-baiopen="${sid}">✏️ Sửa</button></span>`
+  if(Object.keys(v).length)return `<div class="lich-bai saved"><span>📝 Kế hoạch học hôm nay${window.TG_MODE?' <small>(cô soạn)</small>':` <button type="button" class="lb-edit" data-baiopen="${sid}">✏️ Sửa</button>`}</span>`
     +BAI_K.filter(([k])=>v[k]).map(([k,l])=>`<div class="lb-txt"><span class="lb-k">${l}:</span> ${esc(v[k]).replace(/\n/g,'; ')}</div>`).join('')+'</div>';
+  if(window.TG_MODE)return ''; // trợ giảng chỉ xem kế hoạch cô soạn
   return `<div class="lich-bai"><button type="button" class="btn sm lb-open" data-baiopen="${sid}">📝 Nhập kế hoạch học hôm nay</button></div>`;
 }
 // học 2 ca trong ngày vẫn chỉ 1 phiếu chung (cô chốt 2026-11-16) → mỗi ngày có lịch cần 1 phiếu

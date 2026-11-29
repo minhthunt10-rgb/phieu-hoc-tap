@@ -395,6 +395,7 @@ details.card.tools h4{margin:14px 0 4px;font-size:14px;color:var(--orange)}
 .pb-thi{font-size:12px;color:#C55A11;font-weight:700}
 /* 🥤 Uống nước – chỉ máy cô */
 .nuoc-box{margin-top:10px;border:1.5px dashed #4FA3D9;background:#EEF7FD;border-radius:12px;padding:8px 12px;font-size:13.5px}
+.bai-box{margin:4px 0 10px;border-color:#3FA34D;background:#F1FAEF}.bai-box .lb-txt{margin:3px 0}.bai-box .lb-k{font-weight:700;color:#2E7D32}.bai-box .btn{margin-top:6px}
 .nuoc-box.used{border-color:#E8A33C;background:#FFF6E8}
 .nuoc-ck{display:flex;align-items:center;gap:8px;font-weight:700;color:#1E6FA8;cursor:pointer;font-size:15px}
 .nuoc-ck input{width:20px;height:20px;margin:0}
