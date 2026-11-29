@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611291900">
+<link rel="stylesheet" href="style.css?v=202611292200">
 </head>
 <body>
 <header class="app">
@@ -1364,10 +1364,10 @@ function renderLich(){
       const had=sessOf(s.id).filter(x=>x.fDate===day).sort((a,b)=>String(a.created).localeCompare(String(b.created))).pop();
       const gp=had?`<button type="button" class="btn sm lich-gp done" data-gp="${s.id}" data-id="${had.id}" title="Mở lại phiếu đã ghi ngày này">✓ Đã ghi phiếu</button>`
         :`<button type="button" class="btn sm lich-gp" data-gp="${s.id}" title="Mở Nhập phiếu cho em, ngày đang chọn">Ghi phiếu</button>`;
-      return `<div class="lich-hs${inn.length?' in':''}${ok&&inn.length?' ok':''}${hasKh(s)?' kh':''}"><div class="lich-r">${gp}${inn.length?`<label class="lich-ok"><input type="checkbox" data-s="${s.id}"${ok?' checked':''}> Đã soạn đủ</label>`:''}</div><b>${esc(s.name)}</b>${s.cls?' – '+esc(s.cls):''}${ca?` <span class="pill">${esc(ca)}</span>`:''}`
+      return `<div class="lich-hs${inn.length?' in':''}${ok&&inn.length?' ok':''}${hasKh(s)?' kh':' kh0'}"><div class="lich-r">${gp}${inn.length?`<label class="lich-ok"><input type="checkbox" data-s="${s.id}"${ok?' checked':''}> Đã soạn đủ</label>`:''}</div><b>${esc(s.name)}</b>${s.cls?' – '+esc(s.cls):''}${ca?` <span class="pill">${esc(ca)}</span>`:''}`
         +(p?` <small>(theo phiếu buổi ${esc(p.fNo)}${p.fDate?' – '+dmy(p.fDate)[0]+'/'+dmy(p.fDate)[1]:''})</small>`:' <small>(chưa có phiếu buổi trước)</small>')
         +planLine(s.id,day)
-        +(inn.length?'<div class="lt-row"><span class="lt in">Cần in</span> '+inn.map(esc).join('; ')+'</div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span> '+prep.map(esc).join('; ')+'</div>':'')
+        +(inn.length?'<div class="lt-row"><span class="lt in">Hoạt động</span> '+inn.map(esc).join('; ')+'</div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span> '+prep.map(esc).join('; ')+'</div>':'')
         // ô ghi trước nội dung học hôm nay (cô yêu cầu 2026-11-27) → bấm Ghi phiếu tự điền vào ô Ngữ pháp
         +baiHTML(s.id,day)+'</div>';}).join('')+'</div>';
   // kế hoạch học: bấm nút mới hiện ô nhập, bấm Lưu mới ghi (cô chốt 2026-11-27)
