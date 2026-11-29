@@ -1409,6 +1409,9 @@ function baiPut(sid,day,v){let r=baiRec(sid,day);
   if(!r){if(!Object.keys(v).length)return;r={id:sid+'_P'+day,studentId:sid,month:'P'+day,cmt:''};db.reports.push(r);}
   r.plan={...v};r.cmt=''; // cmt để trống: cổng phụ huynh chỉ hiện báo cáo có nhận xét
   SYNC.touch('reports',r);persist();}
+// máy cô: kế hoạch soạn trước bản đồng bộ (chỉ có trong lich.bai) → tự gửi lên Sheet một lần khi mở trang (2026-11-29)
+if(!window.TG_MODE)Object.entries(lich.bai||{}).forEach(([day,o])=>Object.entries(o||{}).forEach(([sid,v])=>{
+  if(baiRec(sid,day)||!stu(sid))return;const p=typeof v==='string'?{g:v}:v;if(p&&Object.keys(p).length)baiPut(sid,day,p);}));
 // Nhập phiếu: hiện kế hoạch cô soạn cho em + ngày đang chọn, bấm để điền vào phiếu
 function renderBaiBox(){const box=$('#baiBox');if(!box)return;const sid=$('#fStudent').value,day=$('#fDate').value;
   const v=sid&&day?baiGet(sid,day):{};if(!Object.keys(v).length){box.style.display='none';return;}
