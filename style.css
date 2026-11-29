@@ -250,7 +250,7 @@ button.kt-tag{cursor:pointer}
 .lich-tbl th,.lich-tbl td{padding:4px 6px}
 .lich-r{float:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:10px}.lich-gp{white-space:nowrap}.lich-gp.done{background:#EEF8E8;color:#2E7D32;border-color:#9CCC8A}
 .lich-ok{font-size:13px;font-weight:700;color:#3E8E3F;cursor:pointer;display:flex;align-items:center;gap:5px}.lich-ok input{width:20px;height:20px;accent-color:#3E9B4F}
-.lich-hs.ok{background:#EEF8E8;border-left-color:#3E9B4F;opacity:.8}.lich-hs.ok b{text-decoration:line-through;text-decoration-color:#3E9B4F}
+.lich-hs.ok{background:#EEF8E8;border-left-color:#3E9B4F;opacity:.8}/* đã soạn đủ: nền xanh + dấu tích, KHÔNG gạch tên (cô dặn 2026-11-29) */
 .lich-cnt{color:#C0561A}.lich-cnt.ok{color:#3E8E3F}
 /* Lịch học: 7 nút chọn ngày trong tuần */
 .lich-row{grid-template-columns:minmax(150px,240px) 1fr}
@@ -420,3 +420,6 @@ details.card.tools h4{margin:14px 0 4px;font-size:14px;color:var(--orange)}
 .cs-del{position:absolute;right:0;top:4px;border:0;background:#FDECEA;border-radius:8px;cursor:pointer;padding:2px 7px}
 .cs-td{display:inline-flex;gap:6px;align-items:center;color:#8A5A00}
 .kt-tag.cs-ok{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}.kt-tag.cs-chua{background:#FFF1E6;color:#C2410C;border:1px solid #F8C9A6}
+
+/* nút Nhập phiếu từ ảnh dưới nút Lưu phiếu */
+.ocr-open{margin-top:12px}.ocr-open .ocr-paste{margin:0;border-color:#4A86C5;background:#F0F6FD;color:#1F5FA0}.ocr-open .ocr-paste small{color:#4D6F94}.ocr-open .ocr-paste:focus{border-color:#1F5FA0;background:#E3EFFB;box-shadow:0 0 0 3px rgba(31,95,160,.15)}

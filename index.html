@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611271400">
+<link rel="stylesheet" href="style.css?v=202611291200">
 </head>
 <body>
 <header class="app">
@@ -186,6 +186,10 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
       <button class="btn g" id="bNew">Phiếu mới</button>
     </div>
     <p class="hint">Lớp ghép nhiều HS: nhập xong một em bấm nút cam, phần <b>nội dung chung</b> được giữ lại, chỉ cần sửa BTVN và tinh thần của em tiếp theo.</p>
+    <!-- Dán phiếu làm ở máy khác (cô yêu cầu 2026-11-29): chỉ cần Ctrl+V ở trang Nhập phiếu – dùng chung bộ đọc ảnh của thẻ 📷 phía trên -->
+    <div class="ocr-open">
+      <div id="ocrPaste2" class="ocr-paste" tabindex="0" contenteditable="true" inputmode="none" spellcheck="false" aria-label="Dán ảnh phiếu vào đây">📋 <b>Dán phiếu từ máy khác: Ctrl+V</b><br><small>Sao chép ảnh phiếu học tập (Zalo, máy khác…) rồi bấm <b>Ctrl+V</b> ở bất cứ đâu trên trang này – web tự đọc và điền sẵn, cô xem lại rồi bấm 💾 Lưu phiếu.</small></div>
+    </div>
    </div>
   </div>
 
@@ -780,17 +784,27 @@ let ocrBusy=false;
 // thẻ chỉ hiện khi bấm "Thiếu phiếu buổi …" ở tab Học sinh; lưu phiếu / đổi HS / bấm Đóng thì ẩn lại
 function ocrHide(){ocrWant=null;$('#ocrCard').style.display='none';$('#ocrStatus').textContent='';$('#ocrImg').style.display='none';}
 $('#ocrClose').onclick=ocrHide;
+const OCR_HINT=$('#ocrTarget').innerHTML;
+// dán phiếu làm ở máy khác: thẻ 📷 đang ẩn thì tự mở (không gắn buổi thiếu nào) rồi đọc ảnh luôn
+function ocrPasteNew(f){if($('#ocrCard').style.display==='none'){ocrWant=null;$('#ocrTarget').innerHTML=OCR_HINT;$('#ocrCard').style.display='block';}
+  $('#ocrCard').scrollIntoView({behavior:'smooth',block:'start'});ocrFile(f);}
 $('#ocrFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ocrFile(f);};
 // dán ảnh (Ctrl+V): bấm vào ô dán, hoặc dán ở bất cứ đâu trong trang Nhập phiếu (trừ khi đang gõ trong ô chữ)
 const pastedImg=e=>{const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));return it&&it.getAsFile();};
 $('#ocrPaste').addEventListener('paste',e=>{e.preventDefault();e.stopPropagation();const f=pastedImg(e);
   if(f)ocrFile(f);else $('#ocrStatus').textContent='⚠️ Trong bộ nhớ chưa có ảnh – cô sao chép ảnh phiếu trước (chuột phải vào ảnh → Sao chép ảnh) rồi Ctrl+V lại.';});
 $('#ocrPaste').addEventListener('beforeinput',e=>e.preventDefault()); // ô dán không cho gõ chữ
-document.addEventListener('paste',e=>{if(!$('#v-nhap').classList.contains('on')||$('#ocrCard').style.display==='none')return;const a=document.activeElement;
-  if(a&&a!==$('#ocrPaste')&&(a.matches('input,textarea,select')||a.isContentEditable))return;const f=pastedImg(e);if(f){e.preventDefault();ocrFile(f);}});
+$('#ocrPaste2').addEventListener('paste',e=>{e.preventDefault();e.stopPropagation();const f=pastedImg(e);
+  if(f)ocrPasteNew(f);else toast('Trong bộ nhớ chưa có ảnh – sao chép ảnh phiếu trước rồi Ctrl+V lại');});
+$('#ocrPaste2').addEventListener('beforeinput',e=>e.preventDefault());
+// Ctrl+V ảnh ở bất cứ đâu trong trang Nhập phiếu (trừ khi đang gõ trong ô chữ) → đọc phiếu luôn (cô yêu cầu 2026-11-29)
+document.addEventListener('paste',e=>{if(!$('#v-nhap').classList.contains('on'))return;const a=document.activeElement;
+  if(a&&a!==$('#ocrPaste')&&a!==$('#ocrPaste2')&&(a.matches('input,textarea,select')||a.isContentEditable))return;const f=pastedImg(e);if(f){e.preventDefault();ocrPasteNew(f);}});
 async function ocrFile(f){if(ocrBusy)return;ocrBusy=true;const st=$('#ocrStatus');$('#ocrPaste').classList.add('busy');
   try{const res=await ocrRead(f);const warn=ocrToForm(res);
     if(res.odd)warn.unshift('Ảnh không giống khung phiếu xuất từ web (bị cắt hoặc chụp màn hình?) nên dễ đọc sai – cô kiểm tra kỹ từng ô.');
+    {const r=readForm(),dup=r.studentId&&r.fDate&&db.sessions.find(x=>x.studentId===r.studentId&&x.fDate===r.fDate);
+     if(dup)warn.unshift(`Máy này <b>đã có phiếu ngày ${esc(r.fDate.split('-').reverse().join('/'))}</b> của em này (buổi ${esc(dup.fNo)}) – lưu nữa sẽ bị trùng. Muốn sửa phiếu cũ thì mở ở tab 📂 Phiếu đã lưu.`);}
     st.innerHTML=`✅ Đã đọc xong và điền vào các ô bên dưới. <b>Cô so với ảnh, sửa chỗ đọc sai</b> rồi bấm <b>💾 Lưu phiếu</b>.`+(warn.length?'<br>⚠️ '+warn.join('<br>⚠️ '):'');}
   catch(err){console.error(err);st.textContent='❌ '+(err.message||'Đọc ảnh bị lỗi')+' – cô thử lại hoặc nhập tay.';}
   finally{ocrBusy=false;$('#ocrPaste').classList.remove('busy');}}
