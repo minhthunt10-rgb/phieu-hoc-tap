@@ -252,6 +252,16 @@ button.kt-tag{cursor:pointer}
 .lich-ok{font-size:13px;font-weight:700;color:#3E8E3F;cursor:pointer;display:flex;align-items:center;gap:5px}.lich-ok input{width:20px;height:20px;accent-color:#3E9B4F}
 .lich-hs.ok{background:#EEF8E8;border-left-color:#3E9B4F;opacity:.8}/* đã soạn đủ: nền xanh + dấu tích, KHÔNG gạch tên (cô dặn 2026-11-29) */
 .lich-cnt{color:#C0561A}.lich-cnt.ok{color:#3E8E3F}
+/* đã có kế hoạch hôm nay: nền hồng (cô yêu cầu 2026-11-29); đã soạn đủ photo thì viền trái vẫn xanh */
+.lich-hs.kh{background:#FDEDF3;border-left-color:#E5679A;opacity:1}.lich-hs.kh.ok{border-left-color:#3E9B4F}
+.lich-hs.kh .lich-bai.saved{background:#FFF7FA;border-color:#F4C6D8}
+.lich-khc{color:#C2457A}
+/* nhãn chữ thay icon 🖨️/📌 (cô muốn tối giản icon, 2026-11-29) */
+.lt-row{display:flex;gap:8px;align-items:baseline}
+.lt{flex:none;display:inline-block;min-width:64px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.2px;padding:1px 8px;border-radius:999px;text-transform:uppercase}
+.lt.in{background:#FCE3D1;color:#B4541A}.lt.pr{background:#E3F0FA;color:#2D6A9A}
+.lich-khen{margin:4px 0 10px;padding:7px 12px;border-radius:8px;background:#FFF5F8;border-left:3px solid #E5679A;color:#A23A68;font-weight:500;font-size:13.5px;font-style:italic}
+.lich-khen.full{background:#FDEDF3;font-weight:600}
 /* Lịch học: 7 nút chọn ngày trong tuần */
 .lich-row{grid-template-columns:minmax(150px,240px) 1fr}
 .lich-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}

@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611291500">
+<link rel="stylesheet" href="style.css?v=202611291900">
 </head>
 <body>
 <header class="app">
@@ -256,31 +256,31 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
      Bố cục gọn 2026-11-17: tab này trả lời "hôm nay dạy ai, dạy gì, in gì"; công cụ ít dùng gấp lại cuối trang -->
 <section class="view" id="v-lich">
  <div class="card">
-  <h3>📋 Hôm nay dạy gì – chuẩn bị gì</h3>
+  <h3>Hôm nay dạy gì – chuẩn bị gì</h3>
   <div class="row lich-row"><div><label class="f">Ngày</label><input type="date" id="lDay"></div><div><label class="f">Chọn ngày trong tuần</label><div id="lDow" class="lich-wk"></div></div></div>
   <div id="lPrep"></div>
  </div>
  <div class="card">
-  <h3>⚠️ Phiếu còn thiếu <select id="lMissN" class="h-sel"><option value="7">7 ngày qua</option><option value="14" selected>14 ngày qua</option><option value="30">30 ngày qua</option><option value="60">60 ngày qua</option></select></h3>
+  <h3>Phiếu còn thiếu <select id="lMissN" class="h-sel"><option value="7">7 ngày qua</option><option value="14" selected>14 ngày qua</option><option value="30">30 ngày qua</option><option value="60">60 ngày qua</option></select></h3>
   <div id="lMiss"></div>
  </div>
  <div class="card">
-  <h3>🗓️ Lịch từng học sinh</h3>
+  <h3>Lịch từng học sinh</h3>
   <p class="hint">Chọn — / Học / Ca 1 / Ca 2 / Ca 1+2 cho từng ngày. ✕ = bỏ em khỏi lịch (không xoá hồ sơ).</p>
-  <div class="lich-add"><select id="lAddSel"></select><button class="btn" id="lAdd">➕ Thêm vào lịch</button></div>
+  <div class="lich-add"><select id="lAddSel"></select><button class="btn" id="lAdd">Thêm vào lịch</button></div>
   <div class="tbl-wrap"><table class="list lich-tbl" id="lichTable"></table></div>
  </div>
  <details class="card tools">
-  <summary>⚙️ Công cụ lịch: dán lịch từ Google Sheet · chuyển lịch sang máy khác</summary>
-  <h4>📥 Dán lịch từ Google Sheet</h4>
+  <summary>Công cụ lịch: dán lịch từ Google Sheet · chuyển lịch sang máy khác</summary>
+  <h4>Dán lịch từ Google Sheet</h4>
   <p class="hint">Bôi đen cả bảng lịch (gồm dòng T2 … CN) → Ctrl+C → dán vào ô dưới → <b>Đọc lịch</b>. Lịch mới thay lịch cũ.</p>
   <textarea id="lPaste" rows="4" placeholder="Dán lịch vào đây…"></textarea>
-  <div class="btns"><button class="btn" id="lRead">📥 Đọc lịch</button></div>
+  <div class="btns"><button class="btn" id="lRead">Đọc lịch</button></div>
   <div id="lMsg"></div>
-  <h4>🔄 Chuyển lịch + lộ trình sang trình duyệt / máy khác</h4>
-  <p class="hint">Học sinh và phiếu tự đồng bộ bằng <b>🔑 mã nhóm</b>. Lịch và lộ trình chỉ nằm trên máy này: bên cũ bấm <b>Xuất</b> → bên mới mở <b>…/index.html#lich</b>, đợi đồng bộ xong → <b>Nhập</b> file vừa tải.</p>
-  <div class="btns"><button class="btn" id="lExport">📤 Xuất lịch (.json)</button>
-   <label class="btn g">📥 Nhập lịch từ file<input type="file" id="lImport" accept=".json" hidden></label></div>
+  <h4>Chuyển lịch + lộ trình sang trình duyệt / máy khác</h4>
+  <p class="hint">Học sinh và phiếu tự đồng bộ bằng <b>mã nhóm</b>. Lịch và lộ trình chỉ nằm trên máy này: bên cũ bấm <b>Xuất</b> → bên mới mở <b>…/index.html#lich</b>, đợi đồng bộ xong → <b>Nhập</b> file vừa tải.</p>
+  <div class="btns"><button class="btn" id="lExport">Xuất lịch (.json)</button>
+   <label class="btn g">Nhập lịch từ file<input type="file" id="lImport" accept=".json" hidden></label></div>
  </details>
 </section>
 
@@ -288,7 +288,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
      Bố cục gọn 2026-11-17: bảng tổng mọi em (1 dòng/em) → bấm em → lộ trình chi tiết; khung mẫu + Excel gấp lại -->
 <section class="view" id="v-lotrinh">
  <div class="card">
-  <h3>🧭 Chương trình từng em</h3>
+  <h3>Chương trình từng em</h3>
   <div id="pAlerts"></div>
   <div id="pBoard"></div>
  </div>
@@ -1300,8 +1300,29 @@ function planLine(sid,day){
   if(!it){const ds=planDates(sid);it=p.items.find(x=>!isDone(x)&&ds[x.id]===day);}
   if(!it)return '';
   const tx=String(it.lop||it.gram||'').split('\n').map(t=>t.trim()).filter(Boolean)[0]||'';
-  return `<div class="lich-plan"><button type="button" class="chip ${kind(it.k)}" data-plan="${sid}" title="Mở lộ trình của em">🧭 ${esc(uL(it.u))} · B${it.s} – ${esc(it.k)}</button>${tx?` <small>${esc(tx)}</small>`:''}</div>`;
+  return `<div class="lich-plan"><button type="button" class="chip ${kind(it.k)}" data-plan="${sid}" title="Mở lộ trình của em">${esc(uL(it.u))} · B${it.s} – ${esc(it.k)}</button>${tx?` <small>${esc(tx)}</small>`:''}</div>`;
 }
+/* lời khen động viên cô khi soạn kế hoạch học (2026-11-29). {r} = số em còn lại, {x} = số em đã soạn, {n} = tổng số em */
+const KHEN_0=['Bắt đầu thôi cô ơi, soạn xong em đầu tiên là thấy nhẹ cả người!','Một kế hoạch nhỏ hôm nay là một buổi học hay. Cô làm được mà!',
+  'Hít một hơi thật sâu, mình bắt đầu từ em đầu tiên nha cô!','Ngày mới, năng lượng mới! Cô soạn em đầu tiên thôi nào.',
+  'Chuẩn bị kỹ là đã thắng một nửa rồi. Cô bắt đầu nhé!','Cô pha ly trà, mở nhạc nhẹ rồi mình cùng soạn nha.',
+  'Mỗi kế hoạch cô viết là một bước tiến của học trò. Bắt đầu thôi!','Không cần hoàn hảo, chỉ cần bắt đầu. Cô làm được mà!',
+  'Học trò đang chờ một buổi học thật hay từ cô đó!','Cô ơi, em đầu tiên luôn là em khó nhất. Qua được là nhẹ ngay!'];
+const KHEN_DO=['Cô đang làm rất tốt, chỉ còn {r} em nữa thôi!','Từng em một, cô chuẩn bị chu đáo quá! Còn {r} em nữa là xong.',
+  'Học trò thật may vì có cô chuẩn bị kỹ thế này. Còn {r} em thôi cô ơi!','Đã xong {x}/{n} em rồi, cô giữ nhịp này nha!',
+  'Cô ơi cố lên, về đích tới nơi rồi, còn {r} em thôi!','Kế hoạch nào cũng rõ ràng ghê, cô đúng là có tâm!',
+  'Mỗi em một kế hoạch riêng, cô tận tâm thật sự đó!','Nhanh gọn quá cô ơi! Còn {r} em là cô được nghỉ tay rồi.',
+  'Cô làm việc hiệu quả quá, {x} em đã sẵn sàng cho buổi học!','Thêm chút nữa thôi cô, {r} em còn lại đang chờ cô đó!',
+  'Chậm mà chắc, cô đang đi đúng hướng lắm!','Phụ huynh mà thấy cô soạn kỹ thế này chắc yên tâm lắm đây!'];
+const KHEN_XONG=['Tuyệt vời! Cô đã soạn xong kế hoạch cho cả {n} em hôm nay','Xong hết rồi! Cô giỏi quá, nghỉ tay uống ngụm nước nha',
+  'Chu đáo quá cô ơi! Buổi học hôm nay chắc chắn sẽ thật hiệu quả','Hoàn thành 100%! Cô xứng đáng được thưởng một ly trà sữa',
+  'Cả {n} em đều có kế hoạch rồi, cô đúng là siêu nhân','Đã chuẩn bị xong xuôi! Giờ chỉ việc lên lớp và tỏa sáng thôi cô ơi',
+  'Cô làm được rồi! Học trò hôm nay thật may mắn','Gọn gàng, chu đáo, đúng chất Ms. Minh Thư',
+  'Xong việc sớm là có thời gian cho bản thân. Cô thư giãn chút nha','Một ngày dạy học thật hay đang chờ cô phía trước'];
+const KHEN_LUU=['Đã lưu! Cô chuẩn bị chu đáo quá','Xong thêm một em rồi, cô tuyệt lắm','Kế hoạch rõ ràng quá, học trò sẽ học vui lắm đây!',
+  'Lưu rồi nha cô! Em này có buổi học xịn rồi','Ghi nhận! Cô soạn nhanh mà kỹ ghê','Thêm một em sẵn sàng, cô giỏi quá!',
+  'Đã lưu! Học trò mà biết cô soạn kỹ thế này chắc vui lắm','Tuyệt! Một buổi học hay đã được lên kế hoạch',
+  'Cô làm tốt lắm, mình qua em tiếp theo nha!','Lưu xong rồi! Cô đúng là cô giáo tận tâm'];
 function renderLich(){
   if(!$('#lDay').value)$('#lDay').value=today();
   const d=dowOf($('#lDay').value);
@@ -1324,8 +1345,16 @@ function renderLich(){
   const prevOf=s=>sessOf(s.id).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop();
   const needIn=hs.filter(s=>{const p=prevOf(s);return p&&[p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'',...String(p.fPrep||'').split('\n')].some(t=>IN_RE.test(t.trim()));});
   const nDone=needIn.filter(s=>dn[s.id]).length;
+  // em đã có kế hoạch hôm nay → nền hồng + lời khen động viên cô (cô yêu cầu 2026-11-29)
+  const hasKh=s=>Object.keys(baiGet(s.id,day)).length>0, nKh=hs.filter(hasKh).length;
+  // mỗi lần mở / lưu là một câu khác (cô muốn nhiều lời khen khác nhau)
+  const khMsg=(()=>{if(window.TG_MODE||!hs.length)return '';const r=hs.length-nKh,n=hs.length,pick=a=>a[Math.floor(Math.random()*a.length)];
+    if(!nKh)return pick(KHEN_0);
+    if(r)return pick(KHEN_DO).replace(/\{r\}/g,r).replace(/\{x\}/g,nKh).replace(/\{n\}/g,n);
+    return pick(KHEN_XONG).replace(/\{n\}/g,n);})();
   $('#lPrep').innerHTML=!hs.length?'<p class="hint">Ngày này chưa có học sinh nào trong lịch.</p>':
-    `<p class="hint"><b>${hs.length} học sinh</b> – <b class="lich-cnt${nDone===needIn.length?' ok':''}">✅ Đã soạn ${nDone}/${needIn.length} em cần photo</b> – 🖨️ = tài liệu cần in (dòng có "Phát"/"Kiểm tra"), 📌 = cần chuẩn bị.</p><div class="lich-day">`+hs.map(s=>{
+    `<p class="hint"><b>${hs.length} học sinh</b> – <b class="lich-cnt${nDone===needIn.length?' ok':''}">Đã soạn photo ${nDone}/${needIn.length} em</b> – <b class="lich-khc">Kế hoạch ${nKh}/${hs.length} em</b></p>`
+    +(khMsg?`<p class="lich-khen${nKh===hs.length?' full':''}">${khMsg}</p>`:'')+`<div class="lich-day">`+hs.map(s=>{
       // việc cần làm ngày đang chọn = phần giao ở phiếu buổi TRƯỚC ngày đó (không lấy phiếu cùng ngày – cô chốt)
       const p=sessOf(s.id).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop(), ca=LD(s)[d], ok=!!dn[s.id];
       const ls=p?[p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'',p.fPrep].join('\n').split('\n').map(t=>t.trim()).filter(Boolean):[];
@@ -1334,11 +1363,11 @@ function renderLich(){
       // góc phải: nút ghi phiếu cho mọi em học ngày này (đã có phiếu ngày này thì mở lại phiếu đó) – cô yêu cầu 2026-11-22
       const had=sessOf(s.id).filter(x=>x.fDate===day).sort((a,b)=>String(a.created).localeCompare(String(b.created))).pop();
       const gp=had?`<button type="button" class="btn sm lich-gp done" data-gp="${s.id}" data-id="${had.id}" title="Mở lại phiếu đã ghi ngày này">✓ Đã ghi phiếu</button>`
-        :`<button type="button" class="btn sm lich-gp" data-gp="${s.id}" title="Mở Nhập phiếu cho em, ngày đang chọn">✍️ Ghi phiếu</button>`;
-      return `<div class="lich-hs${inn.length?' in':''}${ok&&inn.length?' ok':''}"><div class="lich-r">${gp}${inn.length?`<label class="lich-ok"><input type="checkbox" data-s="${s.id}"${ok?' checked':''}> Đã soạn đủ</label>`:''}</div><b>${esc(s.name)}</b>${s.cls?' – '+esc(s.cls):''}${ca?` <span class="pill">${esc(ca)}</span>`:''}`
+        :`<button type="button" class="btn sm lich-gp" data-gp="${s.id}" title="Mở Nhập phiếu cho em, ngày đang chọn">Ghi phiếu</button>`;
+      return `<div class="lich-hs${inn.length?' in':''}${ok&&inn.length?' ok':''}${hasKh(s)?' kh':''}"><div class="lich-r">${gp}${inn.length?`<label class="lich-ok"><input type="checkbox" data-s="${s.id}"${ok?' checked':''}> Đã soạn đủ</label>`:''}</div><b>${esc(s.name)}</b>${s.cls?' – '+esc(s.cls):''}${ca?` <span class="pill">${esc(ca)}</span>`:''}`
         +(p?` <small>(theo phiếu buổi ${esc(p.fNo)}${p.fDate?' – '+dmy(p.fDate)[0]+'/'+dmy(p.fDate)[1]:''})</small>`:' <small>(chưa có phiếu buổi trước)</small>')
         +planLine(s.id,day)
-        +(inn.length?'<div>🖨️ '+inn.map(esc).join('; ')+'</div>':'')+(prep.length?'<div>📌 '+prep.map(esc).join('; ')+'</div>':'')
+        +(inn.length?'<div class="lt-row"><span class="lt in">Cần in</span> '+inn.map(esc).join('; ')+'</div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span> '+prep.map(esc).join('; ')+'</div>':'')
         // ô ghi trước nội dung học hôm nay (cô yêu cầu 2026-11-27) → bấm Ghi phiếu tự điền vào ô Ngữ pháp
         +baiHTML(s.id,day)+'</div>';}).join('')+'</div>';
   // kế hoạch học: bấm nút mới hiện ô nhập, bấm Lưu mới ghi (cô chốt 2026-11-27)
@@ -1357,7 +1386,8 @@ function renderLich(){
     t.value=t.value.replace(/\s+$/,'');const start=t.value?t.value.length+1:0;t.value=t.value?t.value+'\n'+b.textContent:b.textContent;
     const i=t.value.indexOf('…',start);t.focus();if(i>=0)t.setSelectionRange(i,i+1);else t.setSelectionRange(t.value.length,t.value.length);
     baiSave(t.dataset.bai);});
-  $$('#lPrep [data-baisave]').forEach(b=>b.onclick=()=>{baiSave(b.dataset.baisave);baiEdit=null;renderLich();});
+  $$('#lPrep [data-baisave]').forEach(b=>b.onclick=()=>{baiSave(b.dataset.baisave);baiEdit=null;renderLich();
+    if(hasKh({id:b.dataset.baisave}))toast(KHEN_LUU[Math.floor(Math.random()*KHEN_LUU.length)]);});
   $$('#lPrep [data-plan]').forEach(b=>b.onclick=()=>{pSel=b.dataset.plan;$('#navPlan').click();setTimeout(()=>$('#pDetail').scrollIntoView({behavior:'smooth'}),50);});
   // mỗi lần bấm mở 1 TAB TRÌNH DUYỆT MỚI (cô yêu cầu 2026-11-22) → tab đó tự vào Nhập phiếu
   $$('#lPrep [data-gp]').forEach(b=>b.onclick=()=>{
@@ -1372,11 +1402,11 @@ function renderLich(){
   const miss=missingByLich(+$('#lMissN').value||14), missOf={};
   miss.forEach(m=>m.list.forEach(x=>missOf[x.s.id]=(missOf[x.s.id]||0)+x.need-x.have));
   const nMiss=Object.values(missOf).reduce((a,b)=>a+b,0);
-  $('#lMiss').innerHTML=!nMiss?'<p class="hint" style="color:#2E7D32"><b>✅ Không thiếu phiếu nào</b> trong khoảng này.</p>':
+  $('#lMiss').innerHTML=!nMiss?'<p class="hint" style="color:#2E7D32"><b>Không thiếu phiếu nào</b> trong khoảng này.</p>':
     `<p class="hint"><b style="color:#b23">Thiếu ${nMiss} phiếu</b> của ${Object.keys(missOf).length} học sinh. Bấm nút từng buổi để bổ sung (dán ảnh phiếu buổi đó vào).</p>`+missByStudent(miss).map(g=>
       // gom theo từng học sinh (cô yêu cầu 2026-11-27): mỗi buổi thiếu 1 nút Bổ sung, cũ → mới
       `<div class="lich-miss"><b>${esc(g.s.name)}${g.s.cls?' – '+esc(g.s.cls):''} <small>· thiếu ${g.items.length} phiếu</small></b>`+g.items.map(x=>{const [dd,mm]=dmy(x.date),w=dowOf(x.date);
-        return `<button class="btn sm lm-b" data-s="${g.s.id}" data-d="${x.date}" data-n="${x.no}" title="Mở Nhập phiếu buổi ${x.no} ngày ${dd}/${mm} để bổ sung">➕ Buổi ${x.no} <small>· ${w===6?'CN':'T'+(w+2)} ${dd}/${mm}${x.date===today()?' (hôm nay)':''}${x.ca?' · '+esc(x.ca):''}</small></button>`;}).join('')+'</div>').join('');
+        return `<button class="btn sm lm-b" data-s="${g.s.id}" data-d="${x.date}" data-n="${x.no}" title="Mở Nhập phiếu buổi ${x.no} ngày ${dd}/${mm} để bổ sung">+ Buổi ${x.no} <small>· ${w===6?'CN':'T'+(w+2)} ${dd}/${mm}${x.date===today()?' (hôm nay)':''}${x.ca?' · '+esc(x.ca):''}</small></button>`;}).join('')+'</div>').join('');
   $$('#lMiss button').forEach(b=>b.onclick=()=>fillByDate(b.dataset.s,b.dataset.d,b.dataset.n));
   // bảng lịch: chỉ các em đang có trong lịch, lớp cao → thấp; mỗi ô chọn ca
   const OPT=[['-','—'],['','Học'],['ca 1','Ca 1'],['ca 2','Ca 2'],['ca 1, ca 2','Ca 1+2']];
@@ -1415,20 +1445,20 @@ if(!window.TG_MODE)Object.entries(lich.bai||{}).forEach(([day,o])=>Object.entrie
 // Nhập phiếu: hiện kế hoạch cô soạn cho em + ngày đang chọn, bấm để điền vào phiếu
 function renderBaiBox(){const box=$('#baiBox');if(!box)return;const sid=$('#fStudent').value,day=$('#fDate').value;
   const v=sid&&day?baiGet(sid,day):{};if(!Object.keys(v).length){box.style.display='none';return;}
-  box.style.display='';box.innerHTML=`<b>📝 Kế hoạch cô soạn cho buổi này</b>`
+  box.style.display='';box.innerHTML=`<b>Kế hoạch cô soạn cho buổi này</b>`
     +BAI_K.filter(([k])=>v[k]).map(([k,l])=>`<div class="lb-txt"><span class="lb-k">${l}:</span> ${esc(v[k]).replace(/\n/g,'; ')}</div>`).join('')
-    +`<button type="button" class="btn sm" id="baiFill">⬇️ Điền vào phiếu</button>`;
+    +`<button type="button" class="btn sm" id="baiFill">Điền vào phiếu</button>`;
   $('#baiFill').onclick=()=>{if(v.g)$('#fGram').value=v.g;if(v.n)$('#fNext').value=v.n;if(v.p)$('#fPrep').value=v.p;updatePreview();toast('Đã điền kế hoạch vào phiếu');};}
 function baiHTML(sid,day){
   const v=baiGet(sid,day);
-  if(baiEdit===sid+'@'+day)return `<div class="lich-bai"><span>📝 Kế hoạch học hôm nay</span>`+BAI_K.map(([k,l,list,ph])=>
+  if(baiEdit===sid+'@'+day)return `<div class="lich-bai"><span>Kế hoạch học hôm nay</span>`+BAI_K.map(([k,l,list,ph])=>
       `<label class="lb-l">${l}</label><textarea rows="2" data-bai="${sid}" data-k="${k}" placeholder="VD: ${esc(ph)}">${esc(v[k]||'')}</textarea>`
       +`<div class="chips lb-chips">${(db.cfg[list]||[]).map(t=>`<button type="button">${esc(t)}</button>`).join('')}</div>`).join('')
     +`<div class="lb-btns"><button type="button" class="btn sm" data-baisave="${sid}">✓ Xong</button><small class="lb-st" data-baist="${sid}">Gõ đến đâu tự lưu đến đó</small></div></div>`;
-  if(Object.keys(v).length)return `<div class="lich-bai saved"><span>📝 Kế hoạch học hôm nay${window.TG_MODE?' <small>(cô soạn)</small>':` <button type="button" class="lb-edit" data-baiopen="${sid}">✏️ Sửa</button>`}</span>`
+  if(Object.keys(v).length)return `<div class="lich-bai saved"><span>Kế hoạch học hôm nay${window.TG_MODE?' <small>(cô soạn)</small>':` <button type="button" class="lb-edit" data-baiopen="${sid}">Sửa</button>`}</span>`
     +BAI_K.filter(([k])=>v[k]).map(([k,l])=>`<div class="lb-txt"><span class="lb-k">${l}:</span> ${esc(v[k]).replace(/\n/g,'; ')}</div>`).join('')+'</div>';
   if(window.TG_MODE)return ''; // trợ giảng chỉ xem kế hoạch cô soạn
-  return `<div class="lich-bai"><button type="button" class="btn sm lb-open" data-baiopen="${sid}">📝 Nhập kế hoạch học hôm nay</button></div>`;
+  return `<div class="lich-bai"><button type="button" class="btn sm lb-open" data-baiopen="${sid}">Nhập kế hoạch học hôm nay</button></div>`;
 }
 // học 2 ca trong ngày vẫn chỉ 1 phiếu chung (cô chốt 2026-11-16) → mỗi ngày có lịch cần 1 phiếu
 // danh sách ngày (mới → cũ) trong n ngày qua có em thiếu phiếu so với lịch
