@@ -1364,7 +1364,7 @@ function renderLich(){
       const had=sessOf(s.id).filter(x=>x.fDate===day).sort((a,b)=>String(a.created).localeCompare(String(b.created))).pop();
       const gp=had?`<button type="button" class="btn sm lich-gp done" data-gp="${s.id}" data-id="${had.id}" title="Mở lại phiếu đã ghi ngày này">✓ Đã ghi phiếu</button>`
         :`<button type="button" class="btn sm lich-gp" data-gp="${s.id}" title="Mở Nhập phiếu cho em, ngày đang chọn">Ghi phiếu</button>`;
-      return `<div class="lich-hs${inn.length?' in':''}${ok&&inn.length?' ok':''}${hasKh(s)?' kh':' kh0'}"><div class="lich-r">${gp}${inn.length?`<label class="lich-ok"><input type="checkbox" data-s="${s.id}"${ok?' checked':''}> Đã soạn đủ</label>`:''}</div><b>${esc(s.name)}</b>${s.cls?' – '+esc(s.cls):''}${ca?` <span class="pill">${esc(ca)}</span>`:''}`
+      return `<div class="lich-hs${inn.length?' in':''}${ok&&inn.length?' ok':''}${(inn.length?ok:hasKh(s))?' kh':' kh0'}"><div class="lich-r">${gp}${inn.length?`<label class="lich-ok"><input type="checkbox" data-s="${s.id}"${ok?' checked':''}> Đã soạn đủ</label>`:''}</div><b>${esc(s.name)}</b>${s.cls?' – '+esc(s.cls):''}${ca?` <span class="pill">${esc(ca)}</span>`:''}`
         +(p?` <small>(theo phiếu buổi ${esc(p.fNo)}${p.fDate?' – '+dmy(p.fDate)[0]+'/'+dmy(p.fDate)[1]:''})</small>`:' <small>(chưa có phiếu buổi trước)</small>')
         +planLine(s.id,day)
         +(inn.length?'<div class="lt-row"><span class="lt in">Hoạt động</span> '+inn.map(esc).join('; ')+'</div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span> '+prep.map(esc).join('; ')+'</div>':'')

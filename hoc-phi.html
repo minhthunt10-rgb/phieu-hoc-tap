@@ -32,6 +32,10 @@
   .st{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px;white-space:nowrap}
   .st.ok{background:#E3F3DD;color:#2E7D32}.st.un{background:#FBE1DF;color:#B23A33}.st.sap{background:#FFF0D2;color:#A2650D}.st.no{background:#F1EEE8;color:#888}
   .td-sub{display:block;font-size:12px;color:#777;margin-top:3px}
+  .td-st{border:none;background:none;padding:0;font:600 12px "Be Vietnam Pro",sans-serif;color:#3F6E2A;text-decoration:underline dotted;cursor:pointer}
+  .td-sti{width:auto!important;padding:2px 6px!important;font-size:12.5px!important;margin:0 4px 0 2px}
+  .td-stb{border:1px solid #3F6E2A;background:#3F6E2A;color:#fff;border-radius:6px;padding:2px 8px;font:600 12px "Be Vietnam Pro",sans-serif;cursor:pointer;margin-right:4px}
+  .td-stb.g{background:#fff;color:#3F6E2A}
   .td-act{white-space:nowrap;text-align:right}
   .td-act button{border:1px solid #cfd8c4;background:#fff;border-radius:8px;padding:4px 10px;font:600 12.5px "Be Vietnam Pro",sans-serif;cursor:pointer;color:#3F6E2A;margin-left:4px}
   .td-act button.p{background:#3F6E2A;color:#fff;border-color:#3F6E2A}
@@ -140,7 +144,7 @@
 <div class="card" id="tdCard"><h3>Theo dõi học phí</h3>
  <div class="td-bar"><div class="td-f" id="tdF"></div><input type="text" id="tdQ" placeholder="Tìm tên học sinh…" autocomplete="off"></div>
  <div id="tdList"></div>
- <p class="hint" style="margin:8px 0 0">Khóa tính theo phiếu học tập (buổi số / tổng buổi của khóa). Bấm <b>Đã đóng</b> để ghi nhận tiền; khi em còn ≤ 2 buổi hết khóa, tiền ghi nhận sẽ tính cho <b>khóa tới</b>. Dữ liệu học phí chỉ lưu trên máy này.</p>
+ <p class="hint" style="margin:8px 0 0">Khóa tính theo phiếu học tập (buổi số / tổng buổi của khóa). Bấm <b>Đã đóng</b> để ghi nhận tiền; khi em còn ≤ 2 buổi hết khóa, tiền ghi nhận sẽ tính cho <b>khóa tới</b>. Bấm vào ngày <b>Buổi 1</b> để sửa ngày bắt đầu khóa. Dữ liệu học phí tự đồng bộ giữa các máy của cô (máy trợ giảng không thấy).</p>
 </div>
 <div class="grid2" id="lpView">
  <div>
@@ -349,11 +353,11 @@ if(hp.pay){Object.entries(hp.pay).forEach(([sid,o])=>Object.entries(o||{}).forEa
   if(p&&!hp.recs.some(r=>r.id===id)){const r={id,month:'HP',hpSid:sid,hpK:+k,d:p.d,amt:p.amt,how:p.how,updated:Date.now()};r.cmt=hpCmt(r);hp.recs.push(r);}}));delete hp.pay;}
 const hpSave=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hp));}catch(e){toast('Không lưu được trên trình duyệt này');}};
 hpSave();
-const payOf=sid=>{const o={};hp.recs.forEach(r=>{if(r.hpSid===sid&&!r.deleted)o[r.hpK]=r;});return o;};
+const payOf=sid=>{const o={};hp.recs.forEach(r=>{if(r.hpSid===sid&&!r.deleted&&r.hpK!=null)o[r.hpK]=r;});return o;};
 // máy trợ giảng không đồng bộ học phí
 const HP_TG=(()=>{try{const a=JSON.parse(localStorage.getItem('gwe-tg')||'null');return !!(a&&a.role!=='co');}catch(e){return false;}})();
 const SYNC=(!HP_TG&&window.createSync)?createSync({app:'hocphi',cols:['reports'],get:()=>hp.recs,
-  set:(c,a)=>{hp.recs=a.filter(r=>/^HP_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;renderTd();}})
+  set:(c,a)=>{hp.recs=a.filter(r=>/^HPS?_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;renderTd();}})
   :{touch(){},remove(){}};
 const noNums=v=>(String(v??'').match(/\d+/g)||[]).map(Number);
 const noMax=v=>{const a=noNums(v);return a.length?Math.max(...a):0;},noMin=v=>{const a=noNums(v);return a.length?Math.min(...a):0;};
@@ -366,9 +370,12 @@ function hpInfo(s){
   const td=iso(new Date()),ago=lastD?Math.round((pd(td)-pd(lastD))/864e5):999;
   const active=ago<=45||!!(lich.days||{})[s.id];
   const sap=!!C&&L>0&&con<=2;
-  return {T,C,L,con,lastD,cur,next,active,sap,paid:!!cur||(!C&&!!next)};
+  // ngày buổi 1 của khóa hiện tại: tự lấy từ phiếu "buổi 1" gần nhất (hoặc phiếu đầu tiên); cô sửa tay được (bản ghi HPS_<hs>, chỉ áp cho đúng khóa đó)
+  const b1=regs.filter(x=>noMin(x.fNo)===1).pop()||regs[0],stAuto=b1?b1.fDate||'':'';
+  const so=hp.recs.find(r=>r.id==='HPS_'+s.id&&!r.deleted&&r.hpForC===C),start=so?so.hpStart:stAuto;
+  return {T,C,L,con,lastD,cur,next,active,sap,paid:!!cur||(!C&&!!next),start,stAuto,stSet:!!so};
 }
-let tdFilter='chua',tdOpen=null,tdAll=false;
+let tdFilter='chua',tdOpen=null,tdAll=false,tdSt=null;
 function tdRows(){return (db.students||[]).map(s=>({s,i:hpInfo(s)}));}
 function tdMatch(r,f){const i=r.i;
   if(f==='chua')return i.active&&!i.paid;
@@ -388,7 +395,9 @@ function renderTd(){
   const money=p=>p?`${p.d?dm(p.d):''}${p.amt?' · '+fmt(p.amt)+' đ':''}${p.how?' · '+(p.how==='Tiền mặt'?'TM':'CK'):''}`:'';
   $('#tdList').innerHTML=`<table class="td-t"><thead><tr><th>Học sinh</th><th>Khóa hiện tại</th><th>Học phí khóa này</th><th>Khóa tới</th><th></th></tr></thead><tbody>`+L.map(({s,i})=>{
     const pct=i.T?Math.min(100,Math.round(i.L/i.T*100)):0;
-    const kh=i.C?`<div class="td-pg"><span class="bar"><i class="${i.sap?'w':''}" style="width:${pct}%"></i></span>Khóa ${i.C} · buổi ${i.L}/${i.T}</div>${i.lastD?`<span class="td-sub">Phiếu gần nhất ${dm(i.lastD)}</span>`:''}`:'<span class="st no">Chưa có phiếu</span>';
+    const kh=i.C?`<div class="td-pg"><span class="bar"><i class="${i.sap?'w':''}" style="width:${pct}%"></i></span>Khóa ${i.C} · buổi ${i.L}/${i.T}</div>`
+      +`<span class="td-sub">Buổi 1: ${tdSt===s.id?`<input type="date" class="td-sti" data-sti="${s.id}" value="${i.start||''}"><button type="button" class="td-stb" data-sto="${s.id}">Lưu</button>${i.stSet?`<button type="button" class="td-stb g" data-stx="${s.id}" title="Về ngày tự tính từ phiếu">Tự tính</button>`:''}`
+        :`<button type="button" class="td-st" data-st="${s.id}" title="Bấm để sửa ngày buổi 1 của khóa">${i.start?dmy(i.start):'chưa có'}</button>${i.stSet?' <small>(cô sửa)</small>':''}`}${i.lastD?` · Phiếu gần nhất ${dm(i.lastD)}`:''}</span>`:'<span class="st no">Chưa có phiếu</span>';
     const now=i.cur?`<span class="st ok">Đã đóng</span><span class="td-sub">${money(i.cur)}</span>`:(!i.C&&i.next)?`<span class="st ok">Đã đóng</span><span class="td-sub">${money(i.next)}</span>`:`<span class="st un">Chưa đóng</span>`;
     const nx=!i.C?'':i.next?`<span class="st ok">Đã đóng khóa ${i.C+1}</span><span class="td-sub">${money(i.next)}</span>`
       :i.sap?`<span class="st sap">${i.con>0?'Còn '+i.con+' buổi hết khóa':'Đã hết khóa'}</span>`:`<span class="td-sub">Còn ${i.con} buổi</span>`;
@@ -408,6 +417,16 @@ function renderTd(){
     +(more?`<div class="td-more"><button type="button" id="tdMore">Xem thêm ${rows.filter(r=>tdMatch(r,tdFilter)).length-MAX} em</button></div>`:'');
   document.querySelectorAll('#tdList [data-pay]').forEach(b=>b.onclick=()=>{tdOpen=b.dataset.pay;renderTd();const a=$('#tdAmt');a&&a.focus();});
   document.querySelectorAll('#tdList [data-phieu]').forEach(b=>b.onclick=()=>tdPhieu(b.dataset.phieu));
+  // sửa ngày buổi 1 của khóa (cô yêu cầu 2026-11-30)
+  document.querySelectorAll('#tdList [data-st]').forEach(b=>b.onclick=()=>{tdSt=b.dataset.st;renderTd();const t=document.querySelector('#tdList .td-sti');t&&t.focus();});
+  document.querySelectorAll('#tdList [data-sto]').forEach(b=>b.onclick=()=>{const sid=b.dataset.sto,v=document.querySelector(`#tdList [data-sti="${sid}"]`).value,
+      s=(db.students||[]).find(x=>x.id===sid),i=hpInfo(s),id='HPS_'+sid;let r=hp.recs.find(x=>x.id===id);
+    if(!v||v===i.stAuto){if(r){hp.recs=hp.recs.filter(x=>x.id!==id);SYNC.remove('reports',id);}}
+    else{if(!r){r={id,month:'HP',hpSid:sid};hp.recs.push(r);}Object.assign(r,{hpStart:v,hpForC:i.C,cmt:`Ngày buổi 1 khóa ${i.C} – ${s.name} – ${dmy(v)}`});SYNC.touch('reports',r);}
+    hpSave();tdSt=null;renderTd();toast('Đã lưu ngày buổi 1');});
+  document.querySelectorAll('#tdList [data-stx]').forEach(b=>b.onclick=()=>{const id='HPS_'+b.dataset.stx;
+    hp.recs=hp.recs.filter(x=>x.id!==id);SYNC.remove('reports',id);hpSave();tdSt=null;renderTd();toast('Đã về ngày tự tính');});
+  document.querySelectorAll('#tdList .td-sti').forEach(t=>t.onkeydown=e=>{if(e.key==='Enter')document.querySelector(`#tdList [data-sto="${t.dataset.sti}"]`).click();if(e.key==='Escape'){tdSt=null;renderTd();}});
   // bấm vào chữ "Đã đóng" để bỏ ghi nhận (lỡ bấm nhầm)
   document.querySelectorAll('#tdList .st.ok').forEach(e=>{e.title='Bấm để bỏ ghi nhận đã đóng';e.style.cursor='pointer';e.onclick=()=>{
     const tr=e.closest('tr'),sid=tr.querySelector('[data-phieu]').dataset.phieu,s=(db.students||[]).find(x=>x.id===sid),i=hpInfo(s);
