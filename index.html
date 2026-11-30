@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611301600">
+<link rel="stylesheet" href="style.css?v=202611301700">
 </head>
 <body>
 <header class="app">
@@ -1458,7 +1458,7 @@ function baiHTML(sid,day){
   if(Object.keys(v).length)return `<div class="lich-bai saved"><span>Kế hoạch học hôm nay${window.TG_MODE?' <small>(cô soạn)</small>':` <button type="button" class="lb-edit" data-baiopen="${sid}">Sửa</button>`}</span>`
     +BAI_K.filter(([k])=>v[k]).map(([k,l])=>`<div class="lb-txt"><span class="lb-k">${l}:</span> ${esc(v[k]).replace(/\n/g,'; ')}</div>`).join('')+'</div>';
   if(window.TG_MODE)return ''; // trợ giảng chỉ xem kế hoạch cô soạn
-  return `<div class="lich-bai"><button type="button" class="btn sm lb-open" data-baiopen="${sid}">Nhập kế hoạch học hôm nay</button></div>`;
+  return `<div class="lich-bai only"><button type="button" class="btn sm lb-open" data-baiopen="${sid}">Nhập kế hoạch học hôm nay</button></div>`;
 }
 // học 2 ca trong ngày vẫn chỉ 1 phiếu chung (cô chốt 2026-11-16) → mỗi ngày có lịch cần 1 phiếu
 // danh sách ngày (mới → cũ) trong n ngày qua có em thiếu phiếu so với lịch
