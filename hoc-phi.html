@@ -179,6 +179,7 @@
 </div>
 </main>
 <div class="toast" id="toast"></div>
+<script src="sync.js?v=202611281600"></script>
 <script>
 const $=s=>document.querySelector(s);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600);};
@@ -336,10 +337,24 @@ $('#bCopy').onclick=async()=>{let ok=false;
 
 /* ===== Theo dõi học phí từng học sinh (cô yêu cầu 2026-11-30) =====
    Khóa lấy từ phiếu học tập: khóa thứ C = số phiếu có "buổi 1" (không tính buổi bù); đang ở buổi L / tổng T.
-   Ghi nhận đóng tiền: hp.pay[sid][C] = {d, amt, how} – chỉ lưu trên máy này (khoá gwe-hoc-phi-v1). */
+   Ghi nhận đóng tiền: hp.recs = [{id:'HP_<hs>_<khóa>', month:'HP', hpSid, hpK, d, amt, how, cmt}] – lưu trong máy (gwe-hoc-phi-v1)
+   và đồng bộ các máy của cô qua bảng reports trên Sheet (2026-11-30). Bản ghi KHÔNG có studentId nên Sheet không gửi cho
+   máy trợ giảng (chỉ nhận bản ghi của HS được giao) và cổng phụ huynh cũng không thấy. */
 const HKEY='gwe-hoc-phi-v1';
-let hp={pay:{}};try{hp={...hp,...JSON.parse(localStorage.getItem(HKEY)||'{}')};}catch(e){}
+let hp={recs:[]};try{hp={...hp,...JSON.parse(localStorage.getItem(HKEY)||'{}')};}catch(e){}
+if(!Array.isArray(hp.recs))hp.recs=[];
+const hpCmt=r=>{const s=(db.students||[]).find(x=>x.id===r.hpSid);return `Học phí khóa ${r.hpK} – ${s?s.name+(s.cls?' ('+s.cls+')':''):''} – ${fmt(r.amt||0)} đ – ${r.how||''} – ${r.d?dmy(r.d):''}`;};
+// bản cũ (chỉ lưu trên máy, hp.pay[sid][khóa]) → chuyển sang bản ghi đồng bộ
+if(hp.pay){Object.entries(hp.pay).forEach(([sid,o])=>Object.entries(o||{}).forEach(([k,p])=>{const id='HP_'+sid+'_'+k;
+  if(p&&!hp.recs.some(r=>r.id===id)){const r={id,month:'HP',hpSid:sid,hpK:+k,d:p.d,amt:p.amt,how:p.how,updated:Date.now()};r.cmt=hpCmt(r);hp.recs.push(r);}}));delete hp.pay;}
 const hpSave=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hp));}catch(e){toast('Không lưu được trên trình duyệt này');}};
+hpSave();
+const payOf=sid=>{const o={};hp.recs.forEach(r=>{if(r.hpSid===sid&&!r.deleted)o[r.hpK]=r;});return o;};
+// máy trợ giảng không đồng bộ học phí
+const HP_TG=(()=>{try{const a=JSON.parse(localStorage.getItem('gwe-tg')||'null');return !!(a&&a.role!=='co');}catch(e){return false;}})();
+const SYNC=(!HP_TG&&window.createSync)?createSync({app:'hocphi',cols:['reports'],get:()=>hp.recs,
+  set:(c,a)=>{hp.recs=a.filter(r=>/^HP_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;renderTd();}})
+  :{touch(){},remove(){}};
 const noNums=v=>(String(v??'').match(/\d+/g)||[]).map(Number);
 const noMax=v=>{const a=noNums(v);return a.length?Math.max(...a):0;},noMin=v=>{const a=noNums(v);return a.length?Math.min(...a):0;};
 function hpInfo(s){
@@ -347,7 +362,7 @@ function hpInfo(s){
   const T=+s.total||12,last=regs[regs.length-1];
   let C=regs.filter(x=>noMin(x.fNo)===1).length;if(regs.length&&!C)C=1;
   const L=last?noMax(last.fNo):0,con=T-L,lastD=last?last.fDate:'';
-  const P=(hp.pay[s.id]||{}),cur=C?P[C]:null,next=P[C+1]||(C?null:P[1]);
+  const P=payOf(s.id),cur=C?P[C]:null,next=P[C+1]||(C?null:P[1]);
   const td=iso(new Date()),ago=lastD?Math.round((pd(td)-pd(lastD))/864e5):999;
   const active=ago<=45||!!(lich.days||{})[s.id];
   const sap=!!C&&L>0&&con<=2;
@@ -381,7 +396,7 @@ function renderTd(){
     const tr=`<tr class="${i.paid?(i.sap&&!i.next?'sap':'ok'):'un'}"><td class="nm"><b>${esc(s.name)}</b>${s.cls?`<small>Lớp ${esc(s.cls)}</small>`:''}</td><td>${kh}</td><td>${now}</td><td>${nx}</td>
       <td class="td-act">${(forNext?!i.next:!i.paid)?`<button type="button" class="p" data-pay="${s.id}">Đã đóng${forNext?' khóa tới':''}</button>`:''}<button type="button" data-phieu="${s.id}">${(forNext?!i.next:!i.paid)?'Phiếu báo':'Phiếu thu'}</button></td></tr>`;
     if(tdOpen!==s.id)return tr;
-    const lastPay=Object.values(hp.pay[s.id]||{}).filter(p=>p.amt).sort((a,b)=>String(a.d).localeCompare(String(b.d))).pop();
+    const lastPay=Object.values(payOf(s.id)).filter(p=>p.amt).sort((a,b)=>String(a.d).localeCompare(String(b.d))).pop();
     const kOpt=i.C?[[i.C,`Khóa ${i.C} (khóa này)`],[i.C+1,`Khóa ${i.C+1} (khóa tới)`]]:[[1,'Khóa 1 (khóa đầu)']];
     const kDef=forNext?i.C+1:(i.C||1);
     return tr+`<tr class="td-form"><td colspan="5"><div class="fr">
@@ -398,13 +413,15 @@ function renderTd(){
     const tr=e.closest('tr'),sid=tr.querySelector('[data-phieu]').dataset.phieu,s=(db.students||[]).find(x=>x.id===sid),i=hpInfo(s);
     const k=e.textContent.startsWith('Đã đóng khóa')?(i.C+1):(i.C||1);
     if(!confirm(`Bỏ ghi nhận đã đóng học phí khóa ${k} của ${s.name}?`))return;
-    delete (hp.pay[sid]||{})[k];hpSave();renderTd();toast('Đã bỏ ghi nhận');};});
+    const id='HP_'+sid+'_'+k;hp.recs=hp.recs.filter(r=>r.id!==id);SYNC.remove('reports',id);hpSave();renderTd();toast('Đã bỏ ghi nhận');};});
   const mb=$('#tdMore');if(mb)mb.onclick=()=>{tdAll=true;renderTd();};
   const amt=$('#tdAmt');if(amt)amt.oninput=()=>{const d=amt.value.replace(/\D/g,'');amt.value=d?fmt(+d):'';};
   if($('#tdOk'))$('#tdOk').onclick=()=>{const a=+($('#tdAmt').value.replace(/\D/g,''))||0;
     if(!a){toast('Cô gõ số tiền giúp em');$('#tdAmt').focus();return;}
-    const sid=tdOpen,k=+$('#tdK').value;(hp.pay[sid]=hp.pay[sid]||{})[k]={d:$('#tdD').value,amt:a,how:$('#tdHow').value};
-    hpSave();tdOpen=null;renderTd();toast('Đã ghi nhận học phí khóa '+k);};
+    const sid=tdOpen,k=+$('#tdK').value,id='HP_'+sid+'_'+k;let r=hp.recs.find(x=>x.id===id);
+    if(!r){r={id,month:'HP',hpSid:sid,hpK:k};hp.recs.push(r);}
+    Object.assign(r,{d:$('#tdD').value,amt:a,how:$('#tdHow').value});r.cmt=hpCmt(r);
+    SYNC.touch('reports',r);hpSave();tdOpen=null;renderTd();toast('Đã ghi nhận học phí khóa '+k);};
   if($('#tdNo'))$('#tdNo').onclick=()=>{tdOpen=null;renderTd();};
 }
 // "Phiếu báo" / "Phiếu thu": chọn em ở khung bên dưới, đúng loại phiếu, điền sẵn số tiền đã ghi nhận
