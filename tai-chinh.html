@@ -257,7 +257,7 @@
 <div class="card" id="tdCard"><h3>Theo dõi học phí</h3>
  <div class="td-bar"><div class="td-f" id="tdF"></div><input type="text" id="tdQ" placeholder="Tìm tên học sinh…" autocomplete="off"></div>
  <div id="tdList"></div>
- <p class="hint" style="margin:8px 0 0">Khóa tính theo phiếu học tập (buổi số / tổng buổi của khóa). Bấm <b>Đã đóng</b> để ghi nhận tiền; khi em còn ≤ 2 buổi hết khóa, tiền ghi nhận sẽ tính cho <b>khóa tới</b>. Bấm vào ngày <b>Buổi 1</b> để sửa ngày bắt đầu khóa. Dữ liệu học phí tự đồng bộ giữa các máy của cô (máy trợ giảng không thấy).</p>
+ <p class="hint" style="margin:8px 0 0">Khóa tính theo phiếu học tập (buổi số / tổng buổi của khóa). Bấm <b>Đã đóng</b> để ghi nhận tiền; khi em còn ≤ 2 buổi hết khóa, tiền ghi nhận sẽ tính cho <b>khóa tới</b>. Bấm vào ngày <b>Buổi 1</b> để sửa ngày bắt đầu khóa; bấm vào số tiền <b>Học phí/khóa</b> để đặt học phí riêng của em đó (dùng cho công nợ, dự kiến thu và điền sẵn khi ghi đóng tiền). Dữ liệu học phí tự đồng bộ giữa các máy của cô (máy trợ giảng không thấy).</p>
 </div>
 <div class="grid2" id="lpView">
  <div>
@@ -562,11 +562,12 @@ function renderTd(){
     const kh=i.C?`<div class="td-pg"><span class="bar"><i class="${i.sap?'w':''}" style="width:${pct}%"></i></span>Khóa ${i.C} · buổi ${i.L}/${i.T}</div>`
       +`<span class="td-sub">Buổi 1: ${tdSt===s.id?`<input type="date" class="td-sti" data-sti="${s.id}" value="${i.start||''}"><button type="button" class="td-stb" data-sto="${s.id}">Lưu</button>${i.stSet?`<button type="button" class="td-stb g" data-stx="${s.id}" title="Về ngày tự tính từ phiếu">Tự tính</button>`:''}`
         :`<button type="button" class="td-st" data-st="${s.id}" title="Bấm để sửa ngày buổi 1 của khóa">${i.start?dmy(i.start):'chưa có'}</button>${i.stSet?' <small>(cô sửa)</small>':''}`}${i.lastD?` · Phiếu gần nhất ${dm(i.lastD)}`:''}</span>`:'<span class="st no">Chưa có phiếu</span>';
+    const khFee=`<span class="td-sub">Học phí/khóa: ${feeCell(s.id)}</span>`;
     const now=i.cur?`<span class="st ok">Đã đóng</span><span class="td-sub">${money(i.cur)}</span>`:(!i.C&&i.next)?`<span class="st ok">Đã đóng</span><span class="td-sub">${money(i.next)}</span>`:`<span class="st un">Chưa đóng</span>`;
     const nx=!i.C?'':i.next?`<span class="st ok">Đã đóng khóa ${i.C+1}</span><span class="td-sub">${money(i.next)}</span>`
       :i.sap?`<span class="st sap">${i.con>0?'Còn '+i.con+' buổi hết khóa':'Đã hết khóa'}</span>`:`<span class="td-sub">Còn ${i.con} buổi</span>`;
     const forNext=i.C&&i.sap&&!!i.cur;
-    const tr=`<tr class="${i.paid?(i.sap&&!i.next?'sap':'ok'):'un'}"><td class="nm"><b>${esc(s.name)}</b>${s.cls?`<small>Lớp ${esc(s.cls)}</small>`:''}</td><td>${kh}</td><td>${now}</td><td>${nx}</td>
+    const tr=`<tr class="${i.paid?(i.sap&&!i.next?'sap':'ok'):'un'}"><td class="nm"><b>${esc(s.name)}</b>${s.cls?`<small>Lớp ${esc(s.cls)}</small>`:''}</td><td>${kh}${khFee}</td><td>${now}</td><td>${nx}</td>
       <td class="td-act">${(forNext?!i.next:!i.paid)?`<button type="button" class="p" data-pay="${s.id}">Đã đóng${forNext?' khóa tới':''}</button>`:''}<button type="button" data-phieu="${s.id}">${(forNext?!i.next:!i.paid)?'Phiếu báo':'Phiếu thu'}</button></td></tr>`;
     if(tdOpen!==s.id)return tr;
     const lastPay=Object.values(payOf(s.id)).filter(p=>p.amt).sort((a,b)=>String(a.d).localeCompare(String(b.d))).pop();
@@ -574,7 +575,7 @@ function renderTd(){
     const kDef=forNext?i.C+1:(i.C||1);
     return tr+`<tr class="td-form"><td colspan="5"><div class="fr">
       <label>Đóng cho<select id="tdK">${kOpt.map(([v,l])=>`<option value="${v}"${v===kDef?' selected':''}>${l}</option>`).join('')}</select></label>
-      <label>Số tiền thực đóng (đ)<input type="text" id="tdAmt" inputmode="numeric" value="${lastPay?fmt(lastPay.amt):''}" placeholder="VD: 1.200.000"></label>
+      <label>Số tiền thực đóng (đ)<input type="text" id="tdAmt" inputmode="numeric" value="${feeRec(s.id)?fmt(+feeRec(s.id).hpFee):lastPay?fmt(lastPay.amt):''}" placeholder="VD: 1.200.000"></label>
       <label>Đã giảm (đ)<input type="text" id="tdGiam" inputmode="numeric" value="" placeholder="0 nếu không giảm"></label>
       <label>Lý do giảm<input type="text" id="tdGiamW" list="giamWhy" placeholder="VD: Combo −10%"></label>
       <label>Ngày đóng<input type="date" id="tdD" value="${iso(new Date())}"></label>
@@ -618,7 +619,7 @@ function tdPhieu(sid){const s=(db.students||[]).find(x=>x.id===sid);if(!s)return
   if(p){if(p.amt)$('#amt').value=fmt(p.amt);if(p.d)$('#day').value=p.d;if(p.how){const h=document.querySelector(`[name=how][value="${p.how}"]`);if(h)h.checked=true;}}
   hpView('lp');}
 $('#tdQ').addEventListener('input',()=>{tdOpen=null;renderTd();});
-renderTd();
+// (bảng Học phí được vẽ ở hpView cuối trang – sau khi các hàm học phí/tiền đã sẵn sàng)
 /* ===== Tổng quan · Chi phí · Thưởng học sinh (cô yêu cầu 2026-12-01) =====
    Chi phí:  {id:'CP_…', month:'HP', cpD, cpAmt, cpCat, cpHow, cpNote, cmt}
    Thưởng:   {id:'TH_…', month:'HP', hpSid, thD, thAmt, thGift, thWhy, cmt}
@@ -666,8 +667,27 @@ function pickBar(box,list,get,set){box.innerHTML=list.map(x=>`<button type="butt
 let cfTab='debt';
 function cfFeeTypical(){const c={};live('HP_').forEach(r=>{if(+r.amt)c[r.amt]=(c[r.amt]||0)+1;});
   const e=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);return e.length?+e[0][0]:0;}
-function cfFee(sid,typ){const p=live('HP_').filter(r=>r.hpSid===sid&&+r.amt).sort((a,b)=>String(a.d).localeCompare(String(b.d))).pop();
+/* Học phí 1 khóa riêng từng em (cô yêu cầu 2026-12-01): bản ghi HPS_FEE_<hs> {hpSid, hpFee} – đồng bộ các máy của cô.
+   Ưu tiên: mức cô đặt > lần đóng gần nhất > mức phổ biến (*). Bấm số tiền ở tab Học phí hoặc ở Dòng tiền để sửa. */
+const feeRec=sid=>hp.recs.find(r=>r.id==='HPS_FEE_'+sid&&!r.deleted&&+r.hpFee);
+function cfFee(sid,typ){const s=feeRec(sid);if(s)return {v:+s.hpFee,est:false,set:true};
+  const p=live('HP_').filter(r=>r.hpSid===sid&&+r.amt).sort((a,b)=>String(a.d).localeCompare(String(b.d))).pop();
   return p?{v:+p.amt,est:false}:{v:typ,est:true};}
+let feeEd=null;
+function feeCell(sid,f){f=f||cfFee(sid,cfFeeTypical());
+  if(feeEd===sid)return `<input type="text" inputmode="numeric" class="td-sti fee-in" data-fein="${sid}" value="${f.v?fmt(f.v):''}" placeholder="VD: 1.600.000" style="width:120px"><button type="button" class="td-stb" data-feeok="${sid}">Lưu</button>${f.set?`<button type="button" class="td-stb g" data-feex="${sid}" title="Bỏ mức riêng, về tự tính">Tự tính</button>`:''}`;
+  return `<button type="button" class="td-st" data-fee="${sid}" title="Bấm để sửa học phí 1 khóa của em này">${f.v?vnd(f.v):'chưa có'}${f.est?'<span class="est">*</span>':''}</button>${f.set?' <small>(cô đặt)</small>':''}`;}
+function feeSave(sid,v){const id='HPS_FEE_'+sid,s=stuOf(sid);let r=hp.recs.find(x=>x.id===id);
+  if(!v){if(r){hp.recs=hp.recs.filter(x=>x.id!==id);SYNC.remove('reports',id);}}
+  else{if(!r){r={id,month:'HP',hpSid:sid};hp.recs.push(r);}Object.assign(r,{hpFee:v,cmt:`Học phí 1 khóa – ${s?s.name:''} – ${fmt(v)} đ`});delete r.deleted;SYNC.touch('reports',r);}
+  hpSave();feeEd=null;finRender();toast(v?'Đã lưu học phí '+(s?s.name:''):'Đã về mức tự tính');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fee],[data-feeok],[data-feex]');if(!b)return;
+  if(b.dataset.fee){feeEd=b.dataset.fee;finRender();const i=document.querySelector(`[data-fein="${feeEd}"]`);if(i){i.focus();i.select();}}
+  else if(b.dataset.feeok){const i=document.querySelector(`[data-fein="${b.dataset.feeok}"]`);feeSave(b.dataset.feeok,+(i.value.replace(/\D/g,''))||0);}
+  else feeSave(b.dataset.feex,0);});
+document.addEventListener('input',e=>{const i=e.target.closest('[data-fein]');if(!i)return;const d=i.value.replace(/\D/g,'');i.value=d?fmt(+d):'';});
+document.addEventListener('keydown',e=>{const i=e.target.closest('[data-fein]');if(!i)return;
+  if(e.key==='Enter')document.querySelector(`[data-feeok="${i.dataset.fein}"]`).click();if(e.key==='Escape'){feeEd=null;finRender();}});
 function cfEnd(s,con){const td=pd(iso(new Date()));if(con<=0)return td;
   const ds=Object.keys((lich.days||{})[s.id]||{}).map(Number);
   if(ds.length){const d=new Date(td);let k=0;while(k<con){d.setDate(d.getDate()+1);if(ds.includes(dow(d)))k++;}return d;}
@@ -698,10 +718,10 @@ function renderCf(){
   document.querySelectorAll('#cfK [data-cf]').forEach(b=>b.onclick=()=>{cfTab=b.dataset.cf;renderCf();});
   const L=(cfTab==='debt'?F.debt:cfTab==='fc'?[...F.debt.map(r=>({...r,why:'Đang nợ – '+r.why})),...F.fc.sort((a,b)=>a.d.localeCompare(b.d))]:F.pre.sort((a,b)=>b.f.v-a.f.v));
   $('#cfList').innerHTML=L.length?`<table class="fnt"><thead><tr><th>Học sinh</th><th>Chi tiết</th><th class="r">Số tiền</th></tr></thead><tbody>`+
-    L.map(r=>`<tr><td><b>${esc(r.s.name)}</b>${r.s.cls?`<small>Lớp ${esc(r.s.cls)}</small>`:''}</td><td>${esc(r.why)}</td><td class="r">${r.f.v?vnd(r.f.v):'—'}${r.f.est?'<span class="est">*</span>':''}</td></tr>`).join('')+
+    L.map(r=>`<tr><td><b>${esc(r.s.name)}</b>${r.s.cls?`<small>Lớp ${esc(r.s.cls)}</small>`:''}</td><td>${esc(r.why)}</td><td class="r">${cfTab==='pre'?(r.f.v?vnd(r.f.v):'—'):feeCell(r.s.id,r.f)}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td colspan="2">Cộng ${L.length} em</td><td class="r">${vnd(tot(L))}</td></tr></tfoot></table>`
     :`<div class="fin-empty">${cfTab==='debt'?'Không có em nào đang nợ học phí. 🎉':cfTab==='fc'?'Chưa có khoản dự kiến thu nào.':'Chưa có khoản học phí nhận trước nào.'}</div>`;
-  $('#cfNote').innerHTML=`Mức học phí mỗi em = số tiền lần đóng gần nhất của em đó.`+(F.typ?` Dấu <span class="est">*</span> = em chưa đóng lần nào, tạm tính theo mức phổ biến ${vnd(F.typ)}.`:'')+
+  $('#cfNote').innerHTML=`<b>Bấm vào số tiền để sửa học phí 1 khóa của từng em.</b> Chưa sửa thì lấy số tiền lần đóng gần nhất của em đó.`+(F.typ?` Dấu <span class="est">*</span> = em chưa đóng lần nào, tạm tính theo mức phổ biến ${vnd(F.typ)}.`:'')+
     ` Ngày hết khóa dự kiến theo thứ học ở tab Lịch học (chưa có lịch thì theo nhịp phiếu 4 tuần gần nhất).`;
 }
 /* Lợi nhuận đi đâu & tiền đang có (nhóm 2). Số dư theo sổ tính đến HẾT THÁNG ĐANG XEM:
