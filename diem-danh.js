@@ -1,6 +1,4 @@
-// ĐIỂM DANH TRỢ GIẢNG – dán link Web app Apps Script (apps-script/diem-danh.gs) vào đây.
-// Để trống = chế độ thử: dữ liệu lưu trong máy, mật khẩu của cô là 1234.
-var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rVAdu5Kb5F8pJKBSSLcG632AvIM47N3sZYUeVSqDtV6lg/exec';
+// ĐIỂM DANH TRỢ GIẢNG – link Web app (DD_URL) và cách tính lương nằm ở luong.js (dùng chung với tai-chinh.html).
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -48,7 +46,7 @@ var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rV
       var ta = find(d.name);
       var taOk = ta && ta.hash === h && ta.status !== 'Nghỉ';
       switch (d.action) {
-        case 'login': return taOk ? done({ name: ta.name }) : fail(ta && ta.status === 'Nghỉ' ? 'Tài khoản này đã tạm khoá.' : 'Sai tên hoặc mật khẩu.');
+        case 'login': return taOk ? done({ name: ta.name, luong: ta.luong }) : fail(ta && ta.status === 'Nghỉ' ? 'Tài khoản này đã tạm khoá.' : 'Sai tên hoặc mật khẩu.');
         case 'checkin':
           if (!taOk) return fail('Sai tên hoặc mật khẩu.');
           if (db.recs.some(function (x) { return norm(x.name) === norm(ta.name) && x.date === d.date && x.buoi === d.buoi && x.status !== 'Từ chối'; }))
@@ -57,8 +55,13 @@ var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rV
           db.recs.push({ id: id, sent: new Date().toLocaleString('vi-VN'), name: ta.name, date: d.date, buoi: d.buoi, tin: d.tin, tout: d.tout,
             hours: d.hours, lop: d.lop, note: d.note, status: 'Chờ duyệt', reviewed: '', reason: '' });
           return done({ id: id });
-        case 'mine': return taOk ? done({ records: db.recs.filter(function (x) { return norm(x.name) === norm(ta.name); }) }) : fail('Sai tên hoặc mật khẩu.');
-        case 'admin': return isCo() ? done({ tas: db.tas.map(function (t) { return { name: t.name, status: t.status, created: t.created }; }), records: db.recs }) : fail('Sai mật khẩu của cô.');
+        case 'mine': return taOk ? done({ records: db.recs.filter(function (x) { return norm(x.name) === norm(ta.name); }), luong: ta.luong }) : fail('Sai tên hoặc mật khẩu.');
+        case 'admin': return isCo() ? done({ tas: db.tas.map(function (t) { return { name: t.name, status: t.status, created: t.created, luong: t.luong }; }), records: db.recs }) : fail('Sai mật khẩu của cô.');
+        case 'ta_luong':
+          if (!isCo()) return fail('Sai mật khẩu của cô.');
+          if (!find(d.name)) return fail('Không tìm thấy trợ giảng.');
+          find(d.name).luong = { kieu: d.kieu === 'gio' ? 'gio' : 'buoi', muc: Math.max(0, +d.muc || 0), tru: Math.max(0, +d.tru || 0) };
+          return done({});
         case 'review':
           if (!isCo()) return fail('Sai mật khẩu của cô.');
           var r = db.recs.filter(function (x) { return x.id === d.id; })[0];
@@ -82,6 +85,9 @@ var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rV
   }
 
   function busy(btn, on) { btn.disabled = on; btn.style.opacity = on ? .6 : 1; }
+
+  // Tính lương: luong.js (dùng chung với trang Quản lý tài chính)
+  var vnd = Luong.vnd, tinhLuong = Luong.tinh;
 
   // ---------- Đăng nhập ----------
   var mode = 'ta';
@@ -137,14 +143,14 @@ var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rV
     $('cNote').value = '';
   }
 
-  var myRecs = [];
+  var myRecs = [], myLuong = null;
   function openTA() {
     show('v-ta'); $('taName').textContent = me.name;
     if (!$('mMonth').value) $('mMonth').value = today().slice(0, 7);
     resetForm(); loadMine();
   }
   function loadMine() {
-    api('mine', { name: me.name, pw: me.pw }).then(function (r) { myRecs = r.records; renderMine(); })
+    api('mine', { name: me.name, pw: me.pw }).then(function (r) { myRecs = r.records; myLuong = r.luong || null; renderMine(); })
       .catch(function (e) { toast(e.message); });
   }
   function byDate(a, b) { return (a.date + a.tin) < (b.date + b.tin) ? 1 : -1; }
@@ -169,6 +175,12 @@ var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rV
     $('sBuoi').textContent = ok.length;
     $('sGio').textContent = Math.round(ok.reduce(function (s, x) { return s + (+x.hours || 0); }, 0) * 100) / 100;
     $('sCho').textContent = wait.filter(function (x) { return x.status === 'Chờ duyệt'; }).length;
+    var L = tinhLuong(ok, myLuong);
+    $('taLuong').hidden = !L.muc;
+    if (L.muc) $('taLuong').innerHTML = '💰 Lương tạm tính tháng này<b class="tien">' + vnd(L.thuc) + '</b>' +
+      (L.kieu === 'gio' ? L.gio + ' giờ' : L.buoi + ' buổi') + ' × ' + vnd(L.muc) + ' = ' + vnd(L.cong) +
+      (L.truTien ? ' · trừ đi muộn ' + L.muon + ' lần: −' + vnd(L.truTien) : '') +
+      '<br><span style="color:var(--muted)">Chỉ tính buổi đã duyệt. Số chính thức do cô Minh Thư chốt cuối tháng.</span>';
     $('taOk').innerHTML = ok.length ? ok.map(function (x) { return card(x); }).join('') : '<div class="empty">Tháng này chưa có buổi nào được duyệt.</div>';
     $('taWait').innerHTML = wait.length ? wait.map(function (x) { return card(x); }).join('') : '<div class="empty">Không có buổi nào đang chờ.</div>';
   }
@@ -225,8 +237,10 @@ var DD_URL = 'https://script.google.com/macros/s/AKfycbx-C1ww--MTKMQXTNWNrcto5rV
         return '<tr><td><b>' + esc(t.name) + '</b></td><td><span class="st ' + (off ? 'no' : 'ok') + '">' + esc(t.status || 'Đang làm') + '</span></td><td>' + esc(t.created) + '</td>' +
           '<td><button class="btn g" style="padding:4px 10px;font-size:12px" data-tg="' + esc(t.name) + '" data-s="' + (off ? 'Đang làm' : 'Nghỉ') + '">' + (off ? 'Mở lại' : 'Khoá') + '</button></td></tr>';
       }).join('') : '<tr><td colspan="4" class="empty">Chưa có trợ giảng. Thêm ở trên.</td></tr>');
+
   }
   $('coMonth').onchange = $('coTA').onchange = renderCo;
+
 
   document.querySelector('#v-co nav').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;

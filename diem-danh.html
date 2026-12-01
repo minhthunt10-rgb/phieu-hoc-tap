@@ -30,6 +30,8 @@
 .demo{background:#FFF4D6;color:#7a5500;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
 .foot{text-align:center;margin-top:18px}.foot a{color:var(--muted);font-size:12.5px}
 .month{display:flex;gap:8px;align-items:center}.month input{max-width:180px}
+.luong{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;color:#7a3d12}
+.luong b.tien{display:block;font-size:22px;color:var(--orange);margin:2px 0}
 </style>
 </head>
 <body>
@@ -79,6 +81,7 @@
         <h3>2. Bảng công (đã được duyệt)</h3>
         <div class="month"><label class="f" style="margin:0">Tháng</label><input type="month" id="mMonth"></div>
         <div class="sum" style="margin-top:10px"><div><b id="sBuoi">0</b><span>buổi</span></div><div><b id="sGio">0</b><span>giờ</span></div><div><b id="sCho">0</b><span>chờ duyệt</span></div></div>
+        <div class="luong" id="taLuong" hidden></div>
         <div id="taOk"></div>
       </div>
       <div class="card"><h3>Chờ cô duyệt / bị từ chối</h3><div id="taWait"></div></div>
@@ -89,13 +92,18 @@
 <!-- CÔ DUYỆT -->
 <section class="view" id="v-co">
   <div class="card who"><div><b>Cô Minh Thư</b> – duyệt điểm danh</div><div class="btns" style="margin:0"><button class="btn g" id="coReload" type="button">🔄 Tải lại</button><button class="btn g" id="coOut" type="button">Đăng xuất</button></div></div>
-  <nav class="tabs" style="padding:0 0 10px"><button class="on" data-t="t-wait">Chờ duyệt <span class="pill" id="nWait">0</span></button><button data-t="t-sum">Bảng công tháng</button><button data-t="t-ta">Tài khoản trợ giảng</button></nav>
+  <nav class="tabs" style="padding:0 0 10px"><button class="on" data-t="t-wait">Chờ duyệt <span class="pill" id="nWait">0</span></button><button data-t="t-sum">Bảng công tháng</button><button data-t="t-luong">💰 Tính lương</button><button data-t="t-ta">Tài khoản trợ giảng</button></nav>
   <div class="card cot" id="t-wait"><div id="coWait"></div></div>
   <div class="card cot" id="t-sum" hidden>
     <div class="month"><label class="f" style="margin:0">Tháng</label><input type="month" id="coMonth"><select id="coTA" style="max-width:220px"></select></div>
     <div class="tbl-wrap" style="margin-top:10px"><table class="list" id="coTotal"></table></div>
     <h3 style="margin-top:16px">Chi tiết đã duyệt</h3>
     <div class="tbl-wrap"><table class="list" id="coDetail"></table></div>
+  </div>
+  <div class="card cot" id="t-luong" hidden>
+    <h3>💰 Tính lương trợ giảng</h3>
+    <p class="hint">Bảng lương, mức lương từng trợ giảng và nút ghi lương vào chi phí nay nằm chung ở trang <b>Quản lý tài chính</b>.</p>
+    <div class="btns"><a class="btn o" href="tai-chinh.html#luong">Mở mục Lương trợ giảng →</a></div>
   </div>
   <div class="card cot" id="t-ta" hidden>
     <h3>Thêm trợ giảng / đặt lại mật khẩu</h3>
@@ -110,6 +118,7 @@
 </section>
 </main>
 <div class="toast" id="toast"></div>
-<script src="diem-danh.js?v=202611012300"></script>
+<script src="luong.js?v=202612011300"></script>
+<script src="diem-danh.js?v=202612011300"></script>
 </body>
 </html>

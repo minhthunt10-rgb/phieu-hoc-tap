@@ -163,6 +163,11 @@
   .kpi small{color:#888;font-size:12px}
   .kpi.in{--c:#2E7D32}.kpi.out{--c:#B23A33}.kpi.gift{--c:#D9682A}.kpi.net{--c:#1F3F7A}
   .kpi.net.neg b{color:#B23A33}
+  .kpis.cf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:820px){.kpis.cf{grid-template-columns:1fr}}
+  .kpis.cf .kpi{cursor:pointer;text-align:left;font:inherit}.kpis.cf .kpi.on{background:#FBF8F1;box-shadow:inset 0 0 0 2px var(--c)}
+  .kpi.debt{--c:#B23A33}.kpi.fc{--c:#2E7D32}.kpi.pre{--c:#1F3F7A}
+  .est{color:#A2650D;font-weight:700}
   .fnt{width:100%;border-collapse:collapse;font-size:13.5px}
   .fnt th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#8a8f80;font-weight:700;padding:7px 8px;border-bottom:1px solid #E6E0D4}
   .fnt td{padding:8px;border-bottom:1px solid #F0EBE1;vertical-align:top}
@@ -173,6 +178,22 @@
   .plus{color:#2E7D32}.minus{color:#B23A33}
   .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:700;white-space:nowrap}
   .tag.thu{background:#E3F3DD;color:#2E7D32}.tag.chi{background:#FBE1DF;color:#B23A33}.tag.th{background:#FDE5D3;color:#A8481A}
+  .tag.hoan{background:#FBE1DF;color:#8E2A24}.tag.rut{background:#E4EAF6;color:#1F3F7A}.tag.quy{background:#E6F1EF;color:#1E6A5E}.tag.nop{background:#EFEDE8;color:#5E5A50}
+  .bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  @media(max-width:820px){.bal{grid-template-columns:1fr}}
+  .bal>div{border:1px solid #E8E1D3;border-radius:12px;padding:10px 12px;background:#FDFBF7;min-width:0}
+  .bal span{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a7f72}
+  .bal b{display:block;font-size:20px;font-weight:800;color:#1F3F7A;margin:3px 0;font-variant-numeric:tabular-nums}
+  .bal label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#666;margin-top:4px;white-space:nowrap}
+  .bal input{width:100%;min-width:0;border:1px solid #d9d0c2;border-radius:8px;padding:4px 8px;font:inherit}
+  .bal .diff{font-size:12.5px;font-weight:700;margin-top:4px;min-height:1em}
+  .alloc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media(max-width:820px){.alloc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .alloc>div{background:#F6F4EE;border-radius:10px;padding:8px 10px;min-width:0}.alloc span{font-size:12px;color:#777}.alloc b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+  .sd-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px;background:#F7FAF3;border-radius:10px;padding:10px}
+  #lgMuc input,#lgMuc select{width:100%;min-width:100px;border:1px solid #d9d0c2;border-radius:8px;padding:5px 8px;font:inherit}
+  .lg-ok{color:#2E7D32;font-weight:700;font-size:12.5px;white-space:nowrap}
+  .sd-form label{font-size:12px;color:#666;display:flex;flex-direction:column;gap:3px}.sd-form input{width:150px}
   .cat{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;margin:8px 0}
   .cat .bar{height:8px;background:#EEE9DF;border-radius:9px;overflow:hidden}.cat .bar i{display:block;height:100%;background:#E8742F;border-radius:9px}
   .cat b{font-variant-numeric:tabular-nums}
@@ -200,7 +221,7 @@
 <body>
 <header class="fin-top"><div class="fin-in">
  <div class="fin-brand"><img src="logo.png" alt=""><div><h1>Quản lý tài chính</h1><small>Grow with English – Tiếng Anh Ms. Minh Thư</small></div><a class="fin-back" href="index.html">← Phiếu học tập</a></div>
- <nav class="fin-nav" id="finNav"><button type="button" data-hv="ov">Tổng quan</button><button type="button" data-hv="td">Học phí</button><button type="button" data-hv="lp">Làm phiếu</button><button type="button" data-hv="cp">Chi phí</button><button type="button" data-hv="th">Thưởng học sinh</button></nav>
+ <nav class="fin-nav" id="finNav"><button type="button" data-hv="ov">Tổng quan</button><button type="button" data-hv="td">Học phí</button><button type="button" data-hv="lp">Làm phiếu</button><button type="button" data-hv="cp">Chi phí</button><button type="button" data-hv="th">Thưởng học sinh</button><button type="button" data-hv="lg">Lương trợ giảng</button></nav>
 </div></header>
 <main>
 <div class="fin-mon" id="finMon"><button type="button" id="mPrev" aria-label="Tháng trước">‹</button><b id="mLab"></b><button type="button" id="mNext" aria-label="Tháng sau">›</button><button type="button" class="fin-now" id="mNow">Tháng này</button></div>
@@ -210,11 +231,23 @@
   <div class="kpi in"><span>Thu học phí</span><b id="kThu">0 đ</b><small id="kThuN"></small></div>
   <div class="kpi out"><span>Chi phí</span><b id="kChi">0 đ</b><small id="kChiN"></small></div>
   <div class="kpi gift"><span>Thưởng học sinh</span><b id="kTh">0 đ</b><small id="kThN"></small></div>
-  <div class="kpi net"><span>Còn lại</span><b id="kNet">0 đ</b><small>Thu − chi − thưởng</small></div>
+  <div class="kpi net"><span>Lợi nhuận</span><b id="kNet">0 đ</b><small>Thu − chi − thưởng</small></div>
+ </div>
+ <!-- Nhóm 2 (cô yêu cầu 2026-12-01): lợi nhuận đi đâu + đối chiếu tiền mặt / tài khoản -->
+ <div class="card"><h3>Lợi nhuận đi đâu &amp; tiền đang có</h3>
+  <div class="alloc" id="alloc"></div>
+  <div class="bal" id="bal"></div>
+  <div id="sdBox"></div>
  </div>
  <div class="grid2">
   <div class="card"><h3>Việc cần làm về học phí</h3><div id="ovTodo"></div></div>
   <div class="card"><h3>Chi phí theo mục</h3><div id="ovCat"></div></div>
+ </div>
+ <!-- Dòng tiền học phí (cô yêu cầu 2026-12-01): công nợ · dự kiến thu · nhận trước chưa dạy – tính theo hôm nay, không theo tháng đang xem -->
+ <div class="card"><h3>Dòng tiền học phí <small style="font-weight:500;color:#888;font-size:12.5px">· tính đến hôm nay</small></h3>
+  <div class="kpis cf" id="cfK"></div>
+  <div id="cfList"></div>
+  <p class="hint" style="margin:8px 0 0" id="cfNote"></p>
  </div>
  <div class="card"><h3>6 tháng gần nhất</h3><div id="ovHist"></div></div>
  <div class="card"><h3>Sổ thu – chi trong tháng</h3><div id="ovLog"></div></div>
@@ -263,9 +296,12 @@
 <!-- Chi phí (cô yêu cầu 2026-12-01) -->
 <section id="cpView"><div class="grid2 fin-2">
  <div class="card"><h3 id="cpH">Thêm khoản chi</h3>
+  <label class="f">Loại khoản</label><div class="pick" id="cpKind"></div>
+  <p class="hint" id="cpKindH" style="margin:4px 0 0"></p>
+  <div id="cpSidW" style="display:none"><label class="f">Hoàn cho học sinh</label><select id="cpSid"><option value="">— Chọn học sinh —</option></select></div>
   <div class="row"><div><label class="f">Ngày chi</label><input type="date" id="cpD"></div>
    <div><label class="f">Số tiền (đ)</label><input type="text" id="cpAmt" inputmode="numeric" autocomplete="off" placeholder="VD: 500.000"></div></div>
-  <label class="f">Mục chi</label><div class="pick" id="cpCat"></div>
+  <div id="cpCatW"><label class="f">Mục chi</label><div class="pick" id="cpCat"></div></div>
   <label class="f">Nội dung</label><input type="text" id="cpNote" placeholder="VD: Lương trợ giảng tháng 11, in đề HKI…">
   <label class="f">Hình thức</label><div class="pick" id="cpHow"></div>
   <div class="btns"><button type="button" class="btn" id="cpOk">Lưu khoản chi</button><button type="button" class="btn g" id="cpNo" style="display:none">Huỷ sửa</button></div>
@@ -288,8 +324,28 @@
   <div class="card"><h3>Bảng vinh danh năm <span id="thY"></span></h3><div id="thTop"></div></div>
  </div>
 </div></section>
+<!-- Lương trợ giảng (cô yêu cầu 2026-12-01: chung web với tài chính). Dữ liệu buổi đã duyệt + mức lương lấy từ Sheet Điểm danh trợ giảng (luong.js). -->
+<section id="lgView">
+ <div class="card" id="lgLogin" style="display:none"><h3>Đăng nhập để xem lương trợ giảng</h3>
+  <p class="hint">Dùng mật khẩu cô vẫn dùng để duyệt điểm danh.</p>
+  <div class="sd-form" style="background:none;padding:0"><label>Mật khẩu duyệt điểm danh<input type="password" id="lgPw" style="width:220px"></label><button type="button" class="btn" id="lgGo">Mở bảng lương</button></div>
+ </div>
+ <div id="lgMain" style="display:none">
+  <div class="card"><h3>Bảng lương <span id="lgM"></span></h3>
+   <p class="hint" style="margin:0 0 8px">Chỉ tính các buổi trợ giảng đã được <b>duyệt</b> ở trang <a href="diem-danh.html#co">Duyệt điểm danh</a>. Thực nhận = tiền công − tiền trừ đi muộn. Bấm <b>Ghi vào chi phí</b> để khoản lương tự vào mục Chi phí (mục "Lương trợ giảng").</p>
+   <div id="lgTbl" style="overflow-x:auto"></div>
+   <div class="btns"><button type="button" class="btn" id="lgAll">Ghi tất cả vào chi phí</button><button type="button" class="btn g" id="lgReload">🔄 Tải lại</button><button type="button" class="btn g" id="lgOut">Đăng xuất</button></div>
+  </div>
+  <div class="card"><h3>Mức lương từng trợ giảng</h3>
+   <p class="hint" style="margin:0 0 8px">Chọn tính theo buổi hoặc theo giờ, nhập số tiền rồi bấm Lưu. Ô "Trừ mỗi lần muộn" để 0 = không trừ.</p>
+   <div id="lgMuc" style="overflow-x:auto"></div>
+  </div>
+ </div>
+</section>
 </main>
+<datalist id="giamWhy"><option value="Combo 2 khóa −5%"><option value="Combo 3 khóa −10%"><option value="Anh chị em ruột"><option value="Học sinh cũ quay lại"><option value="Khác"></datalist>
 <div class="toast" id="toast"></div>
+<script src="luong.js?v=202612011300"></script>
 <script src="sync.js?v=202611281600"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -499,7 +555,7 @@ function renderTd(){
   L.sort((a,b)=>(a.i.paid-b.i.paid)||((b.i.sap&&!b.i.next)-(a.i.sap&&!a.i.next))||(a.i.con-b.i.con)||khoi(a.s)-khoi(b.s)||a.s.name.localeCompare(b.s.name,'vi'));
   const MAX=40,more=!tdAll&&L.length>MAX;if(more)L=L.slice(0,MAX);
   if(!L.length){$('#tdList').innerHTML=`<div class="td-empty">${tdFilter==='chua'?'Tất cả học sinh đang học đã đóng học phí khóa này.':tdFilter==='sap'?'Chưa có em nào sắp hết khóa.':'Không có học sinh nào.'}</div>`;return;}
-  const money=p=>p?`${p.d?dm(p.d):''}${p.amt?' · '+fmt(p.amt)+' đ':''}${p.how?' · '+(p.how==='Tiền mặt'?'TM':'CK'):''}`:'';
+  const money=p=>p?`${p.d?dm(p.d):''}${p.amt?' · '+fmt(p.amt)+' đ':''}${p.how?' · '+(p.how==='Tiền mặt'?'TM':'CK'):''}${+p.hpGiam?' · giảm '+fmt(+p.hpGiam)+' đ':''}`:'';
   $('#tdList').innerHTML=`<table class="td-t"><thead><tr><th>Học sinh</th><th>Khóa hiện tại</th><th>Học phí khóa này</th><th>Khóa tới</th><th></th></tr></thead><tbody>`+L.map(({s,i})=>{
     const pct=i.T?Math.min(100,Math.round(i.L/i.T*100)):0;
     const kh=i.C?`<div class="td-pg"><span class="bar"><i class="${i.sap?'w':''}" style="width:${pct}%"></i></span>Khóa ${i.C} · buổi ${i.L}/${i.T}</div>`
@@ -517,7 +573,9 @@ function renderTd(){
     const kDef=forNext?i.C+1:(i.C||1);
     return tr+`<tr class="td-form"><td colspan="5"><div class="fr">
       <label>Đóng cho<select id="tdK">${kOpt.map(([v,l])=>`<option value="${v}"${v===kDef?' selected':''}>${l}</option>`).join('')}</select></label>
-      <label>Số tiền (đ)<input type="text" id="tdAmt" inputmode="numeric" value="${lastPay?fmt(lastPay.amt):''}" placeholder="VD: 1.200.000"></label>
+      <label>Số tiền thực đóng (đ)<input type="text" id="tdAmt" inputmode="numeric" value="${lastPay?fmt(lastPay.amt):''}" placeholder="VD: 1.200.000"></label>
+      <label>Đã giảm (đ)<input type="text" id="tdGiam" inputmode="numeric" value="" placeholder="0 nếu không giảm"></label>
+      <label>Lý do giảm<input type="text" id="tdGiamW" list="giamWhy" placeholder="VD: Combo −10%"></label>
       <label>Ngày đóng<input type="date" id="tdD" value="${iso(new Date())}"></label>
       <label>Hình thức<select id="tdHow"><option>Chuyển khoản</option><option${lastPay&&lastPay.how==='Tiền mặt'?' selected':''}>Tiền mặt</option></select></label>
       <button type="button" class="btn" id="tdOk">Lưu</button><button type="button" class="btn o" id="tdNo">Huỷ</button></div></td></tr>`;}).join('')+'</tbody></table>'
@@ -542,11 +600,13 @@ function renderTd(){
     const id='HP_'+sid+'_'+k;hp.recs=hp.recs.filter(r=>r.id!==id);SYNC.remove('reports',id);hpSave();renderTd();toast('Đã bỏ ghi nhận');};});
   const mb=$('#tdMore');if(mb)mb.onclick=()=>{tdAll=true;renderTd();};
   const amt=$('#tdAmt');if(amt)amt.oninput=()=>{const d=amt.value.replace(/\D/g,'');amt.value=d?fmt(+d):'';};
+  const gi=$('#tdGiam');if(gi)gi.oninput=()=>{const d=gi.value.replace(/\D/g,'');gi.value=d?fmt(+d):'';};
   if($('#tdOk'))$('#tdOk').onclick=()=>{const a=+($('#tdAmt').value.replace(/\D/g,''))||0;
     if(!a){toast('Cô gõ số tiền giúp em');$('#tdAmt').focus();return;}
     const sid=tdOpen,k=+$('#tdK').value,id='HP_'+sid+'_'+k;let r=hp.recs.find(x=>x.id===id);
     if(!r){r={id,month:'HP',hpSid:sid,hpK:k};hp.recs.push(r);}
-    Object.assign(r,{d:$('#tdD').value,amt:a,how:$('#tdHow').value});r.cmt=hpCmt(r);
+    const g=+($('#tdGiam').value.replace(/\D/g,''))||0;
+    Object.assign(r,{d:$('#tdD').value,amt:a,how:$('#tdHow').value,hpGiam:g,hpGiamWhy:g?$('#tdGiamW').value.trim():''});r.cmt=hpCmt(r)+(g?` – đã giảm ${fmt(g)} đ${r.hpGiamWhy?' ('+r.hpGiamWhy+')':''}`:'');
     SYNC.touch('reports',r);hpSave();tdOpen=null;renderTd();toast('Đã ghi nhận học phí khóa '+k);};
   if($('#tdNo'))$('#tdNo').onclick=()=>{tdOpen=null;renderTd();};
 }
@@ -565,7 +625,7 @@ renderTd();
 const CP_CATS=['Lương trợ giảng','Mặt bằng – điện nước','In ấn – tài liệu','Văn phòng phẩm','Quảng cáo','Quà – sự kiện','Khác'];
 const TH_WHY=['Chăm chỉ','Tiến bộ','Điểm cao','Đi học đều','Làm BTVN đủ','Khác'];
 const HOWS=['Chuyển khoản','Tiền mặt'];
-var finM=iso(new Date()).slice(0,7),curV='ov',cpEdit=null,thEdit=null,cpSel={cat:CP_CATS[0],how:HOWS[1]},thSel=TH_WHY[0];
+var finM=iso(new Date()).slice(0,7),curV='ov',cpEdit=null,thEdit=null,cpSel={kind:'chi',cat:CP_CATS[0],how:HOWS[1]},thSel=TH_WHY[0];
 const live=p=>hp.recs.filter(r=>!r.deleted&&String(r.id).startsWith(p));
 const inM=(d,m)=>String(d||'').slice(0,7)===m;
 const mLab=m=>{const[y,mm]=m.split('-');return 'Tháng '+(+mm)+'/'+y;};
@@ -576,14 +636,119 @@ const vnd=n=>fmt(Math.round(+n||0))+' đ';
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const numIn=el=>{el.oninput=()=>{const d=el.value.replace(/\D/g,'');el.value=d?fmt(+d):'';};};
 const numOf=el=>+(el.value.replace(/\D/g,''))||0;
-const thuM=m=>live('HP_').filter(r=>inM(r.d,m)),chiM=m=>live('CP_').filter(r=>inM(r.cpD,m)),thM=m=>live('TH_').filter(r=>inM(r.thD,m));
+/* Nhóm 2 (cô yêu cầu 2026-12-01): khoản ở mục Chi phí có cpKind
+   chi  = chi phí hoạt động (mặc định, bản ghi cũ không có cpKind)
+   hoan = hoàn học phí (hpSid) → trừ vào thu học phí, không phải chi phí
+   rut  = rút về cá nhân, quy = gửi quỹ dự phòng → lấy từ lợi nhuận, không phải chi phí
+   nop  = nộp tiền mặt vào tài khoản → chỉ chuyển chỗ để tiền
+   sodau (id CP_SODAU) = số dư ban đầu {cpD, sdTM, sdCK, sdQuy} để đối chiếu tiền mặt / tài khoản
+   Học phí có thêm hpGiam (số tiền đã giảm) + hpGiamWhy. */
+const CP_KINDS=[['chi','Chi phí'],['hoan','Hoàn học phí'],['rut','Rút về cá nhân'],['quy','Gửi quỹ dự phòng'],['nop','Nộp TM vào tài khoản']];
+const KIND_H={chi:'Chi phí hoạt động của trung tâm (lương, mặt bằng, in ấn…).',hoan:'Trả lại học phí cho học sinh nghỉ ngang – trừ vào tiền thu, không tính là chi phí.',
+  rut:'Tiền cô lấy về chi tiêu cá nhân – lấy từ lợi nhuận, không tính là chi phí.',quy:'Để riêng phòng khi cần (hoàn phí, sửa chữa, tháng vắng HS) – không tính là chi phí.',
+  nop:'Mang tiền mặt đi gửi vào tài khoản – không thu, không chi, chỉ chuyển chỗ.'};
+const kindOf=r=>r.cpKind||'chi',kindLab=k=>(CP_KINDS.find(x=>x[0]===k)||['','Chi phí'])[1];
+const cpM=(m,k)=>live('CP_').filter(r=>inM(r.cpD,m)&&kindOf(r)===k);
+const thuM=m=>live('HP_').filter(r=>inM(r.d,m)),chiM=m=>cpM(m,'chi'),thM=m=>live('TH_').filter(r=>inM(r.thD,m));
 const sum=(a,k)=>a.reduce((s,r)=>s+(+r[k]||0),0);
+const isTM=h=>h==='Tiền mặt';
 function pickBar(box,list,get,set){box.innerHTML=list.map(x=>`<button type="button" class="${get()===x?'on':''}">${esc(x)}</button>`).join('');
   [...box.children].forEach((b,i)=>b.onclick=()=>{set(list[i]);pickBar(box,list,get,set);});}
 
+/* ===== Dòng tiền học phí (cô yêu cầu 2026-12-01) – luôn tính theo HÔM NAY =====
+   Mức học phí 1 khóa của mỗi em = số tiền lần đóng gần nhất của chính em đó;
+   em chưa đóng lần nào → lấy mức phổ biến nhất của trung tâm và đánh dấu * (ước tính).
+   1. Còn phải thu: em đang học chưa đóng khóa hiện tại + em đã học hết khóa mà chưa đóng khóa tới.
+   2. Dự kiến thu đến hết tháng sau: (1) + em đã đóng khóa này, sẽ hết khóa trước cuối tháng sau
+      (ngày hết khóa tính theo thứ học ở tab Lịch học; chưa có lịch thì theo nhịp phiếu 4 tuần gần nhất, tối thiểu 1 buổi/tuần).
+   3. Nhận trước chưa dạy: khóa đã đóng × (buổi chưa học / tổng buổi) + khóa tới đã đóng trước (chưa học buổi nào) → phải hoàn nếu em nghỉ ngang. */
+let cfTab='debt';
+function cfFeeTypical(){const c={};live('HP_').forEach(r=>{if(+r.amt)c[r.amt]=(c[r.amt]||0)+1;});
+  const e=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);return e.length?+e[0][0]:0;}
+function cfFee(sid,typ){const p=live('HP_').filter(r=>r.hpSid===sid&&+r.amt).sort((a,b)=>String(a.d).localeCompare(String(b.d))).pop();
+  return p?{v:+p.amt,est:false}:{v:typ,est:true};}
+function cfEnd(s,con){const td=pd(iso(new Date()));if(con<=0)return td;
+  const ds=Object.keys((lich.days||{})[s.id]||{}).map(Number);
+  if(ds.length){const d=new Date(td);let k=0;while(k<con){d.setDate(d.getDate()+1);if(ds.includes(dow(d)))k++;}return d;}
+  const from=iso(new Date(td.getTime()-28*864e5));
+  const n=(db.sessions||[]).filter(x=>x.studentId===s.id&&!x.deleted&&x.fDate&&x.fDate>from).length;
+  const perW=Math.max(1,n/4);const d=new Date(td);d.setDate(d.getDate()+Math.ceil(con/perW*7));return d;}
+function cashFlow(){
+  const typ=cfFeeTypical(),now=iso(new Date()),endNext=iso(new Date(pd(now).getFullYear(),pd(now).getMonth()+2,0));
+  const debt=[],fc=[],pre=[];
+  tdRows().forEach(({s,i})=>{
+    const f=cfFee(s.id,typ);
+    if(i.active&&!i.paid)debt.push({s,f,why:i.C?`Khóa ${i.C} · đang học buổi ${i.L}/${i.T}`:'Chưa có phiếu khóa nào'});
+    else if(i.active&&i.C&&i.cur&&!i.next){
+      if(i.con<=0)debt.push({s,f,why:`Đã học hết khóa ${i.C}, chưa đóng khóa ${i.C+1}`});
+      else{const e=iso(cfEnd(s,i.con));if(e<=endNext)fc.push({s,f,d:e,why:`Còn ${i.con} buổi · hết khóa ${i.C} khoảng ${dmy(e)}`});}}
+    if(i.C&&i.cur&&+i.cur.amt&&i.T){const left=Math.max(0,i.T-i.L);if(left)pre.push({s,f:{v:Math.round(+i.cur.amt*left/i.T),est:false},why:`Khóa ${i.C}: còn ${left}/${i.T} buổi chưa học (đã đóng ${vnd(i.cur.amt)})`});}
+    if(i.next&&+i.next.amt)pre.push({s,f:{v:+i.next.amt,est:false},why:`Đã đóng trước khóa ${i.C?i.C+1:1}, chưa học`});
+  });
+  return {typ,endNext,debt,fc,pre};
+}
+function renderCf(){
+  const F=cashFlow(),tot=a=>a.reduce((x,r)=>x+(r.f.v||0),0),nEst=a=>a.filter(r=>r.f.est).length;
+  const mNext=mLab(F.endNext.slice(0,7)).toLowerCase();
+  const K=[['debt','Còn phải thu',F.debt,`${F.debt.length} em chưa đóng`],
+    ['fc',`Dự kiến thu đến hết ${mNext}`,[...F.debt,...F.fc],`${F.debt.length} em nợ + ${F.fc.length} em sắp hết khóa`],
+    ['pre','Học phí nhận trước chưa dạy',F.pre,'Phải hoàn nếu học sinh nghỉ ngang']];
+  $('#cfK').innerHTML=K.map(([k,l,a,sub])=>`<button type="button" class="kpi ${k}${cfTab===k?' on':''}" data-cf="${k}"><span>${l}</span><b>${vnd(tot(a))}${nEst(a)?'<span class="est">*</span>':''}</b><small>${sub}</small></button>`).join('');
+  document.querySelectorAll('#cfK [data-cf]').forEach(b=>b.onclick=()=>{cfTab=b.dataset.cf;renderCf();});
+  const L=(cfTab==='debt'?F.debt:cfTab==='fc'?[...F.debt.map(r=>({...r,why:'Đang nợ – '+r.why})),...F.fc.sort((a,b)=>a.d.localeCompare(b.d))]:F.pre.sort((a,b)=>b.f.v-a.f.v));
+  $('#cfList').innerHTML=L.length?`<table class="fnt"><thead><tr><th>Học sinh</th><th>Chi tiết</th><th class="r">Số tiền</th></tr></thead><tbody>`+
+    L.map(r=>`<tr><td><b>${esc(r.s.name)}</b>${r.s.cls?`<small>Lớp ${esc(r.s.cls)}</small>`:''}</td><td>${esc(r.why)}</td><td class="r">${r.f.v?vnd(r.f.v):'—'}${r.f.est?'<span class="est">*</span>':''}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td colspan="2">Cộng ${L.length} em</td><td class="r">${vnd(tot(L))}</td></tr></tfoot></table>`
+    :`<div class="fin-empty">${cfTab==='debt'?'Không có em nào đang nợ học phí. 🎉':cfTab==='fc'?'Chưa có khoản dự kiến thu nào.':'Chưa có khoản học phí nhận trước nào.'}</div>`;
+  $('#cfNote').innerHTML=`Mức học phí mỗi em = số tiền lần đóng gần nhất của em đó.`+(F.typ?` Dấu <span class="est">*</span> = em chưa đóng lần nào, tạm tính theo mức phổ biến ${vnd(F.typ)}.`:'')+
+    ` Ngày hết khóa dự kiến theo thứ học ở tab Lịch học (chưa có lịch thì theo nhịp phiếu 4 tuần gần nhất).`;
+}
+/* Lợi nhuận đi đâu & tiền đang có (nhóm 2). Số dư theo sổ tính đến HẾT THÁNG ĐANG XEM:
+   tiền mặt  = số dư ban đầu TM + thu TM − (chi/hoàn/rút/gửi quỹ) TM − thưởng − nộp vào TK
+   tài khoản = số dư ban đầu CK + thu CK − (chi/hoàn/rút/gửi quỹ) CK + nộp vào TK
+   quỹ dự phòng = số dư ban đầu quỹ + gửi quỹ.  Thưởng HS coi như chi bằng tiền mặt.
+   Học phí không ghi hình thức → coi là chuyển khoản. Khoản trước ngày số dư ban đầu thì bỏ qua (đã nằm trong số dư). */
+const netThu=m=>sum(thuM(m),'amt')-sum(cpM(m,'hoan'),'cpAmt');
+const profitM=m=>netThu(m)-sum(chiM(m),'cpAmt')-sum(thM(m),'thAmt');
+let sdOpen=false;const sdReal={tm:'',ck:''};
+function balances(m){
+  const sd=live('CP_').find(r=>kindOf(r)==='sodau'),from=sd?sd.cpD:'',to=m+'-31',ok=d=>d&&d<=to&&(!from||d>=from);
+  const B={tm:sd?+sd.sdTM||0:0,ck:sd?+sd.sdCK||0:0,quy:sd?+sd.sdQuy||0:0,sd};
+  live('HP_').forEach(r=>{if(ok(r.d)&&+r.amt)B[isTM(r.how)?'tm':'ck']+=+r.amt;});
+  live('CP_').forEach(r=>{const k=kindOf(r),a=+r.cpAmt||0;if(k==='sodau'||!ok(r.cpD)||!a)return;
+    if(k==='nop'){B.tm-=a;B.ck+=a;return;}B[isTM(r.cpHow)?'tm':'ck']-=a;if(k==='quy')B.quy+=a;});
+  live('TH_').forEach(r=>{if(ok(r.thD))B.tm-=+r.thAmt||0;});
+  return B;}
+function renderBal(){
+  const p=profitM(finM),rut=sum(cpM(finM,'rut'),'cpAmt'),quy=sum(cpM(finM,'quy'),'cpAmt'),giu=p-rut-quy,sg=v=>(v<0?'−':'')+vnd(Math.abs(v));
+  $('#alloc').innerHTML=[['Lợi nhuận tháng',p,'#1F3F7A'],['Rút về cá nhân',rut,'#1F3F7A'],['Gửi quỹ dự phòng',quy,'#1E6A5E'],['Giữ lại trung tâm',giu,giu<0?'#B23A33':'#2E7D32']]
+    .map(([l,v,c])=>`<div><span>${l}</span><b style="color:${c}">${sg(v)}</b></div>`).join('');
+  const B=balances(finM),last=new Date(+finM.slice(0,4),+finM.slice(5),0),lab=dmy(iso(last));
+  const box=(k,l,v)=>`<div><span>${l}</span><b>${sg(v)}</b>${k?`<label>Thực tế<input type="text" inputmode="numeric" data-real="${k}" value="${sdReal[k]}" placeholder="Gõ số cô đếm / sao kê"></label><div class="diff" id="diff-${k}"></div>`:'<small style="color:#888;font-size:12px">Gửi quỹ cộng dồn</small>'}</div>`;
+  $('#bal').innerHTML=box('tm','Tiền mặt theo sổ',B.tm)+box('ck','Tài khoản theo sổ',B.ck)+box('','Quỹ dự phòng',B.quy);
+  const diff=k=>{const el=$('#diff-'+k),r=+(sdReal[k].replace(/\D/g,''))||0;if(!sdReal[k]){el.textContent='';return;}
+    const d=r-B[k];el.style.color=d?'#B23A33':'#2E7D32';el.textContent=d?`Lệch ${d>0?'thừa':'thiếu'} ${vnd(Math.abs(d))} so với sổ`:'✓ Khớp với sổ';};
+  document.querySelectorAll('#bal [data-real]').forEach(i=>{i.oninput=()=>{const d=i.value.replace(/\D/g,'');i.value=d?fmt(+d):'';sdReal[i.dataset.real]=i.value;diff(i.dataset.real);};diff(i.dataset.real);});
+  const sd=B.sd;
+  $('#sdBox').innerHTML=`<p class="hint" style="margin:8px 0 0">Số theo sổ tính đến hết ngày ${lab}${sd?`, bắt đầu từ số dư ban đầu ngày ${dmy(sd.cpD)}`:' – <b>chưa nhập số dư ban đầu</b> nên chỉ cộng trừ các khoản đã ghi'}. Thưởng học sinh tính là chi bằng tiền mặt. Ô "Thực tế" chỉ để so, không lưu.
+    <button type="button" class="ix" id="sdBtn">${sd?'Sửa số dư ban đầu':'Nhập số dư ban đầu'}</button></p>`+
+    (sdOpen?`<div class="sd-form"><label>Tính từ ngày<input type="date" id="sdD" value="${sd?sd.cpD:iso(new Date())}"></label>
+      <label>Tiền mặt lúc đó (đ)<input type="text" inputmode="numeric" id="sdTM" value="${sd&&sd.sdTM?fmt(+sd.sdTM):''}"></label>
+      <label>Tài khoản lúc đó (đ)<input type="text" inputmode="numeric" id="sdCK" value="${sd&&sd.sdCK?fmt(+sd.sdCK):''}"></label>
+      <label>Quỹ dự phòng lúc đó (đ)<input type="text" inputmode="numeric" id="sdQ" value="${sd&&sd.sdQuy?fmt(+sd.sdQuy):''}"></label>
+      <button type="button" class="btn" id="sdOk">Lưu</button><button type="button" class="btn g" id="sdNo">Huỷ</button></div>`:'');
+  $('#sdBtn').onclick=()=>{sdOpen=!sdOpen;renderBal();};
+  if(sdOpen){['#sdTM','#sdCK','#sdQ'].forEach(s=>numIn($(s)));$('#sdNo').onclick=()=>{sdOpen=false;renderBal();};
+    $('#sdOk').onclick=()=>{const d=$('#sdD').value;if(!d){toast('Cô chọn ngày giúp em');return;}
+      let r=hp.recs.find(x=>x.id==='CP_SODAU');if(!r){r={id:'CP_SODAU',month:'HP'};hp.recs.push(r);}
+      Object.assign(r,{cpKind:'sodau',cpD:d,sdTM:numOf($('#sdTM')),sdCK:numOf($('#sdCK')),sdQuy:numOf($('#sdQ'))});delete r.deleted;
+      r.cmt=`Số dư ban đầu ngày ${dmy(d)} – tiền mặt ${vnd(r.sdTM)} – tài khoản ${vnd(r.sdCK)} – quỹ ${vnd(r.sdQuy)}`;
+      SYNC.touch('reports',r);hpSave();sdOpen=false;renderBal();toast('Đã lưu số dư ban đầu');};}
+}
 function renderOv(){
-  const T=thuM(finM),C=chiM(finM),H=thM(finM),t=sum(T,'amt'),c=sum(C,'cpAmt'),h=sum(H,'thAmt'),n=t-c-h;
-  $('#kThu').textContent=vnd(t);$('#kThuN').textContent=T.length+' lượt đóng';
+  renderCf();renderBal();
+  const T=thuM(finM),C=chiM(finM),H=thM(finM),R=cpM(finM,'hoan'),hoan=sum(R,'cpAmt'),giam=sum(T,'hpGiam'),t=sum(T,'amt')-hoan,c=sum(C,'cpAmt'),h=sum(H,'thAmt'),n=t-c-h;
+  $('#kThu').textContent=vnd(t);$('#kThuN').textContent=T.length+' lượt đóng'+(hoan?' · đã trừ hoàn '+vnd(hoan):'')+(giam?' · đã giảm '+vnd(giam):'');
   $('#kChi').textContent=vnd(c);$('#kChiN').textContent=C.length+' khoản chi';
   $('#kTh').textContent=vnd(h);$('#kThN').textContent=H.length+' lượt thưởng';
   $('#kNet').textContent=(n<0?'−':'')+vnd(Math.abs(n));$('#kNet').parentElement.classList.toggle('neg',n<0);
@@ -602,45 +767,57 @@ function renderOv(){
     :`<div class="fin-empty">Chưa có khoản chi nào trong ${mLab(finM).toLowerCase()}.</div>`;
   // 6 tháng
   const ms=[...Array(6)].map((_,i)=>shiftM(finM,i-5));let S=[0,0,0];
-  $('#ovHist').innerHTML=`<table class="fnt"><thead><tr><th>Tháng</th><th class="r">Thu</th><th class="r">Chi phí</th><th class="r">Thưởng</th><th class="r">Còn lại</th></tr></thead><tbody>`+
-    ms.map(m=>{const a=sum(thuM(m),'amt'),b=sum(chiM(m),'cpAmt'),d=sum(thM(m),'thAmt'),e=a-b-d;S[0]+=a;S[1]+=b;S[2]+=d;
+  $('#ovHist').innerHTML=`<table class="fnt"><thead><tr><th>Tháng</th><th class="r">Thu</th><th class="r">Chi phí</th><th class="r">Thưởng</th><th class="r">Lợi nhuận</th></tr></thead><tbody>`+
+    ms.map(m=>{const a=netThu(m),b=sum(chiM(m),'cpAmt'),d=sum(thM(m),'thAmt'),e=a-b-d;S[0]+=a;S[1]+=b;S[2]+=d;
       return `<tr class="${m===finM?'cur':''}"><td>${mLab(m)}</td><td class="r plus">${vnd(a)}</td><td class="r minus">${vnd(b)}</td><td class="r minus">${vnd(d)}</td><td class="r ${e<0?'minus':''}">${e<0?'−':''}${vnd(Math.abs(e))}</td></tr>`;}).join('')+
     `</tbody><tfoot><tr><td>Cộng 6 tháng</td><td class="r plus">${vnd(S[0])}</td><td class="r minus">${vnd(S[1])}</td><td class="r minus">${vnd(S[2])}</td><td class="r">${S[0]-S[1]-S[2]<0?'−':''}${vnd(Math.abs(S[0]-S[1]-S[2]))}</td></tr></tfoot></table>`;
   // sổ thu – chi
   const L=[...T.map(r=>({d:r.d,k:'thu',l:'Thu',t:`Học phí khóa ${r.hpK} – ${stuName(r.hpSid)}`,s:r.how||'',v:+r.amt||0})),
     ...C.map(r=>({d:r.cpD,k:'chi',l:'Chi',t:(r.cpNote||r.cpCat||''),s:(r.cpCat||'')+(r.cpHow?' · '+r.cpHow:''),v:-(+r.cpAmt||0)})),
-    ...H.map(r=>({d:r.thD,k:'th',l:'Thưởng',t:`${stuName(r.hpSid)}${r.thGift?' – '+r.thGift:''}`,s:r.thWhy||'',v:-(+r.thAmt||0)}))]
+    ...H.map(r=>({d:r.thD,k:'th',l:'Thưởng',t:`${stuName(r.hpSid)}${r.thGift?' – '+r.thGift:''}`,s:r.thWhy||'',v:-(+r.thAmt||0)})),
+    ...live('CP_').filter(r=>inM(r.cpD,finM)&&!['chi','sodau'].includes(kindOf(r))).map(r=>{const k=kindOf(r);
+      return {d:r.cpD,k,l:kindLab(k),t:cpText(r),s:k==='nop'?'Tiền mặt → tài khoản':(r.cpHow||''),v:k==='nop'?0:-(+r.cpAmt||0),a:+r.cpAmt||0};})]
     .sort((a,b)=>String(b.d).localeCompare(String(a.d)));
   $('#ovLog').innerHTML=L.length?`<table class="fnt"><thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th class="r">Số tiền</th></tr></thead><tbody>`+
-    L.map(x=>`<tr><td>${x.d?dm(x.d):''}</td><td><span class="tag ${x.k}">${x.l}</span></td><td>${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</td><td class="r ${x.v<0?'minus':'plus'}">${x.v<0?'−':'+'}${vnd(Math.abs(x.v))}</td></tr>`).join('')+'</tbody></table>'
+    L.map(x=>`<tr><td>${x.d?dm(x.d):''}</td><td><span class="tag ${x.k}">${x.l}</span></td><td>${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</td>${x.k==='nop'?`<td class="r">${vnd(x.a)}</td>`:`<td class="r ${x.v<0?'minus':'plus'}">${x.v<0?'−':'+'}${vnd(Math.abs(x.v))}</td>`}</tr>`).join('')+'</tbody></table>'
     :`<div class="fin-empty">Chưa có khoản thu – chi nào trong ${mLab(finM).toLowerCase()}.</div>`;
 }
 
-function cpReset(){cpEdit=null;$('#cpH').textContent='Thêm khoản chi';$('#cpOk').textContent='Lưu khoản chi';$('#cpNo').style.display='none';
-  $('#cpAmt').value='';$('#cpNote').value='';const td=iso(new Date());$('#cpD').value=inM(td,finM)?td:finM+'-01';
+function cpPick(){
+  pickBar($('#cpKind'),CP_KINDS.map(x=>x[1]),()=>kindLab(cpSel.kind),v=>{cpSel.kind=CP_KINDS.find(x=>x[1]===v)[0];cpPick();});
+  const k=cpSel.kind;$('#cpKindH').textContent=KIND_H[k];
+  $('#cpCatW').style.display=k==='chi'?'':'none';$('#cpSidW').style.display=k==='hoan'?'':'none';
+  $('#cpHow').previousElementSibling.textContent=k==='nop'?'Hình thức (luôn là tiền mặt → tài khoản)':'Hình thức';
+  $('#cpHow').style.display=k==='nop'?'none':'';
   pickBar($('#cpCat'),CP_CATS,()=>cpSel.cat,v=>cpSel.cat=v);pickBar($('#cpHow'),HOWS,()=>cpSel.how,v=>cpSel.how=v);}
+function cpReset(){cpEdit=null;$('#cpH').textContent='Thêm khoản chi';$('#cpOk').textContent='Lưu';$('#cpNo').style.display='none';
+  $('#cpAmt').value='';$('#cpNote').value='';$('#cpSid').value='';const td=iso(new Date());$('#cpD').value=inM(td,finM)?td:finM+'-01';cpPick();}
+(db.students||[]).slice().sort((a,b)=>khoi(a)-khoi(b)||a.name.localeCompare(b.name,'vi')).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name+(s.cls?' – '+s.cls:'');$('#cpSid').appendChild(o);});
+const cpText=r=>{const k=kindOf(r);return k==='hoan'?`Hoàn học phí – ${stuName(r.hpSid)}`:k==='chi'?(r.cpNote||r.cpCat||''):(r.cpNote||kindLab(k));};
 function renderCp(){
   $('#cpM').textContent=mLab(finM).toLowerCase();
-  const C=chiM(finM).sort((a,b)=>String(b.cpD).localeCompare(String(a.cpD)));
-  $('#cpList').innerHTML=C.length?`<table class="fnt"><thead><tr><th>Ngày</th><th>Nội dung</th><th class="r">Số tiền</th><th></th></tr></thead><tbody>`+
-    C.map(r=>`<tr><td>${dm(r.cpD)}</td><td>${esc(r.cpNote||r.cpCat||'')}<small>${esc(r.cpCat||'')}${r.cpHow?' · '+esc(r.cpHow):''}</small></td><td class="r minus">${vnd(r.cpAmt)}</td>
-      <td class="r"><button type="button" class="ix" data-ce="${r.id}">Sửa</button><button type="button" class="ix del" data-cx="${r.id}">Xoá</button></td></tr>`).join('')+
-    `</tbody><tfoot><tr><td colspan="2">Tổng chi</td><td class="r minus">${vnd(sum(C,'cpAmt'))}</td><td></td></tr></tfoot></table>`
-    :`<div class="fin-empty">Chưa có khoản chi nào trong ${mLab(finM).toLowerCase()}.</div>`;
+  const A=live('CP_').filter(r=>inM(r.cpD,finM)&&kindOf(r)!=='sodau').sort((a,b)=>String(b.cpD).localeCompare(String(a.cpD)));
+  const tot=CP_KINDS.map(([k,l])=>[l,sum(A.filter(r=>kindOf(r)===k),'cpAmt')]).filter(x=>x[1]);
+  $('#cpList').innerHTML=A.length?`<table class="fnt"><thead><tr><th>Ngày</th><th>Nội dung</th><th class="r">Số tiền</th><th></th></tr></thead><tbody>`+
+    A.map(r=>{const k=kindOf(r);return `<tr><td>${dm(r.cpD)}</td><td>${k!=='chi'?`<span class="tag ${k}">${kindLab(k)}</span> `:''}${esc(cpText(r))}<small>${k==='chi'?esc(r.cpCat||''):k==='hoan'&&r.cpNote?esc(r.cpNote):''}${k==='nop'?'Tiền mặt → tài khoản':r.cpHow?(k==='chi'||(k==='hoan'&&r.cpNote)?' · ':'')+esc(r.cpHow):''}</small></td><td class="r ${k==='nop'?'':'minus'}">${vnd(r.cpAmt)}</td>
+      <td class="r"><button type="button" class="ix" data-ce="${r.id}">Sửa</button><button type="button" class="ix del" data-cx="${r.id}">Xoá</button></td></tr>`;}).join('')+
+    `</tbody><tfoot>${tot.map(([l,v])=>`<tr><td colspan="2">Tổng ${l.toLowerCase()}</td><td class="r">${vnd(v)}</td><td></td></tr>`).join('')}</tfoot></table>`
+    :`<div class="fin-empty">Chưa có khoản nào trong ${mLab(finM).toLowerCase()}.</div>`;
   document.querySelectorAll('#cpList [data-ce]').forEach(b=>b.onclick=()=>{const r=hp.recs.find(x=>x.id===b.dataset.ce);if(!r)return;cpEdit=r.id;
-    $('#cpH').textContent='Sửa khoản chi';$('#cpOk').textContent='Lưu thay đổi';$('#cpNo').style.display='';
-    $('#cpD').value=r.cpD||'';$('#cpAmt').value=r.cpAmt?fmt(r.cpAmt):'';$('#cpNote').value=r.cpNote||'';cpSel={cat:r.cpCat||'Khác',how:r.cpHow||HOWS[1]};
-    pickBar($('#cpCat'),CP_CATS,()=>cpSel.cat,v=>cpSel.cat=v);pickBar($('#cpHow'),HOWS,()=>cpSel.how,v=>cpSel.how=v);$('#cpAmt').focus();});
+    $('#cpH').textContent='Sửa khoản';$('#cpOk').textContent='Lưu thay đổi';$('#cpNo').style.display='';
+    $('#cpD').value=r.cpD||'';$('#cpAmt').value=r.cpAmt?fmt(r.cpAmt):'';$('#cpNote').value=r.cpNote||'';$('#cpSid').value=r.hpSid||'';
+    cpSel={kind:kindOf(r),cat:r.cpCat||'Khác',how:r.cpHow||HOWS[1]};cpPick();$('#cpAmt').focus();});
   document.querySelectorAll('#cpList [data-cx]').forEach(b=>b.onclick=()=>{const r=hp.recs.find(x=>x.id===b.dataset.cx);if(!r)return;
-    if(!confirm(`Xoá khoản chi ${vnd(r.cpAmt)} (${r.cpNote||r.cpCat}) ngày ${dmy(r.cpD)}?`))return;
-    hp.recs=hp.recs.filter(x=>x.id!==r.id);SYNC.remove('reports',r.id);hpSave();if(cpEdit===r.id)cpReset();renderCp();toast('Đã xoá khoản chi');});
+    if(!confirm(`Xoá khoản ${kindLab(kindOf(r)).toLowerCase()} ${vnd(r.cpAmt)} (${cpText(r)}) ngày ${dmy(r.cpD)}?`))return;
+    hp.recs=hp.recs.filter(x=>x.id!==r.id);SYNC.remove('reports',r.id);hpSave();if(cpEdit===r.id)cpReset();renderCp();toast('Đã xoá');});
 }
-$('#cpOk').onclick=()=>{const a=numOf($('#cpAmt')),d=$('#cpD').value;
-  if(!d){toast('Cô chọn ngày chi giúp em');return;}if(!a){toast('Cô gõ số tiền giúp em');$('#cpAmt').focus();return;}
+$('#cpOk').onclick=()=>{const a=numOf($('#cpAmt')),d=$('#cpD').value,k=cpSel.kind,sid=$('#cpSid').value;
+  if(!d){toast('Cô chọn ngày giúp em');return;}if(!a){toast('Cô gõ số tiền giúp em');$('#cpAmt').focus();return;}
+  if(k==='hoan'&&!sid){toast('Cô chọn học sinh được hoàn giúp em');$('#cpSid').focus();return;}
   let r=cpEdit&&hp.recs.find(x=>x.id===cpEdit);if(!r){r={id:newId('CP_'),month:'HP'};hp.recs.push(r);}
-  Object.assign(r,{cpD:d,cpAmt:a,cpCat:cpSel.cat,cpHow:cpSel.how,cpNote:$('#cpNote').value.trim()});
-  r.cmt=`Chi phí – ${r.cpCat} – ${r.cpNote?r.cpNote+' – ':''}${vnd(a)} – ${r.cpHow} – ${dmy(d)}`;
-  SYNC.touch('reports',r);hpSave();const ed=!!cpEdit;if(!inM(d,finM)){finM=d.slice(0,7);$('#mLab').textContent=mLab(finM);}cpReset();renderCp();toast(ed?'Đã sửa khoản chi':'Đã lưu khoản chi');};
+  Object.assign(r,{cpKind:k,cpD:d,cpAmt:a,cpCat:k==='chi'?cpSel.cat:'',cpHow:k==='nop'?'Tiền mặt':cpSel.how,cpNote:$('#cpNote').value.trim(),hpSid:k==='hoan'?sid:''});
+  r.cmt=`${k==='chi'?'Chi phí – '+r.cpCat:kindLab(k)}${k==='hoan'?' – '+stuName(sid):''} – ${r.cpNote?r.cpNote+' – ':''}${vnd(a)} – ${k==='nop'?'Tiền mặt → tài khoản':r.cpHow} – ${dmy(d)}`;
+  SYNC.touch('reports',r);hpSave();const ed=!!cpEdit;if(!inM(d,finM)){finM=d.slice(0,7);$('#mLab').textContent=mLab(finM);}cpReset();renderCp();toast(ed?'Đã sửa':'Đã lưu '+kindLab(k).toLowerCase());};
 $('#cpNo').onclick=()=>{cpReset();};
 numIn($('#cpAmt'));
 
@@ -685,20 +862,80 @@ $('#thOk').onclick=()=>{const sid=$('#thSid').value,d=$('#thD').value,a=numOf($(
 $('#thNo').onclick=()=>{thReset();};
 numIn($('#thAmt'));
 
-function finRender(){if(curV==='ov')renderOv();else if(curV==='cp')renderCp();else if(curV==='th')renderTh();else if(curV==='td')renderTd();}
+/* ===== Lương trợ giảng (cô yêu cầu 2026-12-01: chung web với tài chính) =====
+   Buổi đã duyệt + mức lương lấy từ Sheet "Điểm danh trợ giảng" bằng mật khẩu duyệt điểm danh của cô
+   (nhớ ở localStorage gwe-dd-co – dùng chung với trang diem-danh.html). Cách tính ở luong.js.
+   "Ghi vào chi phí" tạo khoản chi id CP_LUONG_<tháng>_<tên> (mục Lương trợ giảng, ngày cuối tháng) → không bị ghi trùng. */
+let lgCo=null,lgData=null,lgBusy=false;
+try{lgCo=JSON.parse(localStorage.getItem('gwe-dd-co')||'null');}catch(e){}
+const lgSlug=n=>bd(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const lgId=(m,n)=>'CP_LUONG_'+m+'_'+lgSlug(n);
+function lgLoad(){if(!lgCo){renderLg();return;}lgBusy=true;renderLg();
+  Luong.api('admin',{pw:lgCo.pw}).then(r=>{lgData=r;}).catch(e=>{toast(e.message);if(/mật khẩu/i.test(e.message)){lgCo=null;try{localStorage.removeItem('gwe-dd-co');}catch(x){}}})
+    .then(()=>{lgBusy=false;renderLg();});}
+function lgRows(){const m=finM;return (lgData.tas||[]).map(t=>{
+    const ok=(lgData.records||[]).filter(x=>x.status==='Đã duyệt'&&String(x.date).slice(0,7)===m&&bd(x.name)===bd(t.name));
+    return {t,L:Luong.tinh(ok,t.luong),cp:hp.recs.find(r=>r.id===lgId(m,t.name)&&!r.deleted)};}).filter(o=>o.L.buoi||o.t.status!=='Nghỉ');}
+function lgWrite(o){const m=finM,id=lgId(m,o.t.name),L=o.L;let r=hp.recs.find(x=>x.id===id);
+  if(!r){r={id,month:'HP',cpHow:'Chuyển khoản'};hp.recs.push(r);}
+  const last=iso(new Date(+m.slice(0,4),+m.slice(5),0));
+  Object.assign(r,{cpKind:'chi',cpD:r.cpD&&inM(r.cpD,m)?r.cpD:last,cpAmt:L.thuc,cpCat:'Lương trợ giảng',
+    cpNote:`Lương ${o.t.name} ${mLab(m).toLowerCase()} – ${L.kieu==='gio'?L.gio+' giờ':L.buoi+' buổi'} × ${Luong.mucTxt(L)}${L.truTien?', trừ muộn '+vnd(L.truTien):''}`});delete r.deleted;
+  r.cmt=`Chi phí – Lương trợ giảng – ${r.cpNote} – ${vnd(r.cpAmt)} – ${r.cpHow} – ${dmy(r.cpD)}`;SYNC.touch('reports',r);}
+function renderLg(){
+  $('#lgLogin').style.display=lgCo?'none':'';$('#lgMain').style.display=lgCo?'':'none';if(!lgCo)return;
+  $('#lgM').textContent=mLab(finM).toLowerCase();
+  if(!lgData){$('#lgTbl').innerHTML=`<div class="fin-empty">${lgBusy?'Đang tải dữ liệu điểm danh…':'Chưa tải được dữ liệu. Bấm Tải lại.'}</div>`;$('#lgMuc').innerHTML='';return;}
+  const R=lgRows(),S={cong:0,tru:0,thuc:0};
+  $('#lgTbl').innerHTML=R.length?`<table class="fnt"><thead><tr><th>Trợ giảng</th><th>Mức lương</th><th class="r">Buổi</th><th class="r">Giờ</th><th class="r">Tiền công</th><th>Đi muộn</th><th class="r">Trừ muộn</th><th class="r">Thực nhận</th><th class="r">Chi phí</th></tr></thead><tbody>`+
+    R.map((o,i)=>{const L=o.L;S.cong+=L.cong;S.tru+=L.truTien;S.thuc+=L.thuc;
+      const st=!L.muc?'<small>Chưa đặt mức</small>':!L.thuc?'':o.cp?(+o.cp.cpAmt===L.thuc?'<span class="lg-ok">✓ Đã ghi</span>':`<button type="button" class="ix" data-lgw="${i}">Cập nhật (${vnd(o.cp.cpAmt)} → ${vnd(L.thuc)})</button>`):`<button type="button" class="ix" data-lgw="${i}">Ghi vào chi phí</button>`;
+      return `<tr><td><b>${esc(o.t.name)}</b></td><td>${L.muc?Luong.mucTxt(L):'<span style="color:#B23A33">Chưa đặt</span>'}</td><td class="r">${L.buoi}</td><td class="r">${L.gio}</td><td class="r">${vnd(L.cong)}</td>
+        <td>${L.muon?`<span style="color:#B23A33">${L.muon} lần · ${L.phut} phút</span>`:'–'}</td><td class="r">${L.truTien?'−'+vnd(L.truTien):'–'}</td><td class="r"><b style="color:#D9682A">${vnd(L.thuc)}</b></td><td class="r">${st}</td></tr>`;}).join('')+
+    `</tbody><tfoot><tr><td colspan="4">Tổng tháng</td><td class="r">${vnd(S.cong)}</td><td></td><td class="r">${S.tru?'−'+vnd(S.tru):'–'}</td><td class="r">${vnd(S.thuc)}</td><td></td></tr></tfoot></table>`
+    :`<div class="fin-empty">Chưa có trợ giảng nào. Thêm ở trang Duyệt điểm danh → Tài khoản trợ giảng.</div>`;
+  document.querySelectorAll('#lgTbl [data-lgw]').forEach(b=>b.onclick=()=>{lgWrite(R[+b.dataset.lgw]);hpSave();renderLg();toast('Đã ghi lương '+R[+b.dataset.lgw].t.name+' vào chi phí');});
+  const todo=R.filter(o=>o.L.thuc&&(!o.cp||+o.cp.cpAmt!==o.L.thuc));$('#lgAll').disabled=!todo.length;$('#lgAll').style.opacity=todo.length?1:.5;
+  $('#lgAll').textContent=todo.length?`Ghi ${todo.length} khoản lương vào chi phí`:'Đã ghi đủ lương tháng này';
+  $('#lgMuc').innerHTML=(lgData.tas||[]).length?`<table class="fnt"><thead><tr><th>Trợ giảng</th><th>Cách tính</th><th>Mức lương (đ)</th><th>Trừ mỗi lần muộn (đ)</th><th></th></tr></thead><tbody>`+
+    lgData.tas.map((t,i)=>{const L=t.luong||{};return `<tr><td><b>${esc(t.name)}</b>${t.status==='Nghỉ'?'<small>Đã khoá</small>':''}</td>
+      <td><select id="lk${i}"><option value="buoi"${L.kieu!=='gio'?' selected':''}>Theo buổi</option><option value="gio"${L.kieu==='gio'?' selected':''}>Theo giờ</option></select></td>
+      <td><input type="text" inputmode="numeric" id="lm${i}" value="${+L.muc?fmt(+L.muc):''}" placeholder="VD: 150.000"></td>
+      <td><input type="text" inputmode="numeric" id="lt${i}" value="${+L.tru?fmt(+L.tru):'0'}"></td>
+      <td class="r"><button type="button" class="btn" style="padding:5px 12px;font-size:12.5px" data-lgs="${i}">Lưu</button></td></tr>`;}).join('')+'</tbody></table>'
+    :`<div class="fin-empty">Chưa có trợ giảng.</div>`;
+  (lgData.tas||[]).forEach((t,i)=>{numIn($('#lm'+i));numIn($('#lt'+i));});
+  document.querySelectorAll('#lgMuc [data-lgs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lgs,t=lgData.tas[i];
+    const L={kieu:$('#lk'+i).value,muc:numOf($('#lm'+i)),tru:numOf($('#lt'+i))};
+    if(!L.muc){toast('Cô nhập mức lương cho '+t.name);return;}b.disabled=true;
+    Luong.api('ta_luong',{pw:lgCo.pw,name:t.name,kieu:L.kieu,muc:L.muc,tru:L.tru}).then(()=>{t.luong=L;renderLg();toast('Đã lưu mức lương '+t.name);})
+      .catch(e=>{toast(e.message);b.disabled=false;});});
+}
+$('#lgAll').onclick=()=>{const R=lgRows().filter(o=>o.L.thuc&&(!o.cp||+o.cp.cpAmt!==o.L.thuc));if(!R.length)return;
+  if(!confirm(`Ghi ${R.length} khoản lương ${mLab(finM).toLowerCase()} (tổng ${vnd(R.reduce((s,o)=>s+o.L.thuc,0))}) vào mục Chi phí?`))return;
+  R.forEach(lgWrite);hpSave();renderLg();toast('Đã ghi '+R.length+' khoản lương vào chi phí');};
+$('#lgReload').onclick=()=>lgLoad();
+$('#lgOut').onclick=()=>{lgCo=null;lgData=null;try{localStorage.removeItem('gwe-dd-co');}catch(e){}renderLg();};
+$('#lgGo').onclick=()=>{const pw=$('#lgPw').value;if(!pw){toast('Cô nhập mật khẩu');return;}
+  Luong.api('admin',{pw}).then(r=>{lgCo={pw};lgData=r;try{localStorage.setItem('gwe-dd-co',JSON.stringify(lgCo));}catch(e){}$('#lgPw').value='';renderLg();}).catch(e=>toast(e.message));};
+$('#lgPw').onkeydown=e=>{if(e.key==='Enter')$('#lgGo').click();};
+
+function finRender(){if(curV==='ov')renderOv();else if(curV==='cp')renderCp();else if(curV==='th')renderTh();else if(curV==='td')renderTd();else if(curV==='lg')renderLg();}
 function setM(m){finM=m;$('#mLab').textContent=mLab(m);if(curV==='cp'&&!cpEdit)cpReset();if(curV==='th'&&!thEdit)thReset();finRender();}
 $('#mPrev').onclick=()=>setM(shiftM(finM,-1));$('#mNext').onclick=()=>setM(shiftM(finM,1));$('#mNow').onclick=()=>setM(iso(new Date()).slice(0,7));
 $('#mLab').textContent=mLab(finM);cpReset();thReset();
 
-// Các mục (2026-12-01): Tổng quan | Học phí | Làm phiếu | Chi phí | Thưởng HS – nhớ mục đang mở trên máy này
-function hpView(v){const V={ov:'#ovView',td:'#tdCard',lp:'#lpView',cp:'#cpView',th:'#thView'};if(!V[v])v='ov';curV=v;
+// Các mục (2026-12-01): Tổng quan | Học phí | Làm phiếu | Chi phí | Thưởng HS | Lương trợ giảng – nhớ mục đang mở trên máy này
+function hpView(v){const V={ov:'#ovView',td:'#tdCard',lp:'#lpView',cp:'#cpView',th:'#thView',lg:'#lgView'};if(!V[v])v='ov';curV=v;
   Object.entries(V).forEach(([k,s])=>$(s).style.display=k===v?'':'none');
-  $('#finMon').style.display=['ov','cp','th'].includes(v)?'':'none';
+  $('#finMon').style.display=['ov','cp','th','lg'].includes(v)?'':'none';
   document.querySelectorAll('#finNav [data-hv]').forEach(b=>b.classList.toggle('on',b.dataset.hv===v));
   try{localStorage.setItem('gwe-hoc-phi-tab',v);}catch(e){}
+  if(v==='lg'&&lgCo&&!lgData&&!lgBusy){lgLoad();window.scrollTo({top:0});return;}
   if(v==='lp'){upd();fit();}else finRender();window.scrollTo({top:0});}
 document.querySelectorAll('#finNav [data-hv]').forEach(b=>b.onclick=()=>hpView(b.dataset.hv));
-hpView((()=>{try{return localStorage.getItem('gwe-hoc-phi-tab')||'ov';}catch(e){return 'ov';}})());
+// link từ trang điểm danh: tai-chinh.html#luong
+hpView(location.hash==='#luong'?'lg':(()=>{try{return localStorage.getItem('gwe-hoc-phi-tab')||'ov';}catch(e){return 'ov';}})());
 </script>
 </body>
 </html>
