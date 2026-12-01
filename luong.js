@@ -24,8 +24,10 @@ window.Luong = (function () {
   function api(action, data) {
     data.action = action;
     if (!DD_URL) return demo(data);
-    return fetch(DD_URL, { method: 'POST', body: JSON.stringify(data) })
-      .then(function (r) { return r.json(); })
+    // mạng treo thì sau 25 giây báo lỗi, không để chữ "đang lưu" mãi
+    var ac = window.AbortController ? new AbortController() : null, to = ac && setTimeout(function () { ac.abort(); }, 25000);
+    return fetch(DD_URL, { method: 'POST', body: JSON.stringify(data), signal: ac ? ac.signal : undefined })
+      .then(function (r) { clearTimeout(to); return r.json(); }, function (e) { clearTimeout(to); throw new Error(e && e.name === 'AbortError' ? 'Mạng chậm, chưa gửi được lên Sheet.' : 'Không kết nối được máy chủ.'); })
       .then(function (r) { if (!r.ok) throw new Error(r.error || 'Có lỗi'); return r; });
   }
   // Chế độ thử của trang tài chính (DD_URL trống): đọc dữ liệu thử của trang điểm danh trong máy, MK cô 1234
