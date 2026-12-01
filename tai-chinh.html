@@ -334,9 +334,9 @@
  </div>
  <div id="lgMain" style="display:none">
   <div class="card"><h3>Bảng lương <span id="lgM"></span></h3>
-   <p class="hint" style="margin:0 0 8px">Chỉ tính các buổi trợ giảng đã được <b>duyệt</b> ở trang <a href="diem-danh.html#co">Duyệt điểm danh</a>. Thực nhận = tiền công − tiền trừ đi muộn + <b>bonus</b> (gõ ở cột Bonus, lưu ngay). Bấm <b>Ghi vào chi phí</b> để khoản lương tự vào mục Chi phí (mục "Lương trợ giảng").</p>
+   <p class="hint" style="margin:0 0 8px">Chỉ tính các buổi trợ giảng đã được <b>duyệt</b> ở trang <a href="diem-danh.html#co">Duyệt điểm danh</a>. Thực nhận = tiền công − tiền trừ đi muộn + <b>bonus</b> (gõ ở cột Bonus, lưu ngay). Lương <b>tự ghi vào mục Chi phí</b> (mục "Lương trợ giảng") mỗi khi cô nhập hoặc số liệu thay đổi – không cần bấm gì (cột cuối hiện ✓ Đã vào chi phí).</p>
    <div id="lgTbl" style="overflow-x:auto"></div>
-   <div class="btns"><button type="button" class="btn" id="lgAll">Ghi tất cả vào chi phí</button><button type="button" class="btn g" id="lgReload">🔄 Tải lại</button><button type="button" class="btn g" id="lgOut">Đăng xuất</button></div>
+   <div class="btns"><button type="button" class="btn g" id="lgReload">🔄 Tải lại</button><button type="button" class="btn g" id="lgOut">Đăng xuất</button></div>
   </div>
   <div class="card"><h3>Mức lương từng trợ giảng</h3>
    <p class="hint" style="margin:0 0 8px">Chọn tính theo buổi hoặc theo giờ rồi nhập số tiền – bảng lương phía trên đổi <b>ngay khi gõ</b>, trang tự gửi lên Sheet phía sau (cột cuối hiện ✓ Đã lưu khi xong, cô không cần chờ). Ô "Trừ mỗi lần muộn" để 0 = không trừ.</p>
@@ -913,9 +913,18 @@ function lgRows(){const m=finM;return (lgData.tas||[]).map(t=>{
 function lgWrite(o){const m=finM,id=lgId(m,o.t.name),L=o.L;let r=hp.recs.find(x=>x.id===id);
   if(!r){r={id,month:'HP',cpHow:'Chuyển khoản'};hp.recs.push(r);}
   const last=iso(new Date(+m.slice(0,4),+m.slice(5),0));
-  Object.assign(r,{cpKind:'chi',cpD:r.cpD&&inM(r.cpD,m)?r.cpD:last,cpAmt:L.thuc,cpCat:'Lương trợ giảng',
-    cpNote:`Lương ${o.t.name} ${mLab(m).toLowerCase()} – ${L.kieu==='gio'?L.gio+' giờ':L.buoi+' buổi'} × ${Luong.mucTxt(L)}${L.truTien?', trừ muộn '+vnd(L.truTien):''}${L.bonus?', bonus '+vnd(L.bonus)+(L.bonusNote?' ('+L.bonusNote+')':''):''}`});delete r.deleted;
+  Object.assign(r,{cpKind:'chi',cpD:r.cpD&&inM(r.cpD,m)?r.cpD:last,cpAmt:L.thuc,cpCat:'Lương trợ giảng',cpNote:lgNote(o)});delete r.deleted;
   r.cmt=`Chi phí – Lương trợ giảng – ${r.cpNote} – ${vnd(r.cpAmt)} – ${r.cpHow} – ${dmy(r.cpD)}`;SYNC.touch('reports',r);}
+function lgNote(o){const L=o.L;return `Lương ${o.t.name} ${mLab(finM).toLowerCase()} – ${L.muc?(L.kieu==='gio'?L.gio+' giờ':L.buoi+' buổi')+' × '+Luong.mucTxt(L):'chưa đặt mức'}${L.truTien?', trừ muộn '+vnd(L.truTien):''}${L.bonus?', bonus '+vnd(L.bonus)+(L.bonusNote?' ('+L.bonusNote+')':''):''}`;}
+/* TỰ GHI lương vào Chi phí (cô yêu cầu 2026-12-01: "tự lưu khi tôi nhập thông tin") – không còn nút bấm.
+   Sau mỗi lần bảng lương thay đổi (mức lương, bonus, lý do, buổi mới được duyệt) ~0,8 giây: khoản chi CP_LUONG_<tháng>_<tên>
+   được tạo/sửa cho khớp thực nhận; thực nhận về 0 thì xoá khoản chi đó. Người chưa đặt mức và không có bonus thì không ghi. */
+let lgCpT=null;
+function lgAutoCp(){clearTimeout(lgCpT);lgCpT=setTimeout(()=>{if(!lgData)return;let n=0;
+  lgRows().forEach(o=>{const L=o.L,want=(L.muc||L.bonus)&&L.thuc>0;
+    if(want&&(!o.cp||+o.cp.cpAmt!==L.thuc||o.cp.cpNote!==lgNote(o))){lgWrite(o);n++;}
+    else if(!want&&o.cp){hp.recs=hp.recs.filter(x=>x.id!==o.cp.id);SYNC.remove('reports',o.cp.id);n++;}});
+  if(n){hpSave();if(curV==='lg')renderLgTbl();}},800);}
 function renderLg(){
   $('#lgLogin').style.display=lgCo?'none':'';$('#lgMain').style.display=lgCo?'':'none';if(!lgCo)return;
   $('#lgM').textContent=mLab(finM).toLowerCase();
@@ -929,22 +938,20 @@ function renderLgTbl(){
   const R=lgRows(),S={cong:0,tru:0,bonus:0,thuc:0};
   $('#lgTbl').innerHTML=R.length?`<table class="fnt"><thead><tr><th>Trợ giảng</th><th>Mức lương</th><th class="r">Buổi</th><th class="r">Giờ</th><th class="r">Tiền công</th><th>Đi muộn</th><th class="r">Trừ muộn</th><th>Bonus</th><th class="r">Thực nhận</th><th class="r">Chi phí</th></tr></thead><tbody>`+
     R.map((o,i)=>{const L=o.L;S.cong+=L.cong;S.tru+=L.truTien;S.bonus+=L.bonus;S.thuc+=L.thuc;
-      const st=!L.muc&&!L.bonus?'<small>Chưa đặt mức</small>':!L.thuc?'':o.cp?(+o.cp.cpAmt===L.thuc?'<span class="lg-ok">✓ Đã ghi</span>':`<button type="button" class="ix" data-lgw="${i}">Cập nhật (${vnd(o.cp.cpAmt)} → ${vnd(L.thuc)})</button>`):`<button type="button" class="ix" data-lgw="${i}">Ghi vào chi phí</button>`;
+      const st=!L.muc&&!L.bonus?'<small>Chưa đặt mức</small>':!L.thuc?'':o.cp&&+o.cp.cpAmt===L.thuc&&o.cp.cpNote===lgNote(o)?'<span class="lg-ok">✓ Đã vào chi phí</span>':'<span class="lg-st wait">Đang ghi…</span>';
       return `<tr><td><b>${esc(o.t.name)}</b></td><td>${L.muc?Luong.mucTxt(L):'<span style="color:#B23A33">Chưa đặt</span>'}</td><td class="r">${L.buoi}</td><td class="r">${L.gio}</td><td class="r">${vnd(L.cong)}</td>
         <td>${L.muon?`<span style="color:#B23A33">${L.muon} lần · ${L.phut} phút</span>`:'–'}</td><td class="r">${L.truTien?'−'+vnd(L.truTien):'–'}</td>
         <td class="lgb-c"><input type="text" inputmode="numeric" data-lgb="${i}" value="${L.bonus?fmt(L.bonus):''}" placeholder="0"><input type="text" data-lgbn="${i}" value="${esc(L.bonusNote)}" placeholder="Lý do (KPI, chăm chỉ…)"></td>
         <td class="r"><b style="color:#D9682A">${vnd(L.thuc)}</b></td><td class="r">${st}</td></tr>`;}).join('')+
     `</tbody><tfoot><tr><td colspan="4">Tổng tháng</td><td class="r">${vnd(S.cong)}</td><td></td><td class="r">${S.tru?'−'+vnd(S.tru):'–'}</td><td>${S.bonus?'+'+vnd(S.bonus):'–'}</td><td class="r">${vnd(S.thuc)}</td><td></td></tr></tfoot></table>`
     :`<div class="fin-empty">Chưa có trợ giảng nào. Thêm ở trang Duyệt điểm danh → Tài khoản trợ giảng.</div>`;
-  document.querySelectorAll('#lgTbl [data-lgw]').forEach(b=>b.onclick=()=>{lgWrite(R[+b.dataset.lgw]);hpSave();renderLgTbl();toast('Đã ghi lương '+R[+b.dataset.lgw].t.name+' vào chi phí');});
-  // Bonus: gõ số là lưu ngay trên máy (không cần chờ mạng); lý do lưu khi rời ô
+  // Bonus + lý do: gõ là lưu ngay trên máy (không cần chờ mạng)
   document.querySelectorAll('#lgTbl [data-lgb]').forEach(el=>el.oninput=()=>{const d=el.value.replace(/\D/g,'');el.value=d?fmt(+d):'';
     const o=R[+el.dataset.lgb];lgBSave(finM,o.t.name,+d||0,document.querySelector(`#lgTbl [data-lgbn="${el.dataset.lgb}"]`).value.trim());renderLgTbl();});
-  document.querySelectorAll('#lgTbl [data-lgbn]').forEach(el=>el.onchange=()=>{const o=R[+el.dataset.lgbn];
-    lgBSave(finM,o.t.name,numOf(document.querySelector(`#lgTbl [data-lgb="${el.dataset.lgbn}"]`)),el.value.trim());renderLgTbl();toast('Đã lưu lý do bonus '+o.t.name);});
+  document.querySelectorAll('#lgTbl [data-lgbn]').forEach(el=>el.oninput=()=>{const o=R[+el.dataset.lgbn];
+    lgBSave(finM,o.t.name,numOf(document.querySelector(`#lgTbl [data-lgb="${el.dataset.lgbn}"]`)),el.value.trim());lgAutoCp();});
   if(fk){const e=document.querySelector(`#lgTbl [data-${fk}="${fi}"]`);if(e){e.focus();const n=e.value.length;try{e.setSelectionRange(n,n);}catch(x){}}}
-  const todo=R.filter(o=>o.L.thuc&&(!o.cp||+o.cp.cpAmt!==o.L.thuc));$('#lgAll').disabled=!todo.length;$('#lgAll').style.opacity=todo.length?1:.5;
-  $('#lgAll').textContent=todo.length?`Ghi ${todo.length} khoản lương vào chi phí`:'Đã ghi đủ lương tháng này';
+  lgAutoCp();
 }
 /* Mức lương TỰ LƯU khi nhập (cô yêu cầu 2026-12-01). Cô thấy chậm (2026-12-01) → bảng lương đổi NGAY khi gõ (bản nháp t._draft),
    còn việc gửi lên Sheet chạy nền sau 0,6 giây ngừng gõ (Google Apps Script mất 2–4 giây mỗi lần, không nhanh hơn được).
@@ -975,9 +982,6 @@ function renderLgMuc(){lgMucFor=lgData;
     [$('#lm'+i),$('#lt'+i)].forEach(el=>{el.oninput=()=>{const d=el.value.replace(/\D/g,'');el.value=d?fmt(+d):'';draft();lgMucSt(i,'wait','Đang lưu…');lgAuto(i);};el.onblur=()=>lgAuto(i,true);});
     $('#lk'+i).onchange=()=>{draft();lgAuto(i,true);};});
 }
-$('#lgAll').onclick=()=>{const R=lgRows().filter(o=>o.L.thuc&&(!o.cp||+o.cp.cpAmt!==o.L.thuc));if(!R.length)return;
-  if(!confirm(`Ghi ${R.length} khoản lương ${mLab(finM).toLowerCase()} (tổng ${vnd(R.reduce((s,o)=>s+o.L.thuc,0))}) vào mục Chi phí?`))return;
-  R.forEach(lgWrite);hpSave();renderLg();toast('Đã ghi '+R.length+' khoản lương vào chi phí');};
 $('#lgReload').onclick=()=>lgLoad();
 $('#lgOut').onclick=()=>{lgCo=null;lgData=null;try{localStorage.removeItem('gwe-dd-co');}catch(e){}renderLg();};
 $('#lgGo').onclick=()=>{const pw=$('#lgPw').value;if(!pw){toast('Cô nhập mật khẩu');return;}
