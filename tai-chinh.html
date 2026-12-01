@@ -193,6 +193,7 @@
   .sd-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px;background:#F7FAF3;border-radius:10px;padding:10px}
   #lgMuc input,#lgMuc select{width:100%;min-width:100px;border:1px solid #d9d0c2;border-radius:8px;padding:5px 8px;font:inherit}
   .lg-ok{color:#2E7D32;font-weight:700;font-size:12.5px;white-space:nowrap}
+  .lg-st{font-size:12.5px;font-weight:700;white-space:nowrap}.lg-st.ok{color:#2E7D32}.lg-st.wait{color:#9a8f7a}.lg-st.err{color:#B23A33}
   .sd-form label{font-size:12px;color:#666;display:flex;flex-direction:column;gap:3px}.sd-form input{width:150px}
   .cat{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;margin:8px 0}
   .cat .bar{height:8px;background:#EEE9DF;border-radius:9px;overflow:hidden}.cat .bar i{display:block;height:100%;background:#E8742F;border-radius:9px}
@@ -337,7 +338,7 @@
    <div class="btns"><button type="button" class="btn" id="lgAll">Ghi tất cả vào chi phí</button><button type="button" class="btn g" id="lgReload">🔄 Tải lại</button><button type="button" class="btn g" id="lgOut">Đăng xuất</button></div>
   </div>
   <div class="card"><h3>Mức lương từng trợ giảng</h3>
-   <p class="hint" style="margin:0 0 8px">Chọn tính theo buổi hoặc theo giờ, nhập số tiền rồi bấm Lưu. Ô "Trừ mỗi lần muộn" để 0 = không trừ.</p>
+   <p class="hint" style="margin:0 0 8px">Chọn tính theo buổi hoặc theo giờ rồi nhập số tiền – <b>tự lưu</b> khi cô ngừng gõ khoảng 1 giây (cột cuối hiện ✓ Đã lưu). Ô "Trừ mỗi lần muộn" để 0 = không trừ.</p>
    <div id="lgMuc" style="overflow-x:auto"></div>
   </div>
  </div>
@@ -885,7 +886,11 @@ function lgWrite(o){const m=finM,id=lgId(m,o.t.name),L=o.L;let r=hp.recs.find(x=
 function renderLg(){
   $('#lgLogin').style.display=lgCo?'none':'';$('#lgMain').style.display=lgCo?'':'none';if(!lgCo)return;
   $('#lgM').textContent=mLab(finM).toLowerCase();
-  if(!lgData){$('#lgTbl').innerHTML=`<div class="fin-empty">${lgBusy?'Đang tải dữ liệu điểm danh…':'Chưa tải được dữ liệu. Bấm Tải lại.'}</div>`;$('#lgMuc').innerHTML='';return;}
+  if(!lgData){$('#lgTbl').innerHTML=`<div class="fin-empty">${lgBusy?'Đang tải dữ liệu điểm danh…':'Chưa tải được dữ liệu. Bấm Tải lại.'}</div>`;$('#lgMuc').innerHTML='';lgMucFor=null;return;}
+  renderLgTbl();
+  if(lgMucFor!==lgData)renderLgMuc();   // bảng mức lương chỉ dựng lại khi tải dữ liệu mới → không mất chữ đang gõ
+}
+function renderLgTbl(){
   const R=lgRows(),S={cong:0,tru:0,thuc:0};
   $('#lgTbl').innerHTML=R.length?`<table class="fnt"><thead><tr><th>Trợ giảng</th><th>Mức lương</th><th class="r">Buổi</th><th class="r">Giờ</th><th class="r">Tiền công</th><th>Đi muộn</th><th class="r">Trừ muộn</th><th class="r">Thực nhận</th><th class="r">Chi phí</th></tr></thead><tbody>`+
     R.map((o,i)=>{const L=o.L;S.cong+=L.cong;S.tru+=L.truTien;S.thuc+=L.thuc;
@@ -894,22 +899,36 @@ function renderLg(){
         <td>${L.muon?`<span style="color:#B23A33">${L.muon} lần · ${L.phut} phút</span>`:'–'}</td><td class="r">${L.truTien?'−'+vnd(L.truTien):'–'}</td><td class="r"><b style="color:#D9682A">${vnd(L.thuc)}</b></td><td class="r">${st}</td></tr>`;}).join('')+
     `</tbody><tfoot><tr><td colspan="4">Tổng tháng</td><td class="r">${vnd(S.cong)}</td><td></td><td class="r">${S.tru?'−'+vnd(S.tru):'–'}</td><td class="r">${vnd(S.thuc)}</td><td></td></tr></tfoot></table>`
     :`<div class="fin-empty">Chưa có trợ giảng nào. Thêm ở trang Duyệt điểm danh → Tài khoản trợ giảng.</div>`;
-  document.querySelectorAll('#lgTbl [data-lgw]').forEach(b=>b.onclick=()=>{lgWrite(R[+b.dataset.lgw]);hpSave();renderLg();toast('Đã ghi lương '+R[+b.dataset.lgw].t.name+' vào chi phí');});
+  document.querySelectorAll('#lgTbl [data-lgw]').forEach(b=>b.onclick=()=>{lgWrite(R[+b.dataset.lgw]);hpSave();renderLgTbl();toast('Đã ghi lương '+R[+b.dataset.lgw].t.name+' vào chi phí');});
   const todo=R.filter(o=>o.L.thuc&&(!o.cp||+o.cp.cpAmt!==o.L.thuc));$('#lgAll').disabled=!todo.length;$('#lgAll').style.opacity=todo.length?1:.5;
   $('#lgAll').textContent=todo.length?`Ghi ${todo.length} khoản lương vào chi phí`:'Đã ghi đủ lương tháng này';
-  $('#lgMuc').innerHTML=(lgData.tas||[]).length?`<table class="fnt"><thead><tr><th>Trợ giảng</th><th>Cách tính</th><th>Mức lương (đ)</th><th>Trừ mỗi lần muộn (đ)</th><th></th></tr></thead><tbody>`+
+}
+/* Mức lương TỰ LƯU khi nhập (cô yêu cầu 2026-12-01): ngừng gõ ~1 giây (hoặc đổi Theo buổi/giờ, rời ô) là lưu lên Sheet.
+   Mỗi dòng lưu lần lượt; đang lưu mà cô gõ tiếp thì lưu thêm lần nữa với số mới nhất. */
+let lgMucFor=null;const lgQ={};
+function lgMucSt(i,cls,txt){const e=$('#ls'+i);if(e){e.className='lg-st '+cls;e.textContent=txt;}}
+function lgAuto(i,now){const q=lgQ[i]=lgQ[i]||{};clearTimeout(q.t);q.t=setTimeout(()=>lgSaveRow(i),now?0:900);}
+function lgSaveRow(i){const t=lgData.tas[i],q=lgQ[i];if(!t)return;
+  const L={kieu:$('#lk'+i).value,muc:numOf($('#lm'+i)),tru:numOf($('#lt'+i))},o=t.luong||{};
+  if(!L.muc){lgMucSt(i,'wait','Nhập mức lương');return;}
+  if(o.kieu===L.kieu&&+o.muc===L.muc&&(+o.tru||0)===L.tru){if(!q.busy)lgMucSt(i,'ok','✓ Đã lưu');return;}
+  if(q.busy){q.again=true;return;}
+  q.busy=true;lgMucSt(i,'wait','Đang lưu…');
+  Luong.api('ta_luong',{pw:lgCo.pw,name:t.name,kieu:L.kieu,muc:L.muc,tru:L.tru})
+    .then(()=>{t.luong=L;lgMucSt(i,'ok','✓ Đã lưu');renderLgTbl();})
+    .catch(e=>{lgMucSt(i,'err','Chưa lưu được – gõ lại');toast(e.message);})
+    .then(()=>{q.busy=false;if(q.again){q.again=false;lgSaveRow(i);}});}
+function renderLgMuc(){lgMucFor=lgData;
+  $('#lgMuc').innerHTML=(lgData.tas||[]).length?`<table class="fnt"><thead><tr><th>Trợ giảng</th><th>Cách tính</th><th>Mức lương (đ)</th><th>Trừ mỗi lần muộn (đ)</th><th class="r"></th></tr></thead><tbody>`+
     lgData.tas.map((t,i)=>{const L=t.luong||{};return `<tr><td><b>${esc(t.name)}</b>${t.status==='Nghỉ'?'<small>Đã khoá</small>':''}</td>
       <td><select id="lk${i}"><option value="buoi"${L.kieu!=='gio'?' selected':''}>Theo buổi</option><option value="gio"${L.kieu==='gio'?' selected':''}>Theo giờ</option></select></td>
       <td><input type="text" inputmode="numeric" id="lm${i}" value="${+L.muc?fmt(+L.muc):''}" placeholder="VD: 150.000"></td>
       <td><input type="text" inputmode="numeric" id="lt${i}" value="${+L.tru?fmt(+L.tru):'0'}"></td>
-      <td class="r"><button type="button" class="btn" style="padding:5px 12px;font-size:12.5px" data-lgs="${i}">Lưu</button></td></tr>`;}).join('')+'</tbody></table>'
+      <td class="r"><span class="lg-st ${+L.muc?'ok':'wait'}" id="ls${i}">${+L.muc?'✓ Đã lưu':'Chưa đặt'}</span></td></tr>`;}).join('')+'</tbody></table>'
     :`<div class="fin-empty">Chưa có trợ giảng.</div>`;
-  (lgData.tas||[]).forEach((t,i)=>{numIn($('#lm'+i));numIn($('#lt'+i));});
-  document.querySelectorAll('#lgMuc [data-lgs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lgs,t=lgData.tas[i];
-    const L={kieu:$('#lk'+i).value,muc:numOf($('#lm'+i)),tru:numOf($('#lt'+i))};
-    if(!L.muc){toast('Cô nhập mức lương cho '+t.name);return;}b.disabled=true;
-    Luong.api('ta_luong',{pw:lgCo.pw,name:t.name,kieu:L.kieu,muc:L.muc,tru:L.tru}).then(()=>{t.luong=L;renderLg();toast('Đã lưu mức lương '+t.name);})
-      .catch(e=>{toast(e.message);b.disabled=false;});});
+  (lgData.tas||[]).forEach((t,i)=>{
+    [$('#lm'+i),$('#lt'+i)].forEach(el=>{el.oninput=()=>{const d=el.value.replace(/\D/g,'');el.value=d?fmt(+d):'';lgMucSt(i,'wait','Đang gõ…');lgAuto(i);};el.onblur=()=>lgAuto(i,true);});
+    $('#lk'+i).onchange=()=>lgAuto(i,true);});
 }
 $('#lgAll').onclick=()=>{const R=lgRows().filter(o=>o.L.thuc&&(!o.cp||+o.cp.cpAmt!==o.L.thuc));if(!R.length)return;
   if(!confirm(`Ghi ${R.length} khoản lương ${mLab(finM).toLowerCase()} (tổng ${vnd(R.reduce((s,o)=>s+o.L.thuc,0))}) vào mục Chi phí?`))return;
