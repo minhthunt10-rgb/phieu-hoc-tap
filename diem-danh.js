@@ -223,8 +223,10 @@
     $('coTotal').innerHTML = '<tr><th>Trợ giảng</th><th>Số buổi tối</th><th>Tổng giờ</th><th>Đi muộn</th></tr>' +
       (names.length ? names.map(function (n) { var t = tot[n]; return '<tr><td><b>' + esc(n) + '</b></td><td><b>' + t.n + '</b></td><td><b>' + Math.round(t.h * 100) / 100 + '</b></td><td>' + (t.ml ? '<span style="color:#b42318">' + t.ml + ' lần · ' + t.lm + ' phút</span>' : '–') + '</td></tr>'; }).join('')
         : '<tr><td colspan="4" class="empty">Chưa có buổi nào được duyệt trong tháng.</td></tr>');
-    $('coDetail').innerHTML = '<tr><th>Ngày</th><th>Trợ giảng</th><th>Giờ vào</th><th>Giờ ra</th><th>Số giờ</th><th>Lớp / công việc</th><th></th></tr>' +
-      ok.map(function (x) { return '<tr><td>' + esc(viDate(x.date)) + '</td><td>' + esc(x.name) + '</td><td><b style="color:var(--orange)">' + esc(x.tin) + '</b></td><td>' + esc(x.tout) + '</td><td>' + x.hours + '</td><td>' + esc(x.lop) + '</td><td><button class="btn r" style="padding:4px 8px;font-size:12px" data-undo="' + esc(x.id) + '">Bỏ duyệt</button></td></tr>'; }).join('');
+    $('coDetail').innerHTML = '<tr><th>Ngày</th><th>Trợ giảng</th><th>Giờ vào</th><th>Giờ ra</th><th>Số giờ</th><th>Lớp / công việc</th><th>Ghi chú</th><th></th></tr>' +
+      ok.map(function (x) { return '<tr><td>' + esc(viDate(x.date)) + '</td><td>' + esc(x.name) + '</td><td><b style="color:var(--orange)">' + esc(x.tin) + '</b></td><td>' + esc(x.tout) + '</td><td>' + x.hours + '</td><td>' + esc(x.lop) + '</td><td>' +
+        (lateMin(x.tin) ? '<span class="st no">Muộn ' + lateMin(x.tin) + ' phút</span> ' : '') + esc(noteOf(x)) +
+        '</td><td><button class="btn r" style="padding:4px 8px;font-size:12px" data-undo="' + esc(x.id) + '">Bỏ duyệt</button></td></tr>'; }).join('');
 
     $('taList').innerHTML = '<tr><th>Trợ giảng</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr>' +
       (coData.tas.length ? coData.tas.map(function (t) {
