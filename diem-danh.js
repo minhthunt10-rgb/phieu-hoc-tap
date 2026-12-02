@@ -143,14 +143,14 @@
     $('cNote').value = '';
   }
 
-  var myRecs = [], myLuong = null;
+  var myRecs = [];
   function openTA() {
     show('v-ta'); $('taName').textContent = me.name;
     if (!$('mMonth').value) $('mMonth').value = today().slice(0, 7);
     resetForm(); loadMine();
   }
   function loadMine() {
-    api('mine', { name: me.name, pw: me.pw }).then(function (r) { myRecs = r.records; myLuong = r.luong || null; renderMine(); })
+    api('mine', { name: me.name, pw: me.pw }).then(function (r) { myRecs = r.records; renderMine(); })
       .catch(function (e) { toast(e.message); });
   }
   function byDate(a, b) { return (a.date + a.tin) < (b.date + b.tin) ? 1 : -1; }
@@ -175,12 +175,7 @@
     $('sBuoi').textContent = ok.length;
     $('sGio').textContent = Math.round(ok.reduce(function (s, x) { return s + (+x.hours || 0); }, 0) * 100) / 100;
     $('sCho').textContent = wait.filter(function (x) { return x.status === 'Chờ duyệt'; }).length;
-    var L = tinhLuong(ok, myLuong);
-    $('taLuong').hidden = !L.muc;
-    if (L.muc) $('taLuong').innerHTML = '💰 Lương tạm tính tháng này<b class="tien">' + vnd(L.thuc) + '</b>' +
-      (L.kieu === 'gio' ? L.gio + ' giờ' : L.buoi + ' buổi') + ' × ' + vnd(L.muc) + ' = ' + vnd(L.cong) +
-      (L.truTien ? ' · trừ đi muộn ' + L.muon + ' lần: −' + vnd(L.truTien) : '') +
-      '<br><span style="color:var(--muted)">Chỉ tính buổi đã duyệt. Số chính thức do cô Minh Thư chốt cuối tháng.</span>';
+    // Lương KHÔNG hiện cho trợ giảng (cô chốt 2026-12-02) – chỉ cô xem ở tai-chinh.html#luong
     $('taOk').innerHTML = ok.length ? ok.map(function (x) { return card(x); }).join('') : '<div class="empty">Tháng này chưa có buổi nào được duyệt.</div>';
     $('taWait').innerHTML = wait.length ? wait.map(function (x) { return card(x); }).join('') : '<div class="empty">Không có buổi nào đang chờ.</div>';
   }
