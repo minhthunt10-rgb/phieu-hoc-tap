@@ -465,7 +465,7 @@ function upd(){
      <span class="lab">${thu?'SỐ TIỀN ĐÃ NHẬN':'SỐ TIỀN CẦN ĐÓNG'}</span><div class="v">${a?fmt(a)+' đ':'…………… đ'}</div>
      <div class="w">${a?words(a):'&nbsp;'}</div>
      ${thu?`<div class="r">Hình thức: <b>${how}</b></div>`:''}</div>
-   ${out.length?`<div class="sch"><div class="head2"><h3>LỊCH HỌC ${out.length} BUỔI KẾ TIẾP</h3><span>${rg}</span></div>${curTag}<div class="g">${cells}</div>
+   ${out.length?`<div class="sch"><div class="head2"><h3>${out[out.length-1]<=td?'CÁC BUỔI ĐÃ HỌC':`LỊCH HỌC ${out.length} BUỔI KẾ TIẾP`}</h3><span>${rg}</span></div>${curTag}<div class="g">${cells}</div>
      ${offLine?`<div class="off">${esc(offLine)}</div>`:''}
      ${$('#note').value?`<div class="off" style="color:#3F6E2A">${esc($('#note').value)}</div>`:''}</div>`:''}
    ${!thu?`<div class="pay"><img src="qr-bidv.png"><div><span class="lab">THÔNG TIN CHUYỂN KHOẢN</span><p>Ngân hàng: <b>BIDV – PGD Bắc Hải</b></p><p>Số tài khoản: <span class="stk">8920852117</span></p><p>Chủ tài khoản: <b>HO KINH DOANH TIENG ANH MS MINH THU</b></p><p><i>Nội dung CK: HP – ${esc($('#name').value)||'Họ tên HV'} – ${esc($('#cls').value)||'Lớp'}</i></p></div></div>`:''}
