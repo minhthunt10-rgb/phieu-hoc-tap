@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+  <rect width="120" height="120" fill="#FFFDF6"/>
+  <!-- xấp tiền phía sau -->
+  <g transform="rotate(-12 60 52)">
+    <rect x="14" y="30" width="86" height="44" rx="5" fill="#9CC48A" stroke="#2C6424" stroke-width="2"/>
+  </g>
+  <g transform="rotate(-4 60 56)">
+    <rect x="14" y="34" width="86" height="44" rx="5" fill="#B9D9A6" stroke="#2C6424" stroke-width="2"/>
+  </g>
+  <!-- tờ trên cùng -->
+  <g transform="rotate(4 60 60)">
+    <rect x="14" y="38" width="86" height="44" rx="5" fill="#DDEFD0" stroke="#2C6424" stroke-width="2.4"/>
+    <rect x="20" y="44" width="74" height="32" rx="3" fill="none" stroke="#4C8F37" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <circle cx="57" cy="60" r="11" fill="#FFFDF6" stroke="#2C6424" stroke-width="2"/>
+    <text x="57" y="65.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#2C6424">đ</text>
+    <circle cx="28" cy="60" r="3" fill="#4C8F37"/>
+    <circle cx="86" cy="60" r="3" fill="#4C8F37"/>
+  </g>
+  <!-- đồng xu -->
+  <circle cx="92" cy="92" r="14" fill="#F7CF5E" stroke="#C9922A" stroke-width="2.4"/>
+  <circle cx="92" cy="92" r="9" fill="none" stroke="#C9922A" stroke-width="1.4"/>
+  <text x="92" y="97" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#A8481A">đ</text>
+  <circle cx="74" cy="100" r="10" fill="#F7CF5E" stroke="#C9922A" stroke-width="2"/>
+  <text x="74" y="104.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#A8481A">đ</text>
+</svg>
