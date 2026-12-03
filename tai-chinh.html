@@ -298,7 +298,7 @@
    <label class="f">Thứ học trong tuần</label><div class="days" id="days"></div>
    <label class="f">Bấm vào ngày để đánh dấu nghỉ (lịch tự lùi thêm 1 buổi)</label>
    <div class="dchips" id="dlist"></div>
-   <label class="f">Dòng ngày nghỉ trên phiếu – cô tự ghi (để trống thì máy tự ghi theo ngày đánh dấu)</label><input type="text" id="offTxt" placeholder="VD: Nghỉ: T6 20/11 (Ms bận công tác, đã dời sang T6 04/12)">
+   <label class="f">Chữ trong ngoặc sau ngày nghỉ – cô tự ghi (để trống = "đã lùi lịch")</label><input type="text" id="offTxt" placeholder="VD: Ms bận công tác, học bù T6 04/12">
    <label class="f">Ghi chú thêm (không bắt buộc)</label><input type="text" id="note" placeholder="VD: Ca 1, 17h30–19h00">
   </div>
   <div class="btns"><button class="btn" id="bCopy">📋 Sao chép ảnh gửi Zalo</button><button class="btn o" id="bDown">⬇️ Tải ảnh</button></div>
@@ -451,9 +451,9 @@ function upd(){
   const rg=out.length?`Buổi ${from}: ${THU[dow(pd(out[0]))]} ${dmy(out[0])} → Buổi ${from+out.length-1}: ${THU[dow(pd(out[out.length-1]))]} ${dmy(out[out.length-1])}`:'';
   const thu=kind==='thu';
   // dòng ngày nghỉ: cô tự ghi thì dùng chữ của cô, để trống thì tự ghi theo ngày đã đánh dấu (cô yêu cầu 2026-12-03)
-  const offAuto=skip.length?`Nghỉ: ${skip.map(s=>THU[dow(pd(s))]+' '+dm(s)).join(', ')} (đã lùi lịch)`:'';
-  $('#offTxt').placeholder=offAuto?'Tự ghi: '+offAuto:'VD: Nghỉ: T6 20/11 (Ms bận công tác, đã dời sang T6 04/12)';
-  const offLine=$('#offTxt').value.trim()||offAuto;
+  // "Nghỉ: <ngày>" giữ cố định, cô chỉ sửa chữ trong ngoặc (cô chốt 2026-12-03)
+  const offIn=$('#offTxt').value.trim().replace(/^\(|\)$/g,'').trim();
+  const offLine=skip.length?`Nghỉ: ${skip.map(s=>THU[dow(pd(s))]+' '+dm(s)).join(', ')} (${offIn||'đã lùi lịch'})`:'';
   $('#sheet').innerHTML=`<div class="hp ${thu?'rc':'nt'}"><div class="frame">
    <div class="hd"><img src="logo.png"><div class="b"><h1>TIẾNG ANH MS MINH THƯ</h1><p>GROW WITH ENGLISH</p></div><div class="no">SỐ PHIẾU<b>${no}</b></div></div>
    <div class="ttl"><small>${thu?'PAYMENT RECEIPT':'TUITION NOTICE'}</small><h2>${thu?'PHIẾU THU HỌC PHÍ':'THÔNG BÁO HỌC PHÍ'}</h2>
