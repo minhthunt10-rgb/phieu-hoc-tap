@@ -298,6 +298,7 @@
    <label class="f">Thứ học trong tuần</label><div class="days" id="days"></div>
    <label class="f">Bấm vào ngày để đánh dấu nghỉ (lịch tự lùi thêm 1 buổi)</label>
    <div class="dchips" id="dlist"></div>
+   <label class="f">Dòng ngày nghỉ trên phiếu – cô tự ghi (để trống thì máy tự ghi theo ngày đánh dấu)</label><input type="text" id="offTxt" placeholder="VD: Nghỉ: T6 20/11 (Ms bận công tác, đã dời sang T6 04/12)">
    <label class="f">Ghi chú thêm (không bắt buộc)</label><input type="text" id="note" placeholder="VD: Ca 1, 17h30–19h00">
   </div>
   <div class="btns"><button class="btn" id="bCopy">📋 Sao chép ảnh gửi Zalo</button><button class="btn o" id="bDown">⬇️ Tải ảnh</button></div>
@@ -425,7 +426,7 @@ $('#sel').onchange=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value
   const last=(db.sessions||[]).filter(x=>x.studentId===s.id&&x.fDate).map(x=>x.fDate).sort().pop();
   let d=last?pd(last):new Date();if(last)d.setDate(d.getDate()+1);
   if(ds.length)for(let k=0;k<7&&!ds.includes(dow(d));k++)d.setDate(d.getDate()+1);
-  $('#start').value=iso(d);$('#cur').value='';off.clear();upd();};
+  $('#start').value=iso(d);$('#cur').value='';$('#offTxt').value='';off.clear();upd();};
 
 function sched(){const ds=[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),n=+$('#cnt').value||12,out=[],skip=[];
   if(!ds.length||!$('#start').value)return{out,skip};
@@ -449,6 +450,10 @@ function upd(){
   const curTag=cur>=from&&cur<from+out.length?`<div class="cur">Bé đang học <b>buổi ${cur}/${from+out.length-1}</b></div>`:'';
   const rg=out.length?`Buổi ${from}: ${THU[dow(pd(out[0]))]} ${dmy(out[0])} → Buổi ${from+out.length-1}: ${THU[dow(pd(out[out.length-1]))]} ${dmy(out[out.length-1])}`:'';
   const thu=kind==='thu';
+  // dòng ngày nghỉ: cô tự ghi thì dùng chữ của cô, để trống thì tự ghi theo ngày đã đánh dấu (cô yêu cầu 2026-12-03)
+  const offAuto=skip.length?`Nghỉ: ${skip.map(s=>THU[dow(pd(s))]+' '+dm(s)).join(', ')} (đã lùi lịch)`:'';
+  $('#offTxt').placeholder=offAuto?'Tự ghi: '+offAuto:'VD: Nghỉ: T6 20/11 (Ms bận công tác, đã dời sang T6 04/12)';
+  const offLine=$('#offTxt').value.trim()||offAuto;
   $('#sheet').innerHTML=`<div class="hp ${thu?'rc':'nt'}"><div class="frame">
    <div class="hd"><img src="logo.png"><div class="b"><h1>TIẾNG ANH MS MINH THƯ</h1><p>GROW WITH ENGLISH</p></div><div class="no">SỐ PHIẾU<b>${no}</b></div></div>
    <div class="ttl"><small>${thu?'PAYMENT RECEIPT':'TUITION NOTICE'}</small><h2>${thu?'PHIẾU THU HỌC PHÍ':'THÔNG BÁO HỌC PHÍ'}</h2>
@@ -461,7 +466,7 @@ function upd(){
      <div class="w">${a?words(a):'&nbsp;'}</div>
      ${thu?`<div class="r">Hình thức: <b>${how}</b></div>`:''}</div>
    ${out.length?`<div class="sch"><div class="head2"><h3>LỊCH HỌC ${out.length} BUỔI KẾ TIẾP</h3><span>${rg}</span></div>${curTag}<div class="g">${cells}</div>
-     ${skip.length?`<div class="off">Nghỉ: ${skip.map(s=>THU[dow(pd(s))]+' '+dm(s)).join(', ')} (đã lùi lịch)</div>`:''}
+     ${offLine?`<div class="off">${esc(offLine)}</div>`:''}
      ${$('#note').value?`<div class="off" style="color:#3F6E2A">${esc($('#note').value)}</div>`:''}</div>`:''}
    ${!thu?`<div class="pay"><img src="qr-bidv.png"><div><span class="lab">THÔNG TIN CHUYỂN KHOẢN</span><p>Ngân hàng: <b>BIDV – PGD Bắc Hải</b></p><p>Số tài khoản: <span class="stk">8920852117</span></p><p>Chủ tài khoản: <b>HO KINH DOANH TIENG ANH MS MINH THU</b></p><p><i>Nội dung CK: HP – ${esc($('#name').value)||'Họ tên HV'} – ${esc($('#cls').value)||'Lớp'}</i></p></div></div>`:''}
    <div class="low"><div class="note"><span class="lab">LƯU Ý VỀ HỌC PHÍ VÀ QUY ĐỊNH HỌC TẬP</span><ul>
