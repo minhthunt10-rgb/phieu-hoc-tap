@@ -301,7 +301,11 @@
    <label class="f">Chữ trong ngoặc sau ngày nghỉ – cô tự ghi (để trống = "đã lùi lịch")</label><input type="text" id="offTxt" placeholder="VD: Ms bận công tác, học bù T6 04/12">
    <label class="f">Ghi chú thêm (không bắt buộc)</label><input type="text" id="note" placeholder="VD: Ca 1, 17h30–19h00">
   </div>
-  <div class="btns"><button class="btn" id="bCopy">📋 Sao chép ảnh gửi Zalo</button><button class="btn o" id="bDown">⬇️ Tải ảnh</button></div>
+  <div class="btns"><button class="btn" id="bCopy">📋 Sao chép ảnh gửi Zalo</button><button class="btn o" id="bDown">⬇️ Tải ảnh</button><button class="btn" id="phSave" style="background:#1F5FA0">💾 Lưu phiếu</button><button class="btn g" id="phNew" style="display:none">＋ Phiếu mới</button></div>
+  <div id="phEdNote" class="hint" style="display:none;margin:6px 0 0;color:#1F5FA0"></div>
+  <div class="card" id="phCard" style="margin-top:12px"><h3>💾 Phiếu học phí đã lưu</h3>
+   <input type="text" id="phFind" placeholder="🔍 Gõ tên học sinh để lọc…" autocomplete="off">
+   <div id="phList" style="margin-top:8px"></div></div>
  </div>
  <div class="card"><h3>Xem trước</h3><div id="prevWrap"><div id="sheet"></div></div></div>
 </div>
@@ -426,7 +430,10 @@ $('#sel').onchange=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value
   const last=(db.sessions||[]).filter(x=>x.studentId===s.id&&x.fDate).map(x=>x.fDate).sort().pop();
   let d=last?pd(last):new Date();if(last)d.setDate(d.getDate()+1);
   if(ds.length)for(let k=0;k<7&&!ds.includes(dow(d));k++)d.setDate(d.getDate()+1);
-  $('#start').value=iso(d);$('#cur').value='';$('#offTxt').value='';off.clear();upd();};
+  $('#start').value=iso(d);$('#cur').value='';$('#offTxt').value='';off.clear();upd();phSetEdit(null);
+  // bé đã có phiếu lưu → hỏi mở phiếu gần nhất
+  const last1=phLive().find(r=>r.hpSid===s.id);
+  if(last1&&confirm(`${s.name} đã có phiếu ${phKindLab((last1.ph||{}).kind).toLowerCase()} lưu ngày ${new Date(last1.phAt).toLocaleDateString('vi-VN')}.\nMở lại phiếu đó không? (Hủy = ghi phiếu mới)`))phOpen(last1.id);};
 
 function sched(){const ds=[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),n=+$('#cnt').value||12,out=[],skip=[];
   if(!ds.length||!$('#start').value)return{out,skip};
@@ -541,8 +548,51 @@ const payOf=sid=>{const o={};hp.recs.forEach(r=>{if(r.hpSid===sid&&!r.deleted&&r
 // máy trợ giảng không đồng bộ học phí
 const HP_TG=(()=>{try{const a=JSON.parse(localStorage.getItem('gwe-tg')||'null');return !!(a&&a.role!=='co');}catch(e){return false;}})();
 const SYNC=(!HP_TG&&window.createSync)?createSync({app:'hocphi',cols:['reports'],get:()=>hp.recs,
-  set:(c,a)=>{hp.recs=a.filter(r=>/^(HPS?|CP|TH)_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;finRender();}})
+  set:(c,a)=>{hp.recs=a.filter(r=>/^(HPS?|CP|TH|PH)_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;finRender();renderPh();}})
   :{touch(){},remove(){}};
+
+/* ===== Lưu phiếu thông báo / phiếu thu học phí (cô yêu cầu 2026-12-03) =====
+   Bản ghi {id:'PH_…', month:'PHIEU', hpSid, phAt, ph:{các ô của phiếu}} – đồng bộ qua reports như HP_, máy trợ giảng không thấy. */
+let phEdit=null;
+const phLive=()=>hp.recs.filter(r=>String(r.id).startsWith('PH_')&&!r.deleted).sort((a,b)=>(b.phAt||0)-(a.phAt||0));
+const phKindLab=k=>k==='thu'?'Phiếu thu':'Thông báo';
+function phRead(){return{sid:$('#sel').value,name:$('#name').value,cls:$('#cls').value,kind:document.querySelector('[name=kind]:checked').value,
+  amt:$('#amt').value,day:$('#day').value,how:document.querySelector('[name=how]:checked').value,start:$('#start').value,from:$('#from').value,
+  cnt:$('#cnt').value,cur:$('#cur').value,days:[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),off:[...off],
+  offTxt:$('#offTxt').value,note:$('#note').value};}
+function phWrite(p){$('#sel').value=p.sid||'';$('#name').value=p.name||'';$('#cls').value=p.cls||'';
+  const s=(db.students||[]).find(x=>x.id===p.sid);$('#find').value=s?s.name+(s.cls?' – '+s.cls:''):'';
+  document.querySelectorAll('[name=kind]').forEach(r=>r.checked=r.value===(p.kind||'bao'));
+  document.querySelectorAll('[name=how]').forEach(r=>r.checked=r.value===(p.how||'Chuyển khoản'));
+  $('#amt').value=p.amt||'';$('#day').value=p.day||'';$('#start').value=p.start||'';$('#from').value=p.from||'1';$('#cnt').value=p.cnt||'12';$('#cur').value=p.cur||'';
+  document.querySelectorAll('#days input').forEach(c=>c.checked=(p.days||[]).includes(+c.value));
+  off.clear();(p.off||[]).forEach(d=>off.add(d));$('#offTxt').value=p.offTxt||'';$('#note').value=p.note||'';upd();}
+function phSetEdit(id){phEdit=id;const r=id&&hp.recs.find(x=>x.id===id),n=$('#phEdNote');
+  $('#phNew').style.display=id?'':'none';n.style.display=id?'':'none';
+  if(r)n.textContent=`Đang mở phiếu đã lưu lúc ${new Date(r.phAt).toLocaleString('vi-VN')} – bấm 💾 Lưu phiếu để cập nhật phiếu này, hoặc ＋ Phiếu mới để lưu thành phiếu khác.`;
+  renderPh();}
+function phOpen(id){const r=hp.recs.find(x=>x.id===id);if(!r)return;phWrite(r.ph||{});phSetEdit(id);
+  $('#lpView').scrollIntoView({behavior:'smooth',block:'start'});toast('Đã mở phiếu của '+((r.ph&&r.ph.name)||'học sinh'));}
+function renderPh(){const box=$('#phList');if(!box)return;const q=bd($('#phFind').value);
+  const L=phLive().filter(r=>!q||bd((r.ph&&r.ph.name)||'').includes(q)).slice(0,50);
+  box.innerHTML=L.length?'<table style="width:100%;border-collapse:collapse;font-size:14px">'+L.map(r=>{const p=r.ph||{},a=+(String(p.amt||'').replace(/\D/g,''))||0;
+    return `<tr style="border-top:1px solid #eef0ea${r.id===phEdit?';background:#EAF2FB':''}"><td style="padding:7px 4px;white-space:nowrap">${dm(iso(new Date(r.phAt)))}</td>
+      <td style="padding:7px 4px"><b>${esc(p.name||'?')}</b>${p.cls?' <span class="hint">– '+esc(p.cls)+'</span>':''}<div class="hint" style="font-size:12px">${phKindLab(p.kind)}${a?' · '+fmt(a)+' đ':''}${p.day?' · '+(p.kind==='thu'?'đóng ':'hạn ')+dmy(p.day):''}</div></td>
+      <td style="padding:7px 4px;white-space:nowrap;text-align:right"><button type="button" class="btn" data-pho="${r.id}" style="padding:5px 10px">Mở</button> <button type="button" class="btn g" data-phx="${r.id}" style="padding:5px 10px;background:#fff;color:#C62828;border:1px solid #E8B4B4">Xóa</button></td></tr>`;}).join('')+'</table>'
+    :`<p class="hint" style="margin:4px 0">${q?'Không thấy phiếu của học sinh này.':'Chưa có phiếu nào – ghi xong bấm 💾 Lưu phiếu.'}</p>`;
+  box.querySelectorAll('[data-pho]').forEach(b=>b.onclick=()=>phOpen(b.dataset.pho));
+  box.querySelectorAll('[data-phx]').forEach(b=>b.onclick=()=>{const r=hp.recs.find(x=>x.id===b.dataset.phx);if(!r)return;
+    if(!confirm(`Xóa phiếu ${phKindLab((r.ph||{}).kind).toLowerCase()} của ${(r.ph||{}).name||'học sinh'}?`))return;
+    hp.recs=hp.recs.filter(x=>x.id!==r.id);SYNC.remove('reports',r.id);hpSave();if(phEdit===r.id)phSetEdit(null);else renderPh();toast('Đã xóa phiếu');});}
+$('#phSave').onclick=()=>{const p=phRead();if(!p.name.trim()){toast('Chưa có tên học sinh');return;}
+  let r=phEdit&&hp.recs.find(x=>x.id===phEdit);
+  if(!r){r={id:'PH_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),month:'PHIEU'};hp.recs.push(r);}
+  const a=+(String(p.amt).replace(/\D/g,''))||0;
+  Object.assign(r,{hpSid:p.sid||'',phAt:Date.now(),ph:p,cmt:`${phKindLab(p.kind)} học phí – ${p.name}${p.cls?' ('+p.cls+')':''}${a?' – '+fmt(a)+' đ':''}`});delete r.deleted;
+  SYNC.touch('reports',r);hpSave();const ed=!!phEdit;phSetEdit(r.id);toast(ed?'✓ Đã cập nhật phiếu':'✓ Đã lưu phiếu của '+p.name);};
+$('#phNew').onclick=()=>{phSetEdit(null);toast('Lần lưu tới sẽ thành phiếu mới');};
+$('#phFind').addEventListener('input',renderPh);
+renderPh();
 const noNums=v=>(String(v??'').match(/\d+/g)||[]).map(Number);
 const noMax=v=>{const a=noNums(v);return a.length?Math.max(...a):0;},noMin=v=>{const a=noNums(v);return a.length?Math.min(...a):0;};
 function hpInfo(s){
