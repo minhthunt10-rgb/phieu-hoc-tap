@@ -1148,29 +1148,37 @@ const saveLich=()=>{try{localStorage.setItem(LKEY,JSON.stringify(lich));}catch(e
 if(window.TG_MODE)lich.on=true; // máy trợ giảng: có Lịch học (chỉ HS được giao), KHÔNG có Lộ trình/Chăm sóc PH (ẩn bằng CSS html.tg)
 else if(location.hash==='#lich'&&!lich.on){lich.on=true;saveLich();}
 if(lich.on)$('#navLich').style.display='';
-// 🥤 Uống nước – mỗi HS 1 tháng 1 lần; lich.nuoc[sid] = ['2026-11-18', …] (chỉ máy cô)
+// 🥤 Uống nước – mỗi HS 1 KHÓA 1 lần (cô đổi từ 1 tháng/lần, 2026-12-04); lich.nuoc[sid] = ['2026-11-18', …] (chỉ máy cô, không lên ảnh phiếu)
+// khóa của 1 ngày = từ phiếu "buổi 1" gần nhất (≤ ngày đó) tới trước phiếu "buổi 1" kế tiếp; phiếu buổi 1 đang nhập (chưa lưu) cũng tính
+function khoaNuoc(id,d){
+  let b1=sessOf(id).filter(x=>!x.bu&&!x.deleted&&x.fDate&&noMin(x.fNo)===1).map(x=>x.fDate);
+  if($('#fStudent').value===id&&$('#fDate').value&&noMin($('#fNo').value)===1&&(($('input[name=fAbs]:checked')||{}).value||'')!=='bu')b1.push($('#fDate').value);
+  b1=[...new Set(b1)].sort();
+  const s=b1.filter(x=>x<=d).pop()||'',e=b1.find(x=>x>d)||'9999';
+  return {s,n:b1.filter(x=>x<=d).length,inK:x=>x>=s&&x<e};
+}
 window.renderNuoc=()=>{
   const box=$('#nuocBox'), id=$('#fStudent').value, d=$('#fDate').value||today();
-  const l=(lich.nuoc||{})[id]||[], m=d.slice(0,7), other=l.filter(x=>x.slice(0,7)===m&&x!==d);
-  // đã uống ngày khác trong tháng → ẩn ô (xem ở tab Học sinh); cùng ngày thì vẫn hiện để bỏ tích nếu nhầm
+  const l=(lich.nuoc||{})[id]||[], K=khoaNuoc(id,d), other=l.filter(x=>K.inK(x)&&x!==d);
+  // đã uống ngày khác trong khóa → ẩn ô (xem ở tab Học sinh); cùng ngày thì vẫn hiện để bỏ tích nếu nhầm
   if(!lich.on||!id||other.length){box.style.display='none';return;} box.style.display='';
   $('#nuocCk').checked=l.includes(d);
-  const f=x=>{const[dd,mm]=dmy(x);return dd+'/'+mm;}, last=l.filter(x=>x.slice(0,7)<m).sort().pop();
-  $('#nuocNote').innerHTML='<b>Ghi chú: mỗi học sinh 1 tháng uống 1 lần.</b> '+(l.includes(d)?'<span class="ok">✓ Đã tích uống ngày '+f(d)+'.</span>'
-    :'<span class="ok">Tháng '+(+m.slice(5))+' em chưa uống.</span>'+(last?' <span class="muted">(lần trước: '+f(last)+'/'+last.slice(0,4)+')</span>':''));
+  const f=x=>{const[dd,mm]=dmy(x);return dd+'/'+mm;}, last=l.filter(x=>x<K.s).sort().pop();
+  $('#nuocNote').innerHTML='<b>Ghi chú: mỗi học sinh 1 khóa uống 1 lần.</b> '+(l.includes(d)?'<span class="ok">✓ Đã tích uống ngày '+f(d)+'.</span>'
+    :'<span class="ok">Khóa '+(K.n||'này')+(K.s?' (từ '+f(K.s)+')':'')+' em chưa uống.</span>'+(last?' <span class="muted">(lần trước: '+f(last)+'/'+last.slice(0,4)+')</span>':''));
 };
-// nhãn ở tab Học sinh: em đã uống trong tháng này (bấm để bỏ nếu tích nhầm)
-const nuocThang=id=>{const m=today().slice(0,7);return ((lich.nuoc||{})[id]||[]).filter(x=>x.slice(0,7)===m);};
-window.nuocTag=s=>{if(!lich.on||window.TG_MODE)return '';const l=nuocThang(s.id);
-  return l.length?`<div><button type="button" class="kt-tag nuoc" data-a="nuoc" data-id="${s.id}" title="Bấm để bỏ nếu tích nhầm">🥤 Đã uống nước ${l.map(x=>{const[dd,mm]=dmy(x);return dd+'/'+mm;}).join(', ')}</button></div>`:'';};
-window.nuocSum=()=>{if(!lich.on||window.TG_MODE)return '';const n=db.students.filter(s=>nuocThang(s.id).length).length;
-  return `<div style="margin-top:4px"><b>🥤 Uống nước tháng ${+today().slice(5,7)}:</b> <span class="kt-tag nuoc">${n}/${db.students.length} em đã uống</span> <span class="hint">– mỗi em 1 tháng 1 lần; em đã uống thì ô tích ở Nhập phiếu tự ẩn.</span></div>`;};
-window.nuocUndo=s=>{if(!confirm('Bỏ dấu đã uống nước tháng này của '+s.name+'?'))return;const m=today().slice(0,7);
-  lich.nuoc[s.id]=(lich.nuoc[s.id]||[]).filter(x=>x.slice(0,7)!==m);if(!lich.nuoc[s.id].length)delete lich.nuoc[s.id];saveLich();renderStudents();renderNuoc();};
+// nhãn ở tab Học sinh: em đã uống trong khóa đang học (bấm để bỏ nếu tích nhầm)
+const nuocKhoa=id=>{const K=khoaNuoc(id,today());return ((lich.nuoc||{})[id]||[]).filter(K.inK);};
+window.nuocTag=s=>{if(!lich.on||window.TG_MODE)return '';const l=nuocKhoa(s.id);
+  return l.length?`<div><button type="button" class="kt-tag nuoc" data-a="nuoc" data-id="${s.id}" title="Bấm để bỏ nếu tích nhầm">🥤 Đã uống nước khóa này: ${l.map(x=>{const[dd,mm]=dmy(x);return dd+'/'+mm;}).join(', ')}</button></div>`:'';};
+window.nuocSum=()=>{if(!lich.on||window.TG_MODE)return '';const n=db.students.filter(s=>nuocKhoa(s.id).length).length;
+  return `<div style="margin-top:4px"><b>🥤 Uống nước khóa đang học:</b> <span class="kt-tag nuoc">${n}/${db.students.length} em đã uống</span> <span class="hint">– mỗi em 1 khóa 1 lần; em đã uống thì ô tích ở Nhập phiếu tự ẩn tới khóa sau.</span></div>`;};
+window.nuocUndo=s=>{if(!confirm('Bỏ dấu đã uống nước khóa này của '+s.name+'?'))return;const K=khoaNuoc(s.id,today());
+  lich.nuoc[s.id]=(lich.nuoc[s.id]||[]).filter(x=>!K.inK(x));if(!lich.nuoc[s.id].length)delete lich.nuoc[s.id];saveLich();renderStudents();renderNuoc();};
 $('#nuocCk').onchange=e=>{const id=$('#fStudent').value;if(!id)return;const d=$('#fDate').value||today();
   lich.nuoc=lich.nuoc||{};let l=lich.nuoc[id]||[];
-  if(e.target.checked){const m=d.slice(0,7),inM=l.filter(x=>x.slice(0,7)===m&&x!==d);
-    if(inM.length&&!confirm(stu(id).name+' đã uống nước trong tháng này rồi. Vẫn tích thêm?')){e.target.checked=false;return;}
+  if(e.target.checked){const K=khoaNuoc(id,d),inM=l.filter(x=>K.inK(x)&&x!==d);
+    if(inM.length&&!confirm(stu(id).name+' đã uống nước trong khóa này rồi. Vẫn tích thêm?')){e.target.checked=false;return;}
     if(!l.includes(d))l.push(d);}
   else l=l.filter(x=>x!==d);
   if(l.length)lich.nuoc[id]=l.sort();else delete lich.nuoc[id];
