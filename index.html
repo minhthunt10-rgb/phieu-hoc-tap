@@ -477,12 +477,14 @@ function renderPrevHw(){
   const box=$('#prevHw'), id=$('#fStudent').value, d=$('#fDate').value;
   const ss=sessOf(id).filter(x=>x.id!==editingId&&(!d||!x.fDate||x.fDate<d))
     .sort((a,b)=>((a.fDate||'')+a.created).localeCompare((b.fDate||'')+b.created));
-  const p=ss.pop();
-  if(!p){box.innerHTML='<b>BTVN buổi trước</b><span class="muted">Chưa có phiếu buổi trước</span>';return;}
-  const [dd,mm]=dmy(p.fDate), kh=p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'';
+  if(!ss.length){box.innerHTML='<b>BTVN buổi trước</b><span class="muted">Chưa có phiếu buổi trước</span>';return;}
   // bài về nhà (fNext) chữ thường; khảo từ + phần cần chuẩn bị = việc làm buổi hôm nay → xanh biển (cô chốt)
   const sp=s=>String(s||'').split('\n').map(t=>t.trim()).filter(Boolean);
-  const ls=[...sp(p.fNext).map(t=>[t,'']),...sp(kh+'\n'+(p.fPrep||'')).map(t=>[t,'td'])];
+  const khOf=x=>x.fNVNum&&String(x.fNVUnit||'').trim()!=='Unit'?`Khảo ${x.fNVNum} từ vựng bài ${x.fNVUnit}`:'';
+  const lsOf=x=>[...sp(x.fNext).map(t=>[t,'']),...sp(khOf(x)+'\n'+(x.fPrep||'')).map(t=>[t,'td'])];
+  // lấy buổi gần nhất CÓ giao BTVN (buổi nghỉ / không giao thì lùi về buổi trước nữa – cô yêu cầu 2026-12-06)
+  const p=[...ss].reverse().find(x=>lsOf(x).length)||ss[ss.length-1];
+  const [dd,mm]=dmy(p.fDate), ls=lsOf(p);
   box.innerHTML=`<b>BTVN buổi trước <small>(buổi ${esc(p.fNo)}${p.fDate?` – ${dd}/${mm}`:''})</small></b>`
     +(ls.length?'<ul>'+ls.map(([t,c])=>`<li${c?` class="${c}"`:""}>${esc(t)}</li>`).join('')+'</ul>':'<span class="muted">Buổi trước không giao BTVN</span>');
 }
@@ -591,7 +593,8 @@ function sheetHTML(r){
     <div class="sh-info">
       <div><div class="sh-lab">HỌ TÊN HỌC VIÊN | LỚP</div><div class="sw o"><div class="sh-box" data-ocr="name"><span class="hw">${esc(s.name)}${s.cls?' | '+esc(s.cls):''}</span></div></div></div>
       <div><div class="sh-lab">NGÀY HỌC</div><div class="sw o"><div class="sh-box" data-ocr="date"><span class="hw">${d}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${m}</span>&nbsp;<b>/ ${y||'2026'}</b></div></div></div>
-      <div><div class="sh-lab">SỐ BUỔI / 1 KHÓA</div><div class="sw o"><div class="sh-box" data-ocr="no"><span class="hw">${two(r.fNo)}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${esc(r.fTotal)}</span></div></div></div>
+      <div><div class="sh-lab">SỐ BUỔI / 1 KHÓA</div><div class="sw o"><div class="sh-box" data-ocr="no">${(()=>{const t=two(r.fNo),lg=String(t).length>6; /* ô Buổi số ghi dài (VD "Bù B3 (con nghỉ)") → chữ nhỏ, không làm vỡ số khóa (2026-12-06) */
+        return `<span class="hw"${lg?' style="font-size:.62em;line-height:1.15;text-align:center;min-width:0"':''}>${esc(t)}</span>&nbsp;<b style="flex:none">/</b>&nbsp;<span class="hw" style="white-space:nowrap;flex:none">${esc(r.fTotal)}</span>`;})()}</div></div></div>
     </div>
     <div class="sh-h green n1">KIỂM TRA BÀI TẬP VỀ NHÀ</div>
     <div class="sh-2">
@@ -604,7 +607,7 @@ function sheetHTML(r){
     </div>
     <div class="sh-h purple n2">MỤC TIÊU/NỘI DUNG BUỔI HỌC</div>
     <div class="sh-2 gv">
-      <div class="sw p"><div class="sh-sbox purple" data-ocr="gram"><div class="t">Ngữ pháp</div><div class="fit" data-max="15" data-force="1"><div class="hw">${r.abs?`${r.abs==='cp'?'Con nghỉ có phép':'Con nghỉ không phép'}${r.fMakeup?' – đã học bù: '+esc(r.fMakeup):''}${r.fGram?'\n':''}`:''}${r.bu?`Buổi học bù${r.fBuFor?' (cho buổi nghỉ '+esc(r.fBuFor)+')':''}${r.fGram?'\n':''}`:''}${esc(r.fGram)}${hasSc(r)?(r.abs||r.fGram?'\n':'')+scLine(r):''}</div></div></div></div>
+      <div class="sw p"><div class="sh-sbox purple" data-ocr="gram"><div class="t">Ngữ pháp</div><div class="fit" data-max="15" data-force="1"><div class="hw">${r.abs?`${r.abs==='cp'?'Con nghỉ có phép':'Con nghỉ không phép'}${r.fMakeup?' – đã học bù: '+esc(r.fMakeup):''}${r.fGram?'\n':''}`:''}${esc(r.fGram)}${hasSc(r)?(r.abs||r.fGram?'\n':'')+scLine(r):''}</div></div></div></div>
       <div class="sw p"><div class="sh-sbox purple" data-ocr="vocab"><div class="t">Từ vựng</div><div class="fit" data-max="15">${vocab}</div></div></div>
     </div>
     <div class="sh-h navy n3">Tinh thần học tập của học viên</div>
