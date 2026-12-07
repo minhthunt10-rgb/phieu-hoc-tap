@@ -438,9 +438,15 @@ details.card.tools h4{margin:14px 0 4px;font-size:14px;color:var(--orange)}
 /* nút Nhập phiếu từ ảnh dưới nút Lưu phiếu */
 /* ⚠️ Vi phạm quy định trong khóa (2026-12-07) */
 .vp-box{background:#FFE9E2;border:1.5px solid #E5774F;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.5;color:#7A2A0E}
+.vp-box.ok{background:#EEF7E9;border-color:#9CCB86;color:#2C5A1E}.vp-box.ok .hint{color:#5B7A4E}
 .vp-box ul{margin:4px 0 6px;padding-left:20px}.vp-box .hint{color:#9A4A2A}
 .vp-ck{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;cursor:pointer}
 .kt-tag.vp{background:#FFE9E2;border:1px solid #E5774F;color:#B23A12}
 .sheet .sh-warn{margin:18px 0 0;border:1.6px dashed #E5774F;border-radius:14px;background:#FFF4EE;padding:8px 14px 9px;font-size:14px;line-height:1.45}
 .sheet .sh-warn-t{font-weight:800;color:#C2410C;font-size:12.5px;letter-spacing:1px;margin-bottom:3px}
+.sheet .sh-warn.calm{border-color:#9CCB86;background:#F4FAEF;padding:6px 14px 7px;display:flex;align-items:center;gap:12px}
+.sheet .sh-warn.calm .sh-warn-t{color:#2C6424;margin:0;white-space:nowrap;font-size:12px;letter-spacing:.6px}
+.sheet .sh-warn.calm .sh-vcs{flex-wrap:nowrap;gap:12px;white-space:nowrap;margin:0}
+.sheet .sh-vcs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#2C6424;margin-bottom:2px}
+.sheet .sh-vc.over{color:#C2410C;font-weight:700}
 .ocr-open{margin-top:12px}.ocr-open .ocr-paste{margin:0;border-color:#4A86C5;background:#F0F6FD;color:#1F5FA0}.ocr-open .ocr-paste small{color:#4D6F94}.ocr-open .ocr-paste:focus{border-color:#1F5FA0;background:#E3EFFB;box-shadow:0 0 0 3px rgba(31,95,160,.15)}

@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612071200">
+<link rel="stylesheet" href="style.css?v=202612072010">
 </head>
 <body>
 <header class="app">
@@ -652,7 +652,9 @@ function sheetHTML(r){
       <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${esc(r.fNext)}</div></div></div></div>
       <div class="sw g"><div class="sh-sbox green" data-ocr="prep"><div class="t">LÝ THUYẾT VÀ BÀI TẬP CẦN CHUẨN BỊ</div><div class="fit" data-max="15" data-force="1">${prep}</div></div></div>
     </div>
-    ${(()=>{const w=vpOnSheet(r);return w.length?`<div class="sh-warn"><div class="sh-warn-t">⚠️ LƯU Ý CỦA CÔ</div>${w.map(x=>`<div class="hw">• ${esc(x.txt)}</div>`).join('')}</div>`:'';})()}
+    ${(()=>{const v=r.studentId?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* dòng đếm luôn hiện mọi buổi (cô chốt 2026-12-07) */
+      const c=(lb,n)=>`<span class="sh-vc${n>=VP_N?' over':''}">${lb} <b class="hw">${n}/${VP_N}</b></span>`;
+      return `<div class="sh-warn${w.length?'':' calm'}"><div class="sh-warn-t">${w.length?'⚠️ ':''}NHẮC NHỞ TRONG KHÓA</div><div class="sh-vcs">${c('Nghỉ',v.c.nghi)}${c('Khảo từ dưới 50%',v.c.khao)}${c('BTVN dưới 80%',v.c.bt)}</div>${w.map(x=>`<div class="hw">• ${esc(x.txt)}</div>`).join('')}</div>`;})()}
    </div>
    <div class="sh-foot"><div><span>THÔNG TIN LIÊN HỆ</span><span>SĐT: 0966.101.957 (Ms. Minh Thư)</span><span>GROW WITH ENGLISH</span></div></div>
   </div>`;
@@ -863,9 +865,12 @@ const unitOk=v=>{v=String(v||'').trim();return !v||/\d/.test(v);};
 function checkUnits(){$$('.unit-warn').forEach(w=>{const el=$('#'+w.dataset.for),bad=!unitOk(el.value);el.classList.toggle('bad',bad);w.style.display=bad?'block':'none';});}
 function renderVp(){
   const box=$('#vpBox');if(!box)return;const r=readForm(),v=viPham(r,editingId);
-  if(!v||!v.it.length){box.style.display='none';return;}
+  if(!v){box.style.display='none';return;}
   box.style.display='';const on=v.it.filter(x=>x.now).length;
   const f=v.c.from?(()=>{const[dd,mm]=dmy(v.c.from);return ` (khóa từ ${dd}/${mm})`;})():'';
+  // chưa tới ngưỡng: vẫn hiện số đếm cho cô theo dõi (cô hỏi 2026-12-07 "chưa thấy")
+  box.classList.toggle('ok',!v.it.length);
+  if(!v.it.length){$('#vpList').innerHTML=`<b>✅ Quy định trong khóa${f}:</b> nghỉ ${v.c.nghi}/${VP_N} · khảo từ dưới 50%: ${v.c.khao}/${VP_N} · BTVN dưới 80%: ${v.c.bt}/${VP_N} <span class="hint">(tính cả buổi này; tới ${VP_N} lần thì cảnh báo và ghi lưu ý lên phiếu)</span>`;$('#vpCkWrap').style.display='none';return;}
   $('#vpList').innerHTML=`<b>⚠️ Cần nhắc nhở${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +(on?'<div class="hint">Lưu ý tự ghi lên ảnh phiếu vì buổi này con phạm thêm.</div>':'<div class="hint">Buổi này con không phạm thêm nên ảnh phiếu không ghi lưu ý.</div>');
   $('#vpCkWrap').style.display=on?'':'none';
