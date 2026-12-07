@@ -436,4 +436,11 @@ details.card.tools h4{margin:14px 0 4px;font-size:14px;color:var(--orange)}
 .kt-tag.cs-ok{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}.kt-tag.cs-chua{background:#FFF1E6;color:#C2410C;border:1px solid #F8C9A6}
 
 /* nút Nhập phiếu từ ảnh dưới nút Lưu phiếu */
+/* ⚠️ Vi phạm quy định trong khóa (2026-12-07) */
+.vp-box{background:#FFE9E2;border:1.5px solid #E5774F;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.5;color:#7A2A0E}
+.vp-box ul{margin:4px 0 6px;padding-left:20px}.vp-box .hint{color:#9A4A2A}
+.vp-ck{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;cursor:pointer}
+.kt-tag.vp{background:#FFE9E2;border:1px solid #E5774F;color:#B23A12}
+.sheet .sh-warn{margin:18px 0 0;border:1.6px dashed #E5774F;border-radius:14px;background:#FFF4EE;padding:8px 14px 9px;font-size:14px;line-height:1.45}
+.sheet .sh-warn-t{font-weight:800;color:#C2410C;font-size:12.5px;letter-spacing:1px;margin-bottom:3px}
 .ocr-open{margin-top:12px}.ocr-open .ocr-paste{margin:0;border-color:#4A86C5;background:#F0F6FD;color:#1F5FA0}.ocr-open .ocr-paste small{color:#4D6F94}.ocr-open .ocr-paste:focus{border-color:#1F5FA0;background:#E3EFFB;box-shadow:0 0 0 3px rgba(31,95,160,.15)}

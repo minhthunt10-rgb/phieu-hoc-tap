@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611301700">
+<link rel="stylesheet" href="style.css?v=202612071200">
 </head>
 <body>
 <header class="app">
@@ -176,6 +176,11 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
    </div>
 
    <div class="card">
+    <!-- ⚠️ Vi phạm quy định trong khóa (2026-12-07): nghỉ / khảo từ <50% / BTVN <80% từ lần thứ 3 -->
+    <div id="vpBox" class="vp-box" style="display:none">
+      <div id="vpList"></div>
+      <label class="vp-ck" id="vpCkWrap"><input type="checkbox" id="vpOff"> Không ghi lưu ý này lên ảnh phiếu</label>
+    </div>
     <!-- Uống nước: chỉ máy cô (lưu trong lich, không lên phiếu, không đồng bộ) – cô chuyển xuống cuối 2026-11-27 -->
     <div id="nuocBox" class="nuoc-box" style="display:none;margin:0 0 12px">
       <label class="nuoc-ck"><input type="checkbox" id="nuocCk"> 🥤 Uống nước hôm nay</label>
@@ -439,6 +444,7 @@ function readForm(){
   FIELDS.forEach(f=>r[f]=$('#'+f).value.trim?$('#'+f).value.trim():$('#'+f).value);
   r.hw=($('input[name=fHw]:checked')||{}).value; r.att=($('input[name=fAtt]:checked')||{}).value;
   r.scOn=$('#fScOn').checked;
+  r.vpOff=$('#vpOff')&&$('#vpOff').checked?1:'';
   const a=($('input[name=fAbs]:checked')||{}).value||''; // '' đi học · cp nghỉ có phép · kp nghỉ không phép · bu học bù
   r.abs=a==='bu'?'':a; r.bu=a==='bu'?1:'';
   return r;
@@ -446,7 +452,7 @@ function readForm(){
 function writeForm(r){
   FIELDS.forEach(f=>$('#'+f).value=r[f]??'');
   if(r.studentId)$('#fStudent').value=r.studentId;
-  $('#fScOn').checked=!!r.scOn;$('#scBox').style.display=r.scOn?'block':'none';
+  $('#fScOn').checked=!!r.scOn;if($('#vpOff'))$('#vpOff').checked=!!r.vpOff;$('#scBox').style.display=r.scOn?'block':'none';
   ($(`input[name=fHw][value=${r.hw||'done'}]`)).checked=true;
   ($(`input[name=fAtt][value=${r.att||'tot'}]`)).checked=true;
   ($(`input[name=fAbs][value="${r.bu?'bu':(r.abs||'')}"]`)).checked=true; $('#absMore').style.display=r.abs?'block':'none'; $('#buMore').style.display=r.bu?'block':'none';
@@ -570,6 +576,30 @@ $('#bSaveNext').onclick=()=>{
 $('#bNew').onclick=()=>{keepShared=false;prefillFor($('#fStudent').value,false);};
 
 /* ---------- Sheet ---------- */
+/* ---------- ⚠️ Vi phạm quy định trong 1 khóa (cô chốt 2026-12-07) ----------
+   nghỉ (có phép + không phép) từ buổi thứ 3 · khảo từ dưới 50% (VD dưới 15/30) từ lần thứ 3 · BTVN dưới 80% từ lần thứ 3.
+   Khóa = từ phiếu "buổi 1" thường gần nhất (≤ ngày phiếu); tính tới hết ngày của phiếu (r = phiếu đang nhập/đang xem). */
+const VP_N=3;
+const vpNghi=x=>x.abs==='cp'||x.abs==='kp';
+const vpKhao=x=>!x.abs&&x.fVScore!==''&&x.fVScore!=null&&!isNaN(+x.fVScore)&&+x.fVNum>0&&+x.fVScore<+x.fVNum/2;
+const vpBt=x=>!x.abs&&x.hw!=='none'&&((x.fPct!==''&&x.fPct!=null&&!isNaN(+x.fPct)&&+x.fPct<80)||(x.hw==='not'&&(x.fPct===''||x.fPct==null)));
+function viPham(r,skip){
+  if(!r||!r.studentId)return null;
+  const d=r.fDate||today();
+  let ss=sessOf(r.studentId).filter(x=>!x.deleted&&x.id!==skip&&x.id!==r.id&&(x.fDate||'')<=d);
+  if(r.fDate)ss.push(r);
+  ss.sort((a,b)=>((a.fDate||'')+(a.created||'')).localeCompare((b.fDate||'')+(b.created||'')));
+  const b1=ss.filter(x=>!x.bu&&x.fDate&&noMin(x.fNo)===1).map(x=>x.fDate).pop();
+  const k=b1?ss.filter(x=>(x.fDate||'')>=b1):ss.slice(-(+((stu(r.studentId)||{}).total)||12));
+  const c={nghi:k.filter(vpNghi).length,khao:k.filter(vpKhao).length,bt:k.filter(vpBt).length,from:b1||''};
+  const it=[];
+  if(c.nghi>=VP_N)it.push({k:'nghi',n:c.nghi,now:vpNghi(r),txt:`Con đã nghỉ ${c.nghi} buổi trong khóa này. Phụ huynh nhắc con đi học đều giúp cô.`,sh:`nghỉ ${c.nghi} buổi`});
+  if(c.khao>=VP_N)it.push({k:'khao',n:c.khao,now:vpKhao(r),txt:`Con có ${c.khao} lần khảo từ vựng dưới 50% trong khóa này. Con cần học từ kỹ hơn ở nhà.`,sh:`${c.khao} lần khảo từ dưới 50%`});
+  if(c.bt>=VP_N)it.push({k:'bt',n:c.bt,now:vpBt(r),txt:`Con có ${c.bt} lần làm BTVN dưới 80% trong khóa này. Con cần làm bài về nhà đầy đủ hơn.`,sh:`${c.bt} lần BTVN dưới 80%`});
+  return {c,it};
+}
+// dòng nhắc trên ảnh phiếu: tự hiện khi chính buổi này phạm thêm 1 lần (từ lần thứ 3), cô bỏ tích "vpOff" để ẩn
+const vpOnSheet=r=>{if(r.vpOff)return [];const v=viPham(r,editingId);return v?v.it.filter(x=>x.now):[];};
 function sheetHTML(r){
   const s=stu(r.studentId)||{name:'',cls:''};
   const [d,m,y]=dmy(r.fDate);
@@ -622,6 +652,7 @@ function sheetHTML(r){
       <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${esc(r.fNext)}</div></div></div></div>
       <div class="sw g"><div class="sh-sbox green" data-ocr="prep"><div class="t">LÝ THUYẾT VÀ BÀI TẬP CẦN CHUẨN BỊ</div><div class="fit" data-max="15" data-force="1">${prep}</div></div></div>
     </div>
+    ${(()=>{const w=vpOnSheet(r);return w.length?`<div class="sh-warn"><div class="sh-warn-t">⚠️ LƯU Ý CỦA CÔ</div>${w.map(x=>`<div class="hw">• ${esc(x.txt)}</div>`).join('')}</div>`:'';})()}
    </div>
    <div class="sh-foot"><div><span>THÔNG TIN LIÊN HỆ</span><span>SĐT: 0966.101.957 (Ms. Minh Thư)</span><span>GROW WITH ENGLISH</span></div></div>
   </div>`;
@@ -830,7 +861,16 @@ function startFill(sid,no){ // từ tab Học sinh: bổ sung phiếu buổi "no
 // ô bài khảo từ: trống hoặc có số / mã đề (Unit 5, C17-T1-P1); chỉ "Unit" là thiếu
 const unitOk=v=>{v=String(v||'').trim();return !v||/\d/.test(v);};
 function checkUnits(){$$('.unit-warn').forEach(w=>{const el=$('#'+w.dataset.for),bad=!unitOk(el.value);el.classList.toggle('bad',bad);w.style.display=bad?'block':'none';});}
-function updatePreview(){ktCheck();checkUnits();renderPrevHw();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function renderVp(){
+  const box=$('#vpBox');if(!box)return;const r=readForm(),v=viPham(r,editingId);
+  if(!v||!v.it.length){box.style.display='none';return;}
+  box.style.display='';const on=v.it.filter(x=>x.now).length;
+  const f=v.c.from?(()=>{const[dd,mm]=dmy(v.c.from);return ` (khóa từ ${dd}/${mm})`;})():'';
+  $('#vpList').innerHTML=`<b>⚠️ Cần nhắc nhở${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
+    +(on?'<div class="hint">Lưu ý tự ghi lên ảnh phiếu vì buổi này con phạm thêm.</div>':'<div class="hint">Buổi này con không phạm thêm nên ảnh phiếu không ghi lưu ý.</div>');
+  $('#vpCkWrap').style.display=on?'':'none';
+}
+function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -967,6 +1007,9 @@ function ktTag(s,st){
 }
 // ô BTVN buổi kế tiếp có "Phát …" / "Kiểm tra …" → tài liệu cần in cho buổi sau (cô yêu cầu 2026-11-16)
 const IN_RE=/(^|[^\p{L}])(phát(?!\s+(âm|biểu|huy|triển))|kiểm tra)(?![\p{L}])/iu;
+// ⚠️ nhãn vi phạm khóa đang học (tính tới phiếu mới nhất)
+const vpOf=s=>{try{const l=latestSess(s.id);return l?viPham(l,null):null;}catch(e){return null;}};
+const vpTag=s=>{const v=vpOf(s);return v&&v.it.length?`<div><button type="button" class="kt-tag vp" data-a="go" data-id="${s.id}">⚠️ Cần nhắc: ${v.it.map(x=>x.sh).join(' · ')}</button></div>`:'';};
 function renderStudents(){
   try{renderPortal();}catch(e){} // bảng tài khoản cổng học viên
   const q=$('#sSearch').value.toLowerCase();
@@ -975,12 +1018,12 @@ function renderStudents(){
   let grp=null,stt=0;
   const sts={};db.students.forEach(s=>{try{sts[s.id]=ktStatus(s);}catch(e){}});
   const cnt=t=>Object.values(sts).filter(x=>x&&x.t===t).length,nD=cnt('dan'),nI=cnt('in'),nM=cnt('diem');
-  $('#ktSum').innerHTML=(nD+nM?`<b>Kiểm tra định kỳ:</b> ${nD?`<span class="kt-tag dan">🔔 ${nD} HS cần dặn ôn</span>`:''} ${nM?`<span class="kt-tag diem">✏️ ${nM} HS cần nhập điểm</span>`:''}`:'')+(window.nuocSum?nuocSum():'');
+  $('#ktSum').innerHTML=(nD+nM?`<b>Kiểm tra định kỳ:</b> ${nD?`<span class="kt-tag dan">🔔 ${nD} HS cần dặn ôn</span>`:''} ${nM?`<span class="kt-tag diem">✏️ ${nM} HS cần nhập điểm</span>`:''}`:'')+(window.nuocSum?nuocSum():'')+(()=>{const n=db.students.filter(s=>{const v=vpOf(s);return v&&v.it.length;}).length;return n?` <span class="kt-tag vp">⚠️ ${n} HS cần nhắc nhở quy định</span>`:'';})();
   $('#sTable').innerHTML='<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Buổi</th><th>Phụ huynh</th><th></th></tr>'+list.map(s=>{
     const ss=sessOf(s.id);const last=ss.length?ss[ss.length-1].fNo:(s.done||0);
     const k=khoi(s), head=k!==grp?`<tr><td colspan="6" class="khoi-h">${k<99?'Khối '+k:'Chưa ghi lớp'}</td></tr>`:'';
     if(k!==grp){grp=k;stt=0;} stt++;
-    return `${head}<tr><td>${stt}</td><td><b>${esc(s.name)}</b>${s.note?`<div class="hint">${esc(s.note)}</div>`:''}${sts[s.id]?`<div>${ktTag(s,sts[s.id])}</div>`:''}${(()=>{const mi=missingNos(s);return mi.length?`<div><button type="button" class="kt-tag miss" data-a="miss" data-id="${s.id}" data-no="${mi[0]}">📷 Thiếu phiếu buổi ${rangeTxt(mi)} – bổ sung</button></div>`:'';})()}${window.nuocTag?nuocTag(s):''}</td><td>${esc(s.cls)}</td><td>${last}/${s.total}</td><td>${esc(s.parent)}</td>
+    return `${head}<tr><td>${stt}</td><td><b>${esc(s.name)}</b>${s.note?`<div class="hint">${esc(s.note)}</div>`:''}${sts[s.id]?`<div>${ktTag(s,sts[s.id])}</div>`:''}${(()=>{const mi=missingNos(s);return mi.length?`<div><button type="button" class="kt-tag miss" data-a="miss" data-id="${s.id}" data-no="${mi[0]}">📷 Thiếu phiếu buổi ${rangeTxt(mi)} – bổ sung</button></div>`:'';})()}${window.nuocTag?nuocTag(s):''}${vpTag(s)}</td><td>${esc(s.cls)}</td><td>${last}/${s.total}</td><td>${esc(s.parent)}</td>
     <td style="white-space:nowrap"><button class="btn" data-a="go" data-id="${s.id}" style="padding:5px 9px">✏️ Phiếu</button>
     <button class="btn g" data-a="ed" data-id="${s.id}" style="padding:5px 9px">Sửa</button>
     <button class="btn r" data-a="del" data-id="${s.id}" style="padding:5px 9px">Xóa</button></td></tr>`;}).join('');
