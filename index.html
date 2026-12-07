@@ -179,7 +179,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
     <!-- ⚠️ Vi phạm quy định trong khóa (2026-12-07): nghỉ / khảo từ <50% / BTVN <80% từ lần thứ 3 -->
     <div id="vpBox" class="vp-box" style="display:none">
       <div id="vpList"></div>
-      <label class="vp-ck" id="vpCkWrap"><input type="checkbox" id="vpOff"> Không ghi lưu ý này lên ảnh phiếu</label>
+      <label class="vp-ck" id="vpCkWrap"><input type="checkbox" id="vpShow" checked> Hiện ô "Nhắc nhở trong khóa" trên ảnh phiếu</label>
     </div>
     <!-- Uống nước: chỉ máy cô (lưu trong lich, không lên phiếu, không đồng bộ) – cô chuyển xuống cuối 2026-11-27 -->
     <div id="nuocBox" class="nuoc-box" style="display:none;margin:0 0 12px">
@@ -444,7 +444,7 @@ function readForm(){
   FIELDS.forEach(f=>r[f]=$('#'+f).value.trim?$('#'+f).value.trim():$('#'+f).value);
   r.hw=($('input[name=fHw]:checked')||{}).value; r.att=($('input[name=fAtt]:checked')||{}).value;
   r.scOn=$('#fScOn').checked;
-  r.vpOff=$('#vpOff')&&$('#vpOff').checked?1:'';
+  r.vpOff=$('#vpShow')&&!$('#vpShow').checked?1:''; // tick "Hiện ô nhắc nhở" (mặc định hiện); bỏ tick = ẩn cả ô trên ảnh phiếu
   const a=($('input[name=fAbs]:checked')||{}).value||''; // '' đi học · cp nghỉ có phép · kp nghỉ không phép · bu học bù
   r.abs=a==='bu'?'':a; r.bu=a==='bu'?1:'';
   return r;
@@ -452,7 +452,7 @@ function readForm(){
 function writeForm(r){
   FIELDS.forEach(f=>$('#'+f).value=r[f]??'');
   if(r.studentId)$('#fStudent').value=r.studentId;
-  $('#fScOn').checked=!!r.scOn;if($('#vpOff'))$('#vpOff').checked=!!r.vpOff;$('#scBox').style.display=r.scOn?'block':'none';
+  $('#fScOn').checked=!!r.scOn;if($('#vpShow'))$('#vpShow').checked=!r.vpOff;$('#scBox').style.display=r.scOn?'block':'none';
   ($(`input[name=fHw][value=${r.hw||'done'}]`)).checked=true;
   ($(`input[name=fAtt][value=${r.att||'tot'}]`)).checked=true;
   ($(`input[name=fAbs][value="${r.bu?'bu':(r.abs||'')}"]`)).checked=true; $('#absMore').style.display=r.abs?'block':'none'; $('#buMore').style.display=r.bu?'block':'none';
@@ -652,7 +652,7 @@ function sheetHTML(r){
       <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${esc(r.fNext)}</div></div></div></div>
       <div class="sw g"><div class="sh-sbox green" data-ocr="prep"><div class="t">LÝ THUYẾT VÀ BÀI TẬP CẦN CHUẨN BỊ</div><div class="fit" data-max="15" data-force="1">${prep}</div></div></div>
     </div>
-    ${(()=>{const v=r.studentId?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* dòng đếm luôn hiện mọi buổi (cô chốt 2026-12-07) */
+    ${(()=>{const v=r.studentId&&!r.vpOff?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* dòng đếm luôn hiện mọi buổi (cô chốt 2026-12-07) */
       const c=(lb,n)=>`<span class="sh-vc${n>=VP_N?' over':''}">${lb} <b class="hw">${n}/${VP_N}</b></span>`;
       return `<div class="sh-warn${w.length?'':' calm'}"><div class="sh-warn-t">${w.length?'⚠️ ':''}NHẮC NHỞ TRONG KHÓA</div><div class="sh-vcs">${c('Nghỉ',v.c.nghi)}${c('Khảo từ dưới 50%',v.c.khao)}${c('BTVN dưới 80%',v.c.bt)}</div>${w.map(x=>`<div class="hw">• ${esc(x.txt)}</div>`).join('')}</div>`;})()}
    </div>
@@ -870,10 +870,9 @@ function renderVp(){
   const f=v.c.from?(()=>{const[dd,mm]=dmy(v.c.from);return ` (khóa từ ${dd}/${mm})`;})():'';
   // chưa tới ngưỡng: vẫn hiện số đếm cho cô theo dõi (cô hỏi 2026-12-07 "chưa thấy")
   box.classList.toggle('ok',!v.it.length);
-  if(!v.it.length){$('#vpList').innerHTML=`<b>✅ Quy định trong khóa${f}:</b> nghỉ ${v.c.nghi}/${VP_N} · khảo từ dưới 50%: ${v.c.khao}/${VP_N} · BTVN dưới 80%: ${v.c.bt}/${VP_N} <span class="hint">(tính cả buổi này; tới ${VP_N} lần thì cảnh báo và ghi lưu ý lên phiếu)</span>`;$('#vpCkWrap').style.display='none';return;}
+  if(!v.it.length){$('#vpList').innerHTML=`<b>✅ Quy định trong khóa${f}:</b> nghỉ ${v.c.nghi}/${VP_N} · khảo từ dưới 50%: ${v.c.khao}/${VP_N} · BTVN dưới 80%: ${v.c.bt}/${VP_N} <span class="hint">(tính cả buổi này; tới ${VP_N} lần thì cảnh báo và ghi lưu ý lên phiếu)</span>`;return;}
   $('#vpList').innerHTML=`<b>⚠️ Cần nhắc nhở${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +(on?'<div class="hint">Lưu ý tự ghi lên ảnh phiếu vì buổi này con phạm thêm.</div>':'<div class="hint">Buổi này con không phạm thêm nên ảnh phiếu không ghi lưu ý.</div>');
-  $('#vpCkWrap').style.display=on?'':'none';
 }
 function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
