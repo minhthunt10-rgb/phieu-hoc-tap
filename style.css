@@ -261,6 +261,7 @@ button.kt-tag{cursor:pointer}
 .lich-khc{color:#3E8E3F}
 /* nhãn chữ thay icon 🖨️/📌 (cô muốn tối giản icon, 2026-11-29) */
 .lt-row{display:flex;gap:8px;align-items:baseline}
+.lich-twin{margin:6px 0;padding:6px 10px;border:1.5px solid #E5774F;background:#FFE9E2;color:#7A2A0E;border-radius:10px;font-size:14px}.lich-twin .btn{margin-left:6px}
 .lt{flex:none;display:inline-block;min-width:84px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.2px;padding:1px 8px;border-radius:999px;text-transform:uppercase}
 .lt.in{background:#FCE3D1;color:#B4541A}.lt.pr{background:#E3F0FA;color:#2D6A9A}
 .lich-khen{margin:4px 0 10px;padding:7px 12px;border-radius:8px;background:#FFF5F8;border-left:3px solid #E5679A;color:#A23A68;font-weight:500;font-size:13.5px;font-style:italic}
