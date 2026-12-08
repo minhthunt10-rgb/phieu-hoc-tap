@@ -476,14 +476,14 @@ function upd(){
      <span class="lab">${thu?'SỐ TIỀN ĐÃ NHẬN':'SỐ TIỀN CẦN ĐÓNG'}</span><div class="v">${a?fmt(a)+' đ':'…………… đ'}</div>
      <div class="w">${a?words(a):'&nbsp;'}</div>
      ${thu?`<div class="r">Hình thức: <b>${how}</b></div>`:''}</div>
-   ${out.length?`<div class="sch"><div class="head2"><h3>${out[out.length-1]<=td?'CÁC BUỔI ĐÃ HỌC':`LỊCH HỌC ${out.length} BUỔI KẾ TIẾP`}</h3><span>${rg}</span></div>${curTag}<div class="g">${cells}</div>
+   ${out.length?`<div class="sch"><div class="head2"><h3>${out[out.length-1]<=td?'CÁC BUỔI ĐÃ HỌC':'LỊCH HỌC KHÓA NÀY'}</h3><span>${rg}</span></div>${curTag}<div class="g">${cells}</div>
      ${offLine?`<div class="off">${esc(offLine)}</div>`:''}
      ${$('#note').value?`<div class="off" style="color:#3F6E2A">${esc($('#note').value)}</div>`:''}</div>`:''}
    ${!thu?`<div class="pay"><div class="pr"><img src="qr-bidv.png"><div><span class="lab">① CHUYỂN KHOẢN</span><p>Ngân hàng: <b>BIDV – PGD Bắc Hải</b></p><p>Số tài khoản: <span class="stk">8920852117</span></p><p>Chủ tài khoản: <b>HO KINH DOANH TIENG ANH MS MINH THU</b></p><p><i>Nội dung CK: HP – ${esc($('#name').value)||'Họ tên HV'} – ${esc($('#cls').value)||'Lớp'}</i></p></div></div>
      <div class="pr"><img src="tien-mat.svg?v=2" alt=""><div><span class="lab">② TIỀN MẶT</span><p>Đóng trực tiếp cho <b>Ms. Minh Thư</b> tại lớp.</p><p>Ms sẽ gửi <b>Phiếu thu xác nhận</b> đã nhận học phí cho Quý Phụ huynh.</p></div></div></div>`:''}
    <div class="low"><div class="note"><span class="lab">LƯU Ý VỀ HỌC PHÍ VÀ QUY ĐỊNH HỌC TẬP</span><ul>
      <li>Học phí được thanh toán <b>đầy đủ vào đầu mỗi khóa học</b> để đảm bảo quyền lợi và duy trì lịch học của học sinh.</li>
-     <li>Học sinh được hỗ trợ học bù <b>tối đa 02 buổi/tháng</b> đối với các buổi nghỉ có thông báo trước.</li>
+     <li>Học sinh nghỉ có thông báo trước được học bù <b>tối đa 02 buổi trong tháng đó</b>, <b>không cộng dồn</b> buổi học sang tháng sau.</li>
      <li>Học sinh cần tham gia lớp học <b>đúng giờ</b> và hoàn thành <b>đầy đủ bài tập</b> được giao.</li>
      <li>Học phí không hoàn lại. Trường hợp có lý do chính đáng, học phí được xem xét bảo lưu theo quy định của lớp.</li>
      <li>Mọi thắc mắc liên quan đến học phí, vui lòng liên hệ Ms. Minh Thư <b>0966.101.957</b> (Zalo).</li></ul></div>
