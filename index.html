@@ -1443,7 +1443,8 @@ function renderLich(){
       const p=prevOf(s), ca=LD(s)[d], ok=!!dn[s.id];
       const btvn=p?String(p.fNext||'').split('\n').map(t=>t.trim()).filter(Boolean):[]; // bài về nhà buổi trước (đủ như ô BTVN buổi trước trên phiếu)
       const ls=p?[p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'',p.fPrep].join('\n').split('\n').map(t=>t.trim()).filter(Boolean):[];
-      const inn=ls.filter(t=>IN_RE.test(t)), prep=p?[p.fNVNum&&String(p.fNVUnit||'').trim()!=='Unit'?`Khảo ${p.fNVNum} từ vựng bài ${p.fNVUnit}`:'',...String(p.fPrep||'').split('\n')].map(t=>t.trim()).filter(t=>t&&!IN_RE.test(t)):[];
+      // dòng Chuẩn bị chỉ lấy phần "Lý thuyết và bài tập cần chuẩn bị", KHÔNG ghi khảo từ (cô yêu cầu 2026-12-08)
+      const inn=ls.filter(t=>IN_RE.test(t)), prep=p?String(p.fPrep||'').split('\n').map(t=>t.trim()).filter(t=>t&&!IN_RE.test(t)):[];
       // ô tích "Đã soạn đủ" chỉ hiện ở em có tài liệu cần photo (cô chốt)
       // góc phải: nút ghi phiếu cho mọi em học ngày này (đã có phiếu ngày này thì mở lại phiếu đó) – cô yêu cầu 2026-11-22
       const had=sessOf(s.id).filter(x=>x.fDate===day).sort((a,b)=>String(a.created).localeCompare(String(b.created))).pop();
@@ -1453,8 +1454,9 @@ function renderLich(){
         +(p?` <small>(theo phiếu buổi ${esc(p.fNo)}${p.fDate?' – '+dmy(p.fDate)[0]+'/'+dmy(p.fDate)[1]:''})</small>`:' <small>(chưa có phiếu buổi trước)</small>')
         +twinLine(s,p,day)
         +planLine(s.id,day)
-        +(btvn.length?'<div class="lt-row"><span class="lt bt">BTVN</span> '+btvn.map(esc).join('; ')+'</div>':'')
-        +(inn.length?'<div class="lt-row"><span class="lt in">Hoạt động</span> '+inn.map(esc).join('; ')+'</div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span> '+prep.map(esc).join('; ')+'</div>':'')
+        // mỗi việc một dòng (cô yêu cầu 2026-12-08 "tách làm 2 dòng")
+        +(btvn.length?'<div class="lt-row"><span class="lt bt">BTVN</span><div>'+btvn.map(esc).join('<br>')+'</div></div>':'')
+        +(inn.length?'<div class="lt-row"><span class="lt in">Hoạt động</span><div>'+inn.map(esc).join('<br>')+'</div></div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span><div>'+prep.map(esc).join('<br>')+'</div></div>':'')
         // ô ghi trước nội dung học hôm nay (cô yêu cầu 2026-11-27) → bấm Ghi phiếu tự điền vào ô Ngữ pháp
         +baiHTML(s.id,day)+'</div>';}).join('')+'</div>';
   $$('#lPrep [data-twin]').forEach(b=>b.onclick=()=>{const s=stu(b.dataset.twin);if(!s)return;
