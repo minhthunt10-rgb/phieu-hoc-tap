@@ -294,6 +294,7 @@
    <div class="seg2"><label><input type="radio" name="how" value="Chuyển khoản" checked>Chuyển khoản</label><label><input type="radio" name="how" value="Tiền mặt">Tiền mặt</label></div>
   </div>
   <div class="card"><h3>Lịch 12 buổi kế tiếp</h3>
+   <div id="stKeep" class="hint" style="display:none;background:#EEF5E8;border:1px solid #CFE3C2;border-radius:10px;padding:8px 10px;margin:0 0 6px;color:#2C5A20"></div>
    <div class="row"><div><label class="f">Ngày học buổi đầu</label><input type="date" id="start"></div>
      <div><label class="f">Từ buổi số</label><input type="text" id="from" class="num" inputmode="numeric" autocomplete="off" value="1"></div>
      <div><label class="f">Số buổi</label><input type="text" id="cnt" class="num" inputmode="numeric" autocomplete="off" value="12"></div>
@@ -427,14 +428,19 @@ const num=()=>+($('#amt').value.replace(/\D/g,''))||0;
 const fmt=n=>n.toLocaleString('vi-VN');
 
 // Khi chọn HS: điền tên/lớp, thứ học từ tab Lịch học, ngày bắt đầu sau buổi cuối
-$('#sel').onchange=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value);if(!s){upd();return;}
-  $('#name').value=s.name;$('#cls').value=s.cls||'';
-  const ds=Object.keys((lich.days||{})[s.id]||{}).map(Number);
+// lịch tự tính: thứ học từ tab Lịch học, buổi 1 = buổi học kế sau phiếu cuối cùng
+function stAutoFill(s){const ds=Object.keys((lich.days||{})[s.id]||{}).map(Number);
   document.querySelectorAll('#days input').forEach(c=>c.checked=ds.includes(+c.value));
   const last=(db.sessions||[]).filter(x=>x.studentId===s.id&&x.fDate).map(x=>x.fDate).sort().pop();
   let d=last?pd(last):new Date();if(last)d.setDate(d.getDate()+1);
   if(ds.length)for(let k=0;k<7&&!ds.includes(dow(d));k++)d.setDate(d.getDate()+1);
-  $('#start').value=iso(d);$('#cur').value='';$('#offTxt').value='';off.clear();upd();phSetEdit(null);
+  $('#start').value=iso(d);$('#from').value='1';$('#offTxt').value='';off.clear();$('#stKeep').style.display='none';}
+$('#sel').onchange=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value);if(!s){upd();return;}
+  $('#name').value=s.name;$('#cls').value=s.cls||'';
+  $('#cur').value='';
+  // đã làm phiếu cho bé (thông báo/phiếu thu) → giữ nguyên lịch khóa đó (ngày buổi 1…), không tự tính lại (cô yêu cầu 2026-12-08)
+  const L=phLich(s.id);if(L)phLichApply(L);else stAutoFill(s);
+  upd();phSetEdit(null);
   // bé đã có phiếu lưu → hỏi mở phiếu gần nhất
   const last1=phLive().find(r=>r.hpSid===s.id);
   if(last1&&confirm(`${s.name} đã có phiếu ${phKindLab((last1.ph||{}).kind).toLowerCase()} lưu ngày ${new Date(last1.phAt).toLocaleDateString('vi-VN')}.\nMở lại phiếu đó không? (Hủy = ghi phiếu mới)`))phOpen(last1.id);};
@@ -553,7 +559,7 @@ const payOf=sid=>{const o={};hp.recs.forEach(r=>{if(r.hpSid===sid&&!r.deleted&&r
 // máy trợ giảng không đồng bộ học phí
 const HP_TG=(()=>{try{const a=JSON.parse(localStorage.getItem('gwe-tg')||'null');return !!(a&&a.role!=='co');}catch(e){return false;}})();
 const SYNC=(!HP_TG&&window.createSync)?createSync({app:'hocphi',cols:['reports'],get:()=>hp.recs,
-  set:(c,a)=>{hp.recs=a.filter(r=>/^(HPS?|CP|TH|PH)_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;finRender();renderPh();}})
+  set:(c,a)=>{hp.recs=a.filter(r=>/^(HPS?|CP|TH|PHL?)_/.test(String(r.id)));},save:hpSave,onChange:()=>{tdOpen=null;finRender();renderPh();}})
   :{touch(){},remove(){}};
 
 /* ===== Lưu phiếu thông báo / phiếu thu học phí (cô yêu cầu 2026-12-03) =====
@@ -589,7 +595,22 @@ function renderPh(){const box=$('#phList');if(!box)return;const q=bd($('#phFind'
   box.querySelectorAll('[data-phx]').forEach(b=>b.onclick=()=>{const r=hp.recs.find(x=>x.id===b.dataset.phx);if(!r)return;
     if(!confirm(`Xóa phiếu ${phKindLab((r.ph||{}).kind).toLowerCase()} của ${(r.ph||{}).name||'học sinh'}?`))return;
     hp.recs=hp.recs.filter(x=>x.id!==r.id);SYNC.remove('reports',r.id);hpSave();if(phEdit===r.id)phSetEdit(null);else renderPh();toast('Đã xóa phiếu');});}
-$('#phSave').onclick=()=>{const p=phRead();if(!p.name.trim()){toast('Chưa có tên học sinh');return;}
+/* Nhớ lịch khóa theo từng HS (cô yêu cầu 2026-12-08): làm phiếu thông báo xong (Lưu / Sao chép / Tải ảnh) thì lưu ngày buổi 1,
+   thứ học, từ buổi, số buổi, ngày nghỉ → làm phiếu thu sau đó dùng lại đúng lịch này. Bản ghi PHL_<hs>, đồng bộ máy cô. */
+const phLich=sid=>{const r=hp.recs.find(x=>x.id==='PHL_'+sid&&!x.deleted);if(r&&r.lich&&r.lich.start)return r;
+  const p=phLive().find(x=>x.hpSid===sid&&x.ph&&x.ph.start);return p?{lich:p.ph,phAt:p.phAt}:null;}; // chưa có thì lấy từ phiếu đã lưu gần nhất
+function phLichSave(){const sid=$('#sel').value;if(!sid||!$('#start').value)return;
+  const p=phRead(),lc={start:p.start,days:p.days,from:p.from,cnt:p.cnt,off:p.off,offTxt:p.offTxt},id='PHL_'+sid;
+  let r=hp.recs.find(x=>x.id===id);if(r&&!r.deleted&&JSON.stringify(r.lich)===JSON.stringify(lc))return;
+  if(!r){r={id,month:'PHIEU',hpSid:sid};hp.recs.push(r);}delete r.deleted;
+  Object.assign(r,{lich:lc,phAt:Date.now(),cmt:`Lịch khóa học phí – ${p.name} – buổi ${p.from||1}: ${dmy(p.start)}`});SYNC.touch('reports',r);hpSave();}
+function phLichApply(r){const l=r.lich;$('#start').value=l.start;$('#from').value=l.from||'1';$('#cnt').value=l.cnt||'12';
+  document.querySelectorAll('#days input').forEach(c=>c.checked=(l.days||[]).includes(+c.value));
+  off.clear();(l.off||[]).forEach(d=>off.add(d));$('#offTxt').value=l.offTxt||'';
+  const k=$('#stKeep');k.style.display='';k.innerHTML=`📌 Đang giữ lịch khóa đã làm phiếu ngày ${dm(iso(new Date(r.phAt)))}: buổi ${esc(l.from||1)} bắt đầu <b>${dmy(l.start)}</b>. <button type="button" class="btn g" id="stRe" style="padding:3px 9px;font-size:12px;margin-left:4px">↻ Tính lại (khóa mới)</button>`;
+  $('#stRe').onclick=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value);if(s){stAutoFill(s);upd();toast('Đã tính lại lịch – làm phiếu xong lịch mới sẽ được nhớ');}};}
+['bCopy','bDown'].forEach(id=>$('#'+id).addEventListener('click',phLichSave));
+$('#phSave').onclick=()=>{const p=phRead();if(!p.name.trim()){toast('Chưa có tên học sinh');return;}phLichSave();
   let r=phEdit&&hp.recs.find(x=>x.id===phEdit);
   if(!r){r={id:'PH_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),month:'PHIEU'};hp.recs.push(r);}
   const a=+(String(p.amt).replace(/\D/g,''))||0;
