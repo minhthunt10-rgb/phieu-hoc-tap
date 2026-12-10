@@ -1456,7 +1456,8 @@ function renderLich(){
         +planLine(s.id,day)
         // mỗi việc một dòng (cô yêu cầu 2026-12-08 "tách làm 2 dòng")
         +(btvn.length?'<div class="lt-row"><span class="lt bt">BTVN</span><div>'+btvn.map(esc).join('<br>')+'</div></div>':'')
-        +(inn.length?'<div class="lt-row"><span class="lt in">Hoạt động</span><div>'+inn.map(esc).join('<br>')+'</div></div>':'')+(prep.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span><div>'+prep.map(esc).join('<br>')+'</div></div>':'')
+        // Hoạt động (Phát…/Kiểm tra…) gộp chung vào dòng Chuẩn bị, giữ thứ tự như trên phiếu (cô yêu cầu 2026-12-10)
+        +((()=>{const all=p?String(p.fPrep||'').split('\n').map(t=>t.trim()).filter(Boolean):[];return all.length?'<div class="lt-row"><span class="lt pr">Chuẩn bị</span><div>'+all.map(esc).join('<br>')+'</div></div>':'';})())
         // ô ghi trước nội dung học hôm nay (cô yêu cầu 2026-11-27) → bấm Ghi phiếu tự điền vào ô Ngữ pháp
         +baiHTML(s.id,day)+'</div>';}).join('')+'</div>';
   $$('#lPrep [data-twin]').forEach(b=>b.onclick=()=>{const s=stu(b.dataset.twin);if(!s)return;
