@@ -141,7 +141,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
      <div class="chips" id="ktChips"></div>
     </div>
     <div class="row">
-      <div><label class="f">Khảo từ vựng (bài)</label><input type="text" id="fVUnit" placeholder="Unit 2+3 / C17-T1-P1"><div class="unit-warn hint" data-for="fVUnit">Ghi số Unit (VD Unit 5) hoặc mã đề (C17-T1-P1)</div></div>
+      <div><label class="f">Khảo từ vựng (bài)</label><input type="text" id="fVUnit" placeholder="Unit 2+3 / C17-T1-P1"><div class="unit-warn hint" data-for="fVUnit">Ghi tiếp sau chữ Unit (VD Unit 5, Unit FCE)</div></div>
       <div><label class="f">Số từ</label><input type="number" id="fVNum" placeholder="30"></div>
       <div><label class="f">Điểm khảo (đúng)</label><input type="number" id="fVScore" placeholder="để trống nếu chưa khảo"></div>
     </div>
@@ -167,7 +167,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
     <div class="chips" data-for="fNext" data-list="next" data-sep="&#10;"></div>
     <div class="row">
       <div><label class="f">Khảo … từ vựng</label><input type="number" id="fNVNum" placeholder="30"></div>
-      <div><label class="f">bài</label><input type="text" id="fNVUnit" placeholder="Unit 3 / C17-T1-P1"><div class="unit-warn hint" data-for="fNVUnit">Ghi số Unit (VD Unit 5) hoặc mã đề (C17-T1-P1)</div></div>
+      <div><label class="f">bài</label><input type="text" id="fNVUnit" placeholder="Unit 3 / C17-T1-P1"><div class="unit-warn hint" data-for="fNVUnit">Ghi tiếp sau chữ Unit (VD Unit 5, Unit FCE)</div></div>
     </div>
     <label class="f">Lý thuyết và bài tập cần chuẩn bị (thêm)</label>
     <textarea id="fPrep" placeholder="VD: Sửa BT tổng ôn + ôn tập"></textarea>
@@ -863,7 +863,7 @@ function startFill(sid,no){ // từ tab Học sinh: bổ sung phiếu buổi "no
 }
 
 // ô bài khảo từ: trống hoặc có số / mã đề (Unit 5, C17-T1-P1); chỉ "Unit" là thiếu
-const unitOk=v=>{v=String(v||'').trim();return !v||/\d/.test(v);};
+const unitOk=v=>{v=String(v||'').trim();return !/^unit\s*[.:\-]?$/i.test(v);};
 function checkUnits(){$$('.unit-warn').forEach(w=>{const el=$('#'+w.dataset.for),bad=!unitOk(el.value);el.classList.toggle('bad',bad);w.style.display=bad?'block':'none';});}
 function renderVp(){
   const box=$('#vpBox');if(!box)return;const r=readForm(),v=viPham(r,editingId);
