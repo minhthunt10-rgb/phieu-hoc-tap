@@ -15,8 +15,13 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return ymd(new Date()); }
+  function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return ymd(d); }
   function viDate(s) { var p = String(s).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
+  function thu(s) { var p = String(s).split('-'); if (p.length !== 3) return ''; return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; }
+  function viThu(s) { var t = thu(s); return (t ? t + ', ' : '') + viDate(s); }
+  var SO_NGAY_LUI = 2;   // trợ giảng chỉ điểm danh được hôm nay và 2 ngày trước
   function show(v) { ['v-login', 'v-ta', 'v-co'].forEach(function (x) { $(x).classList.toggle('on', x === v); }); }
 
   // ---------- Gọi máy chủ (Apps Script) hoặc bản thử trong máy ----------
@@ -137,8 +142,11 @@
   }
   $('cIn').oninput = $('cOut').oninput = calc;
 
+  function showThu() { $('cThu').textContent = thu($('cDate').value); }
+  $('cDate').oninput = $('cDate').onchange = showThu;
   function resetForm() {
-    $('cDate').value = today();
+    $('cDate').min = daysAgo(SO_NGAY_LUI); $('cDate').max = today();
+    $('cDate').value = today(); showThu();
     $('cIn').value = GIO_TOI[0]; $('cOut').value = GIO_TOI[1]; calc();
     $('cNote').value = '';
   }
@@ -158,7 +166,7 @@
   function noteOf(x) { return String(x.note || '').replace(/^Muộn \d+ phút\.\s*/, '').trim(); }
   function card(x, extra) {
     var cls = x.status === 'Đã duyệt' ? 'ok' : x.status === 'Từ chối' ? 'no' : 'cho';
-    return '<div class="item"><div class="t"><div><b>' + esc(viDate(x.date)) + '</b>' +
+    return '<div class="item"><div class="t"><div><b>' + esc(viThu(x.date)) + '</b>' +
       (extra && extra.name ? ' – <b style="color:var(--green)">' + esc(x.name) + '</b>' : '') + '</div><span class="st ' + cls + '">' + esc(x.status) + '</span></div>' +
       '<div class="gio"><span>Giờ vào <b>' + esc(x.tin) + '</b></span><span>Giờ ra <b>' + esc(x.tout) + '</b></span><span>' + x.hours + ' giờ</span>' +
       (lateMin(x.tin) ? '<span class="late">Muộn ' + lateMin(x.tin) + ' phút</span>' : '') + '</div>' +
@@ -183,7 +191,10 @@
 
   $('cSend').onclick = function () {
     var btn = this, h = hours();
-    if (!$('cDate').value) return toast('Chọn ngày');
+    var dd = $('cDate').value;
+    if (!dd) return toast('Chọn ngày');
+    if (dd > today()) return toast('Chưa tới ngày này, chưa điểm danh được.');
+    if (dd < daysAgo(SO_NGAY_LUI)) return toast('Quá ' + SO_NGAY_LUI + ' ngày rồi, không điểm danh được nữa. Nhắn cô Minh Thư nếu cần.');
     if (!h) return toast('Giờ ra phải sau giờ vào');
     busy(btn, true);
     api('checkin', { name: me.name, pw: me.pw, date: $('cDate').value, buoi: buoi, tin: $('cIn').value, tout: $('cOut').value,
@@ -224,7 +235,7 @@
       (names.length ? names.map(function (n) { var t = tot[n]; return '<tr><td><b>' + esc(n) + '</b></td><td><b>' + t.n + '</b></td><td><b>' + Math.round(t.h * 100) / 100 + '</b></td><td>' + (t.ml ? '<span style="color:#b42318">' + t.ml + ' lần · ' + t.lm + ' phút</span>' : '–') + '</td></tr>'; }).join('')
         : '<tr><td colspan="4" class="empty">Chưa có buổi nào được duyệt trong tháng.</td></tr>');
     $('coDetail').innerHTML = '<tr><th>Ngày</th><th>Trợ giảng</th><th>Giờ vào</th><th>Giờ ra</th><th>Số giờ</th><th>Lớp / công việc</th><th>Ghi chú</th><th></th></tr>' +
-      ok.map(function (x) { return '<tr><td>' + esc(viDate(x.date)) + '</td><td>' + esc(x.name) + '</td><td><b style="color:var(--orange)">' + esc(x.tin) + '</b></td><td>' + esc(x.tout) + '</td><td>' + x.hours + '</td><td>' + esc(x.lop) + '</td><td>' +
+      ok.map(function (x) { return '<tr><td>' + esc(viThu(x.date)) + '</td><td>' + esc(x.name) + '</td><td><b style="color:var(--orange)">' + esc(x.tin) + '</b></td><td>' + esc(x.tout) + '</td><td>' + x.hours + '</td><td>' + esc(x.lop) + '</td><td>' +
         (lateMin(x.tin) ? '<span class="st no">Muộn ' + lateMin(x.tin) + ' phút</span> ' : '') + esc(noteOf(x)) +
         '</td><td><button class="btn r" style="padding:4px 8px;font-size:12px" data-undo="' + esc(x.id) + '">Bỏ duyệt</button></td></tr>'; }).join('');
 
