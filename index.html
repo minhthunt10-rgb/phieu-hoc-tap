@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612081900">
+<link rel="stylesheet" href="style.css?v=202612151200">
 </head>
 <body>
 <header class="app">
@@ -392,7 +392,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="lo-trinh-unit.js?v=202611172130"></script>
+<script src="lo-trinh-unit.js?v=202612151500"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
 <script src="sync.js?v=202611281600"></script>
 <script>
@@ -1644,11 +1644,19 @@ function npOf(k,u){
 }
 // lộ trình chi tiết có sẵn của Unit (lo-trinh-unit.js) – có trang sách, bài tập từng buổi
 const ltOf=(sid,u)=>{const s=stu(sid);return s?((window.LT_UNIT||{})[khoi(s)]||{})[String(u).replace(/\D.*$/,'')]:null;};
-const LTF=['k','fix','lop','btvn','gram','next','prep','vNum','nvNum'];
+const LTF=['k','fix','lop','btvn','gram','next','prep','vNum','nvNum','tg'];
+// lịch 90 phút từng buổi (tg = [[phút, loại, việc]]); buổi đã chọn trước khi có tg thì lấy từ lo-trinh-unit.js theo số buổi + tên buổi
+const TGL={k:'Khảo từ',s:'Sửa BTVN',h:'Học mới',l:'Luyện tập',t:'Kiểm tra',g:'Tổng kết'};
+function tgOf(sid,it){if(it.tg&&it.tg.length)return it.tg;if(it.src!=='ct')return null;const lt=ltOf(sid,it.u),b=lt&&lt.buoi[(+it.s||0)-1];return b&&b.tg&&b.k===it.k?b.tg:null;}
+function tgFill(it){if(!it.tg||!it.tg.length)return it;if(!it.fix)it.fix=it.tg.filter(r=>/[ks]/.test(r[1])).map(r=>r[2]).join('\n');if(!it.lop)it.lop=it.tg.filter(r=>/[hlt]/.test(r[1])).map(r=>r[2]).join('\n');return it;}
+const nL=t=>String(t||'').split('\n').filter(x=>x.trim()&&!/^Học thuộc|^Ôn /.test(x.trim())).length;
+function tgHTML(tg,btvn){let m=0;
+  return '<table class="tg"><tr><th>Phút</th><th>Phần</th><th>Việc – bài – trang</th></tr>'+tg.map(r=>{const a=m;m+=r[0];return `<tr class="tg-${r[1]}"><td>${a}'–${m}'</td><td>${TGL[r[1]]||''}</td><td>${esc(r[2])}</td></tr>`;}).join('')
+    +`</table><div class="tg-n">Trên lớp: <b>${tg.filter(r=>/[hlt]/.test(r[1])).length} bài</b> · Về nhà: <b>${nL(btvn)} việc</b></div>`;}
 function makeItems(units,sid,pick){ // units: ['4','5'] → mỗi unit đủ các buổi; pick[u]='tpl' = dùng khung chung dù có lộ trình chi tiết
   const out=[],T=tplOf(),s=stu(sid),k=s?khoi(s):99;pick=pick||{};
   units.forEach((u,i)=>{const n=units[i+1]||'tiếp theo',np=npOf(k,u),lt=ltOf(sid,u);
-    if(lt&&pick[u]!=='tpl'){lt.buoi.forEach((b,j)=>{const it={id:uid(),u,s:j+1,src:'ct'};LTF.forEach(f=>it[f]=typeof b[f]==='string'?b[f].replace(/\{N\}/g,n):(b[f]??''));out.push(it);});return;}
+    if(lt&&pick[u]!=='tpl'){lt.buoi.forEach((b,j)=>{const it={id:uid(),u,s:j+1,src:'ct'};LTF.forEach(f=>it[f]=typeof b[f]==='string'?b[f].replace(/\{N\}/g,n):(b[f]??''));out.push(tgFill(it));});return;}
     T.forEach((t,j)=>{const it={id:uid(),u,s:j+1};PF.forEach(f=>it[f]=typeof t[f]==='string'?t[f].replace(/\{U\}/g,u).replace(/\{N\}/g,n).replace(/\{(NP1|NP2|NPT)\}/g,(m,x)=>np[x]):t[f]);const m=String(t.gram||'').match(/{NP([12])}/);if(m)it.npd=np['D'+m[1]];out.push(it);});});
   return out;
 }
@@ -1689,7 +1697,7 @@ function renderPlanTag(){
   const n=p.items.filter(x=>x.u===it.u).length;
   const D=t=>esc(t).replace(/\n/g,'<br>');
   el.innerHTML=`🧭 <b>Theo lộ trình:</b> ${esc(uL(it.u))} · buổi ${it.s}/${n} – ${esc(it.k)}${it.npd?`<br><b>Các mục ngữ pháp:</b> ${esc(it.npd)}`:''}`
-    +(it.lop?`<div class="pt-d"><div><b>🔧 Khảo + sửa đầu giờ</b><br>${D(it.fix||'—')}</div><div><b>📖 Trên lớp (cô sửa ngay)</b><br>${D(it.lop)}</div><div><b>🏠 BTVN</b><br>${D(it.btvn||'—')}</div></div>`:'')
+    +(tgOf(planFill.sid,it)?`<div class="pt-d pt-tg"><div>${tgHTML(tgOf(planFill.sid,it),it.btvn)}</div><div><b>🏠 BTVN</b><br>${D(it.btvn||'—')}</div></div>`:it.lop?`<div class="pt-d"><div><b>🔧 Khảo + sửa đầu giờ</b><br>${D(it.fix||'—')}</div><div><b>📖 Trên lớp (cô sửa ngay)</b><br>${D(it.lop)}</div><div><b>🏠 BTVN</b><br>${D(it.btvn||'—')}</div></div>`:'')
     +` <small>(cô sửa nội dung thoải mái; khác lộ trình web sẽ hỏi lại)</small>`;el.style.display='block';
 }
 const normT=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -1768,16 +1776,19 @@ function renderPlanBody(){
   if($('#pExam'))$('#pExam').onchange=e=>{p.exam=e.target.value;saveLich();renderPlan();};
   const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join('<br>');
   // chi tiết 1 buổi: 3 cột (lộ trình chi tiết) hoặc nội dung / BTVN (khung chung)
-  const det=it=>`<div class="pi-g">`+(it.lop!==undefined
+  const det=it=>tgOf(sid,it)?`<div class="pi-g pi-tg"><div><span>⏱ Lịch 90 phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div><div><span>🏠 Bài tập về nhà</span>${L(it.btvn)||'—'}</div></div>${it.prep?`<div class="pi-prep">🖨️ Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
+   :`<div class="pi-g">`+(it.lop!==undefined
       ?`<div><span>🔧 Khảo + sửa đầu giờ</span>${L(it.fix)||'—'}</div><div><span>📖 Trên lớp</span>${L(it.lop)||'—'}</div><div><span>🏠 Bài tập về nhà</span>${L(it.btvn)||'—'}</div>`
       :`<div><span>📖 Nội dung buổi học</span>${L(it.gram)||'—'}${it.npd?`<div class="pi-np">${esc(it.npd)}</div>`:''}</div><div><span>🏠 Bài tập về nhà</span>${L(it.next)||'—'}</div>`)
     +`</div>${it.prep?`<div class="pi-prep">🖨️ Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`;
+  const dOf=it=>isDone(it)?it.date:ds[it.id];
+  const uRange=a=>{const d=a.map(dOf).filter(Boolean).sort();return d.length?`📅 ${wd(d[0])} → ${wd(d[d.length-1])} · `:'';};
   let html='';const units=[...new Set(p.items.map(x=>x.u))];
   units.forEach(u=>{
     const its=p.items.map((it,i)=>({it,i})).filter(x=>x.it.u===u),dn=its.filter(x=>isDone(x.it)),lt=ltOf(sid,u);
     const sw=!dn.length&&lt&&its.every(x=>x.it.src!=='ct')
       ?`<div class="plan-sw">💡 Có lộ trình chi tiết ${lt.buoi.length} buổi cho Unit ${esc(u)} <button class="btn sm" data-sw="${esc(u)}">Xem gợi ý</button><div class="sw-box"></div></div>`:'';
-    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct')?` · ${esc(lt.ten)}`:''}</span><small>${dn.length}/${its.length} buổi</small></div>${sw}`;
+    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}${dn.length}/${its.length} buổi</small></div>${sw}`;
     // các buổi đã học gom 1 dòng, bấm mới xem
     if(dn.length)html+=`<details class="pi-done"><summary>✓ Đã học ${dn.length} buổi: ${dn.map(x=>`B${x.it.s}${x.it.date?' ('+dm(x.it.date)+')':''}`).join(', ')}</summary>`
       +dn.map(({it})=>`<div class="pi-row done"><span class="pi-no">Buổi ${nos[it.id]||'?'}</span><span class="pi-dt">${it.date?wd(it.date):''}</span><span class="chip ${kind(it.k)}">B${it.s} · ${esc(it.k)}</span></div>`).join('')+'</details>';
@@ -1790,7 +1801,7 @@ function renderPlanBody(){
         ${open?`<div class="pi-body">${det(it)}</div>`:''}<div class="pi-ed" id="pe${i}"></div>`;});
   });
   $('#pBody').innerHTML=`<div class="plan-list">${html}</div>
-    <div class="btns"><button class="btn" id="pAddU">➕ Thêm Unit</button><button class="btn g" id="pAddR">➕ Thêm buổi ôn tập</button><button class="btn sm r" id="pDel" style="margin-left:auto">Xoá lộ trình</button></div><div id="pAddBox"></div>`;
+    <div class="btns"><button class="btn" id="pPrint">🖨️ In lộ trình</button><button class="btn" id="pAddU">➕ Thêm Unit</button><button class="btn g" id="pAddR">➕ Thêm buổi ôn tập</button><button class="btn sm r" id="pDel" style="margin-left:auto">Xoá lộ trình</button></div><div id="pAddBox"></div>`;
   // bấm dòng = mở/đóng chi tiết; ✏️ = sửa
   $$('#pBody .pi-row[data-i]').forEach(r=>r.onclick=e=>{const it=p.items[+r.dataset.i];
     if(e.target.closest('[data-a=ed]')){planEdit(sid,+r.dataset.i);return;}
@@ -1798,12 +1809,34 @@ function renderPlanBody(){
   $$('#pBody [data-sw]').forEach(b=>b.onclick=()=>{const u=b.dataset.sw,box=b.parentNode.querySelector('.sw-box');
     if(box.innerHTML){box.innerHTML='';return;}
     sugUI(box,sid,[u],items=>{const i0=p.items.findIndex(x=>x.u===u);const rest=p.items.filter(x=>x.u!==u);rest.splice(i0,0,...items);p.items=rest;saveLich();renderPlan();toast('Đã đổi Unit '+u+' theo lựa chọn');});});
+  $('#pPrint').onclick=()=>printPlan(sid);
   $('#pAddU').onclick=()=>{const v=prompt('Thêm Unit nào? (nhiều Unit cách nhau dấu phẩy, VD: 8, 9)');if(!v)return;
     const u=v.split(/[,;]+/).map(x=>x.trim().replace(/^unit\s*/i,'')).filter(Boolean);if(!u.length)return;
     sugUI($('#pAddBox'),sid,u,items=>{p.items.push(...items);saveLich();renderPlan();toast('Đã thêm '+u.length+' Unit');});
     $('#pAddBox').scrollIntoView({behavior:'smooth',block:'center'});};
   $('#pAddR').onclick=()=>{const u=(p.items[p.items.length-1]||{}).u||'';p.items.push({id:uid(),u,s:'+',k:'Ôn tập phần yếu',gram:'Ôn tập phần còn yếu',vNum:'',next:'',nvNum:'',prep:''});saveLich();renderPlan();};
   $('#pDel').onclick=()=>{if(!confirm('Xoá cả lộ trình của '+s.name+'? (Phiếu đã lưu vẫn giữ nguyên)'))return;delete lich.plans[sid];saveLich();renderPlan();};
+}
+// in lộ trình 1 em: mỗi Unit = khoảng ngày, mỗi buổi = ngày + lịch phút + BTVN (2026-12-15)
+function printPlan(sid){
+  const {s,p,ds,T,nos}=planInfo(sid),dOf=it=>isDone(it)?it.date:ds[it.id];
+  const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join('<br>');
+  const units=[...new Set(p.items.map(x=>x.u))];
+  const body=units.map(u=>{const its=p.items.filter(x=>x.u===u),lt=ltOf(sid,u),d=its.map(dOf).filter(Boolean).sort();
+    return `<h2>${esc(uL(u))}${lt?' – '+esc(lt.ten):''} <small>${d.length?wd(d[0])+' → '+wd(d[d.length-1]):'chưa xếp ngày'} · ${its.length} buổi</small></h2>${lt?`<p class="tl">${esc(lt.tl)}</p>`:''}`
+      +its.map(it=>{const tg=tgOf(sid,it);return `<div class="b${isDone(it)?' dn':''}"><h3>${dOf(it)?wd(dOf(it)):'—'} · Buổi ${nos[it.id]||'?'}/${T} · ${esc(it.k)}${isDone(it)?' <i>(đã học)</i>':''}</h3>`
+        +(tg?tgHTML(tg,it.btvn):`<p>${L(it.gram)}</p>`)+`<p class="hw"><b>Bài tập về nhà:</b><br>${L(it.btvn||it.next)||'—'}</p>${it.prep?`<p class="pp"><b>Chuẩn bị:</b> ${esc(it.prep)}</p>`:''}</div>`;}).join('');}).join('');
+  const w=window.open('','_blank');if(!w){toast('Trình duyệt chặn cửa sổ in');return;}
+  w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Lộ trình – ${esc(s.name)}</title><style>
+    body{font-family:'Times New Roman',serif;font-size:13px;color:#222;max-width:820px;margin:20px auto;padding:0 16px}
+    h1{color:#2F6B1F;font-size:21px;margin:0}h1+p{color:#D2560F;margin:2px 0 10px;border-bottom:2px solid #E8742F;padding-bottom:6px}
+    h2{color:#D2560F;font-size:17px;margin:18px 0 4px}h2 small{color:#555;font-weight:400;font-size:13px}.tl{font-size:12px;color:#555;margin:0 0 6px}
+    .b{border:1px solid #cfe0c6;border-radius:6px;padding:6px 10px;margin:8px 0;break-inside:avoid}.b.dn{opacity:.6}h3{font-size:14px;margin:0 0 4px;color:#2F6B1F}
+    table.tg{border-collapse:collapse;width:100%;font-size:12.5px}.tg td,.tg th{border:1px solid #ddd;padding:2px 6px;text-align:left;vertical-align:top}.tg th{background:#F3F8EF}
+    .tg td:first-child{white-space:nowrap;width:62px}.tg td:nth-child(2){white-space:nowrap;width:74px}.tg-t td{background:#FDECEC;font-weight:700}.tg-n{font-size:12px;color:#555;margin:2px 0}
+    .hw{margin:4px 0 0}.pp{margin:2px 0 0;color:#1F4E79}@media print{button{display:none}body{margin:0 auto}}
+  </style></head><body><button onclick="print()">🖨️ In / Lưu PDF</button><h1>LỘ TRÌNH HỌC – ${esc(s.name)}${s.cls?' – Lớp '+esc(s.cls):''}</h1><p>Grow with English – Tiếng Anh Ms. Minh Thư · Mỗi buổi 90 phút</p>${body}</body></html>`);
+  w.document.close();
 }
 // lộ trình luyện thi (lo-trinh-luyen-thi.js): xem trước theo tuần, ghi ngày thi, bấm Chọn mới áp dụng
 function thiItems(key){const x=LT_THI[key];return x.buoi.map((b,j)=>{const it={id:uid(),u:b.u,s:j+1,src:'thi'};['k','fix','lop','btvn','gram','next','prep','vNum','nvNum','vU'].forEach(f=>it[f]=b[f]??'');return it;});}

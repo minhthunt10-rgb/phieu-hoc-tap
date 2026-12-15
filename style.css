@@ -451,3 +451,15 @@ details.card.tools h4{margin:14px 0 4px;font-size:14px;color:var(--orange)}
 .sheet .sh-vcs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#2C6424;margin-bottom:2px}
 .sheet .sh-vc.over{color:#C2410C;font-weight:700}
 .ocr-open{margin-top:12px}.ocr-open .ocr-paste{margin:0;border-color:#4A86C5;background:#F0F6FD;color:#1F5FA0}.ocr-open .ocr-paste small{color:#4D6F94}.ocr-open .ocr-paste:focus{border-color:#1F5FA0;background:#E3EFFB;box-shadow:0 0 0 3px rgba(31,95,160,.15)}
+/* lịch 90 phút từng buổi (2026-12-15) */
+.pi-tg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:700px){.pi-tg{grid-template-columns:1fr}}
+table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+.tg th,.tg td{border:1px solid #EADFD3;padding:3px 6px;text-align:left;vertical-align:top}
+.tg th{background:#F3F8EF;color:#2F6B1F;font-size:12px}
+.tg td:first-child{white-space:nowrap;color:#7A6A5C;width:58px}.tg td:nth-child(2){white-space:nowrap;width:76px;font-weight:600}
+.tg-k td:nth-child(2),.tg-s td:nth-child(2){color:#7A4A1E}.tg-h td:nth-child(2){color:#2F6B1F}.tg-l td:nth-child(2){color:#D2560F}
+.tg-t td{background:#FDECEC;font-weight:700}.tg-g td{color:#7A6A5C}
+.tg-n{font-size:12.5px;color:#7A6A5C;margin-top:3px}
+.pt-tg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:800px){.pt-tg{grid-template-columns:1fr}}
