@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612151700">
+<link rel="stylesheet" href="style.css?v=202612152030">
 </head>
 <body>
 <header class="app">
@@ -392,7 +392,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="lo-trinh-unit.js?v=202612151500"></script>
+<script src="lo-trinh-unit.js?v=202612152030"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
 <script src="sync.js?v=202611281600"></script>
 <script>
@@ -1646,13 +1646,17 @@ function npOf(k,u){
 const ltOf=(sid,u)=>{const s=stu(sid);return s?((window.LT_UNIT||{})[khoi(s)]||{})[String(u).replace(/\D.*$/,'')]:null;};
 const LTF=['k','fix','lop','btvn','gram','next','prep','vNum','nvNum','tg'];
 // lịch 90 phút từng buổi (tg = [[phút, loại, việc]]); buổi đã chọn trước khi có tg thì lấy từ lo-trinh-unit.js theo số buổi + tên buổi
-const TGL={k:'Khảo từ',s:'Sửa BTVN',h:'Học mới',l:'Luyện tập',t:'Kiểm tra',g:'Tổng kết'};
-function tgOf(sid,it){if(it.tg&&it.tg.length)return it.tg;if(it.src!=='ct')return null;const lt=ltOf(sid,it.u),b=lt&&lt.buoi[(+it.s||0)-1];return b&&b.tg&&b.k===it.k?b.tg:null;}
-function tgFill(it){if(!it.tg||!it.tg.length)return it;if(!it.fix)it.fix=it.tg.filter(r=>/[ks]/.test(r[1])).map(r=>r[2]).join('\n');if(!it.lop)it.lop=it.tg.filter(r=>/[hlt]/.test(r[1])).map(r=>r[2]).join('\n');return it;}
+// tg mới (2026-12-15): [phút, hoạt động, môn, nội dung]; tg cũ: [phút, loại, nội dung]
+const TGL={w:'Web đọc, HS lặp lại',k:'HS khảo từ',s:'GV sửa BTVN',h:'GV giảng',l:'HS làm bài',c:'GV chữa bài',t:'HS kiểm tra',g:'Tổng kết'};
+const tgLink=h=>h.replace(/\s*·\s*(khobaitap\.msminhthu\.com\/\S+)/g,' <a class="tg-a" href="https://$1" target="_blank" rel="noopener">▶ Mở web</a>');
+const tgTx=r=>r.length>3?r[3]:r[2],tgMon=r=>r.length>3?r[2]:'';
+function tgOf(sid,it){if(it.src==='ct'){const lt=ltOf(sid,it.u),b=lt&&lt.buoi[(+it.s||0)-1];if(b&&b.tg&&b.k===it.k)return b.tg;}return it.tg&&it.tg.length?it.tg:null;}
+function tgFill(it){if(!it.tg||!it.tg.length)return it;if(!it.fix)it.fix=it.tg.filter(r=>/[ks]/.test(r[1])).map(tgTx).join('\n');if(!it.lop)it.lop=it.tg.filter(r=>/[whlct]/.test(r[1])).map(tgTx).join('\n');return it;}
 const nL=t=>String(t||'').split('\n').filter(x=>x.trim()&&!/^Học thuộc|^Ôn /.test(x.trim())).length;
-function tgHTML(tg,btvn){let m=0;
-  return '<table class="tg"><tr><th>Phút</th><th>Phần</th><th>Việc – bài – trang</th></tr>'+tg.map(r=>{const a=m;m+=r[0];return `<tr class="tg-${r[1]}"><td>${a}'–${m}'</td><td>${TGL[r[1]]||''}</td><td>${esc(r[2])}</td></tr>`;}).join('')
-    +`</table><div class="tg-n">Trên lớp: <b>${tg.filter(r=>/[hlt]/.test(r[1])).length} bài</b> · Về nhà: <b>${nL(btvn)} việc</b></div>`;}
+function tgHTML(tg,btvn){let m=0;const sum={};tg.forEach(r=>{const k=/[sc]/.test(r[1])?'c':/[kt]/.test(r[1])?'k':r[1];sum[k]=(sum[k]||0)+r[0];});
+  const mon=x=>x?`<span class="tg-m ${/NP/.test(x)&&/TV/.test(x)?'tvnp':/NP/.test(x)?'np':'tv'}">${x==='TV'?'Từ vựng':x==='NP'?'Ngữ pháp':'TV + NP'}</span>`:'';
+  return '<table class="tg"><tr><th>Phút</th><th>Môn</th><th>Hoạt động</th><th>Nội dung – trang</th></tr>'+tg.map(r=>{const a=m;m+=r[0];return `<tr class="tg-${r[1]}"><td>${a}'–${m}'</td><td>${mon(tgMon(r))}</td><td>${TGL[r[1]]||''}</td><td>${tgLink(esc(tgTx(r)))}</td></tr>`;}).join('')
+    +`</table><div class="tg-n">${sum.w?`Web đọc + HS lặp lại <b>${sum.w}'</b> · `:''}GV giảng <b>${sum.h||0}'</b> · HS làm bài <b>${sum.l||0}'</b> · Sửa/chữa <b>${sum.c||0}'</b> · Khảo/kiểm tra <b>${sum.k||0}'</b> · HS làm <b>${tg.filter(r=>r[1]==='l').length} bài</b> trên lớp · Về nhà <b>${nL(btvn)} việc</b></div>`;}
 function makeItems(units,sid,pick){ // units: ['4','5'] → mỗi unit đủ các buổi; pick[u]='tpl' = dùng khung chung dù có lộ trình chi tiết
   const out=[],T=tplOf(),s=stu(sid),k=s?khoi(s):99;pick=pick||{};
   units.forEach((u,i)=>{const n=units[i+1]||'tiếp theo',np=npOf(k,u),lt=ltOf(sid,u);
@@ -1828,7 +1832,7 @@ function slotsUntil(sid,to){
   let n=0;for(let g=0;g<1000;g++){const iso=isoOf(d);if(iso>to)break;if(dowOf(iso) in o)n++;d.setDate(d.getDate()+1);}return n;}
 const gName=g=>g.t||('Học xong Unit '+g.units.join(', '));
 // dòng bài tập trong lộ trình → câu BTVN theo mẫu phiếu: "NP Luyện tập tổng hợp Bài 1, 2 (tr.71)" → "Làm BT Ngữ pháp Unit 5 (Luyện tập tổng hợp Bài 1, 2/tr71)"
-const toHW=(x,u)=>{const m=String(x).match(/^(NP|TV)\s+(.*)$/);if(!m)return x;const r=m[2].replace(/\s*\(tr\.([^)]+)\)/g,'/tr$1').replace(/\s*[–-]\s*tr\.(\S+)/g,'/tr$1').replace(/\s+\+\s+/g,' ; ');return (m[1]==='NP'?'Làm BT Ngữ pháp':'Làm BT từ vựng')+` Unit ${u} (${r})`;};
+const toHW=(x,u)=>{const m=String(x).match(/^(NP|TV)\s+(.*)$/);if(!m)return x;const r=m[2].replace(/\s*\(tr\.([^)]+)\)/g,'/tr$1').replace(/\s*[–-]\s*(?:[A-ZĐ0-9]+\s)?tr\.(\S+)/g,'/tr$1').replace(/\s+\+\s+/g,' ; ');return (m[1]==='NP'?'Làm BT Ngữ pháp':'Làm BT từ vựng')+` Unit ${u} (${r})`;};
 const isCut=it=>!isDone(it)&&kind(it.k)!=='kt'&&/tổng ôn|ôn tập phần yếu/i.test(it.k);
 function goalStat(sid,g){
   const p=planOf(sid),pend=p.items.filter(x=>!isDone(x)),inU=it=>g.units.includes(String(it.u));
@@ -1890,7 +1894,7 @@ function goalWire(sid,p){
       p.items.splice(i,0,...add);toast('Đã thêm '+k+' buổi ôn trước "'+kt.k+'"');}
     if(a==='cut'){const n=st.need-st.have;let c=0;
       st.pendG.filter(isCut).slice(0,n).forEach(it=>{const i=p.items.indexOf(it),pv=p.items.slice(0,i).reverse().find(x=>!isDone(x));
-        const tg=tgOf(sid,it),bt=(tg?tg.filter(r=>r[1]==='l').map(r=>r[2]):String(it.gram||'').split('\n')).filter(Boolean).map(x=>toHW(x,it.u));
+        const tg=tgOf(sid,it),bt=(tg?tg.filter(r=>r[1]==='l').map(r=>r.length>3?(/NP/.test(r[2])?'NP ':'TV ')+r[3].replace(/^HS làm\s*/,'').replace(/^(NP|TV)\s+/,''):r[2]):String(it.gram||'').split('\n')).filter(Boolean).map(x=>toHW(x,it.u));
         if(pv&&bt.length){pv.next=[pv.next,...bt].filter(Boolean).join('\n');if(pv.btvn!==undefined)pv.btvn=[pv.btvn,...bt].filter(Boolean).join('\n');}
         p.items.splice(i,1);c++;});
       toast('Đã bỏ '+c+' buổi tổng ôn, bài tập chuyển vào BTVN buổi trước');}
@@ -1912,7 +1916,7 @@ function printPlan(sid){
     h2{color:#D2560F;font-size:17px;margin:18px 0 4px}h2 small{color:#555;font-weight:400;font-size:13px}.tl{font-size:12px;color:#555;margin:0 0 6px}
     .b{border:1px solid #cfe0c6;border-radius:6px;padding:6px 10px;margin:8px 0;break-inside:avoid}.b.dn{opacity:.6}h3{font-size:14px;margin:0 0 4px;color:#2F6B1F}
     table.tg{border-collapse:collapse;width:100%;font-size:12.5px}.tg td,.tg th{border:1px solid #ddd;padding:2px 6px;text-align:left;vertical-align:top}.tg th{background:#F3F8EF}
-    .tg td:first-child{white-space:nowrap;width:62px}.tg td:nth-child(2){white-space:nowrap;width:74px}.tg-t td{background:#FDECEC;font-weight:700}.tg-n{font-size:12px;color:#555;margin:2px 0}
+    .tg td:first-child{white-space:nowrap;width:58px}.tg td:nth-child(2),.tg td:nth-child(3){white-space:nowrap;width:78px}.tg-m{font-weight:700}.tg-m.np{color:#1F4E79}.tg-m.tv{color:#6B3FA0}.tg-h td:nth-child(3){color:#2F6B1F;font-weight:700}.tg-l td:nth-child(3){color:#D2560F;font-weight:700}.tg-t td{background:#FDECEC;font-weight:700}.tg-n{font-size:12px;color:#555;margin:2px 0}
     .gl{border:1px solid #F3C9A9;background:#FFF8F1;border-radius:6px;padding:6px 10px;margin:6px 0}.hw{margin:4px 0 0}.pp{margin:2px 0 0;color:#1F4E79}@media print{button{display:none}body{margin:0 auto}}
   </style></head><body><button onclick="print()">🖨️ In / Lưu PDF</button><h1>LỘ TRÌNH HỌC – ${esc(s.name)}${s.cls?' – Lớp '+esc(s.cls):''}</h1><p>Grow with English – Tiếng Anh Ms. Minh Thư · Mỗi buổi 90 phút</p>${p.muc||(p.goals||[]).length?`<div class="gl"><b>Mục tiêu chung:</b> ${esc(p.muc||'')}${(p.goals||[]).map(g=>`<div>• ${esc(gName(g))}: ${wd(g.from)} → ${wd(g.to)}</div>`).join('')}</div>`:''}${body}</body></html>`);
   w.document.close();

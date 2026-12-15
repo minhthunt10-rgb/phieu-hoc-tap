@@ -475,3 +475,11 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 .goal-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
 .goal-add input{width:auto;min-width:0}.goal-add #gU{width:120px}.goal-add #gT{width:200px}.goal-m{display:inline-flex;gap:4px}
 .pb-goal{font-size:12px;margin-top:2px}.pb-goal.ok{color:#2F6B1F}.pb-goal.no{color:#D2560F}
+/* bảng 90 phút: cột Môn + Hoạt động (2026-12-15) */
+.tg td:nth-child(2){white-space:nowrap;width:74px}.tg td:nth-child(3){white-space:nowrap;width:96px;font-weight:600;color:#7A6A5C}
+.tg-m{display:inline-block;font-size:11.5px;font-weight:700;padding:0 6px;border-radius:9px}
+.tg-m.tv{background:#EFE7F7;color:#6B3FA0}.tg-m.np{background:#E6EFF8;color:#1F4E79}.tg-m.tvnp{background:#F3EFE6;color:#7A4A1E}
+.tg-h td:nth-child(3){color:#2F6B1F}.tg-l td:nth-child(3){color:#D2560F}.tg-c td:nth-child(3),.tg-s td:nth-child(3){color:#1F4E79}.tg-k td:nth-child(3){color:#7A4A1E}
+.tg-l td:nth-child(4){background:#FFF6EE}
+.tg-w td:nth-child(3){color:#6B3FA0}.tg-w td:nth-child(4){background:#F6F1FB}
+.tg-a{display:inline-block;margin-left:4px;padding:0 8px;border-radius:9px;background:#6B3FA0;color:#fff!important;font-size:12px;text-decoration:none;white-space:nowrap}
