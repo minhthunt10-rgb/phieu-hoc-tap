@@ -1760,9 +1760,10 @@ function renderPlanBody(){
   const sid=pSel,s=stu(sid),p=planOf(sid);if(!s){$('#pBody').innerHTML='';$('#pSum').innerHTML='';return;}
   if(!p){$('#pSum').innerHTML='<span class="hint">Chưa có lộ trình</span>';
     const lastU=(String((latestSess(sid)||{}).fVUnit||'').match(/\d+/)||[])[0];
-    $('#pBody').innerHTML=`<div class="plan-new"><p class="hint">Ghi các Unit sẽ học (VD: 5, 6, 7) → <b>Xem gợi ý</b> → xem từng buổi → bấm <b>Chọn</b>.</p>
+    $('#pBody').innerHTML=`${goalHTML(sid,null)}<div class="plan-new"><p class="hint"><b>Hoặc</b> ghi các Unit sẽ học (VD: 5, 6, 7) → <b>Xem gợi ý</b> → xem từng buổi → bấm <b>Chọn</b>.</p>
       <div class="lich-add"><input id="pUnits" placeholder="VD: 5, 6, 7" value="${lastU?esc(lastU):''}"><button class="btn" id="pMake">🔍 Xem gợi ý lộ trình</button></div><div id="pSug"></div>
       ${Object.keys(window.LT_THI||{}).length?`<p class="hint" style="margin-top:12px"><b>🎯 Hoặc chọn lộ trình luyện thi:</b></p><div class="thi-l">${Object.entries(LT_THI).map(([k,x])=>`<button type="button" class="btn g sm" data-thi="${k}">${esc(x.ten)}</button>`).join('')}</div><div id="pThi"></div>`:''}</div>`;
+    goalWire(sid,null);
     $$('#pBody [data-thi]').forEach(b=>b.onclick=()=>thiUI($('#pThi'),sid,b.dataset.thi));
     $('#pMake').onclick=()=>{const u=$('#pUnits').value.split(/[,;]+/).map(x=>x.trim().replace(/^unit\s*/i,'')).filter(Boolean);
       if(!u.length){toast('Ghi ít nhất 1 Unit');return;}
@@ -1845,7 +1846,7 @@ function goalSuggest(sid){
     if(cur&&end<=addM(cur.from,2)){cur.units.push(u);cur.to=end;}else{const from=cur?isoOf(new Date(new Date(cur.to+'T00:00:00').getTime()+864e5)):today();cur={id:uid(),units:[u],from,to:end};out.push(cur);}});
   return out;}
 function goalHTML(sid,p){
-  const gs=p.goals||[];
+  const gs=(p&&p.goals)||[],muc=(p&&p.muc)||(lich.mucs||{})[sid]||'';
   const row=g=>{const st=goalStat(sid,g),pct=st.all?Math.round(st.dn/st.all*100):0,late=!st.done&&g.to<today();
     let cls,msg,btn='';
     if(st.missing.length){cls='no';msg=`Lộ trình chưa có Unit ${st.missing.join(', ')}`;btn=`<button class="btn sm" data-ga="add" data-g="${g.id}">➕ Thêm Unit ${st.missing.join(', ')} vào lộ trình</button>`;}
@@ -1861,23 +1862,24 @@ function goalHTML(sid,p){
       <div class="goal-bar"><span style="width:${pct}%"></span></div><div class="goal-s">${st.dn}/${st.all} buổi · ${msg}</div>${btn?`<div class="goal-b">${btn}</div>`:''}</div>`;};
   const from0=gs.length?isoOf(new Date(new Date(gs[gs.length-1].to+'T00:00:00').getTime()+864e5)):today();
   return `<div class="goal"><div class="goal-h">🎯 Mục tiêu chung</div>
-    <textarea id="gMuc" rows="2" placeholder="VD: Theo kịp chương trình HK2 trên trường, bài kiểm tra trên lớp đạt 8+">${esc(p.muc||'')}</textarea>
+    <textarea id="gMuc" rows="2" placeholder="VD: Theo kịp chương trình HK2 trên trường, bài kiểm tra trên lớp đạt 8+">${esc(muc)}</textarea>
     <div class="goal-h2">Mốc nhỏ (mỗi mốc 1–2 tháng)</div>
-    ${gs.length?gs.map(row).join(''):'<p class="hint">Chưa có mốc. Thêm mốc bên dưới, hoặc bấm “Gợi ý chia mốc” để web tự chia theo lộ trình.</p>'}
+    ${gs.length?gs.map(row).join(''):(p?'<p class="hint">Chưa có mốc. Thêm mốc bên dưới, hoặc bấm “Gợi ý chia mốc” để web tự chia theo lộ trình.</p>':'<p class="hint">Em chưa có lộ trình. Ghi Unit + hạn của mốc đầu tiên rồi bấm <b>Thêm mốc</b> → web tự tạo lộ trình các Unit đó và báo kịp hay chưa.</p>')}
     <div class="goal-add"><input id="gU" placeholder="Unit, VD: 6, 7"><input id="gT" placeholder="Tên mốc (không bắt buộc)">
       <label>Từ <input type="date" id="gF" value="${from0}"></label>
       <span class="goal-m"><button type="button" class="btn sm g" data-m="1">1 tháng</button><button type="button" class="btn sm g" data-m="2">2 tháng</button></span>
       <label>Hạn <input type="date" id="gTo" value="${addM(from0,1)}"></label>
-      <button class="btn sm" id="gAdd">➕ Thêm mốc</button><button class="btn sm g" id="gSug">✨ Gợi ý chia mốc</button></div></div>`;}
+      <button class="btn sm" id="gAdd">➕ Thêm mốc</button>${p?'<button class="btn sm g" id="gSug">✨ Gợi ý chia mốc</button>':''}</div></div>`;}
 function goalWire(sid,p){
   const box=$('#pBody .goal');if(!box)return;const gs=()=>(p.goals=p.goals||[]);
-  $('#gMuc').onchange=e=>{p.muc=e.target.value.trim();saveLich();toast('Đã lưu mục tiêu chung');};
+  $('#gMuc').onchange=e=>{const v=e.target.value.trim();if(p)p.muc=v;else (lich.mucs=lich.mucs||{})[sid]=v;saveLich();toast('Đã lưu mục tiêu chung');};
   box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('#gTo').value=addM($('#gF').value||today(),+b.dataset.m);});
   $('#gAdd').onclick=()=>{const units=$('#gU').value.split(/[,;\s]+/).map(x=>x.replace(/^unit/i,'').trim()).filter(Boolean),from=$('#gF').value||today(),to=$('#gTo').value;
     if(!units.length){toast('Ghi Unit của mốc, VD: 6, 7');return;}if(!to||to<from){toast('Chọn hạn của mốc');return;}
     if(to>addM(from,2)&&!confirm('Mốc này dài hơn 2 tháng. Nên chia nhỏ thành 2 mốc. Vẫn thêm?'))return;
+    if(!p){p=lich.plans[sid]={items:makeItems(units,sid),muc:(lich.mucs||{})[sid]||''};if(lich.mucs)lich.mucs[sid]='';toast('Đã tạo lộ trình Unit '+units.join(', ')+' theo mốc');}
     gs().push({id:uid(),t:$('#gT').value.trim(),units,from,to});gs().sort((a,b)=>a.to.localeCompare(b.to));saveLich();renderPlan();};
-  $('#gSug').onclick=()=>{const g=goalSuggest(sid);if(!g.length){toast('Cần có lịch học và lộ trình để gợi ý');return;}
+  if($('#gSug'))$('#gSug').onclick=()=>{const g=goalSuggest(sid);if(!g.length){toast('Cần có lịch học và lộ trình để gợi ý');return;}
     if(gs().length&&!confirm('Thay các mốc hiện có bằng '+g.length+' mốc gợi ý?'))return;p.goals=g;saveLich();renderPlan();toast('Đã chia '+g.length+' mốc theo lộ trình – cô sửa hạn nếu cần');};
   box.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const g=gs().find(x=>x.id===b.dataset.g);if(!g)return;const a=b.dataset.ga,st=goalStat(sid,g);
     if(a==='del'){if(!confirm('Xoá mốc "'+gName(g)+'"?'))return;p.goals=gs().filter(x=>x!==g);}
