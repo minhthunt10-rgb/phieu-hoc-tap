@@ -463,3 +463,15 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 .tg-n{font-size:12.5px;color:#7A6A5C;margin-top:3px}
 .pt-tg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 @media(max-width:800px){.pt-tg{grid-template-columns:1fr}}
+/* mục tiêu chung + mốc 1–2 tháng (2026-12-15) */
+.goal{border:1px solid #F3C9A9;background:#FFF8F1;border-radius:12px;padding:10px 12px;margin:4px 0 12px}
+.goal-h{font-weight:700;color:#D2560F;font-size:15px;margin-bottom:4px}.goal-h2{font-weight:700;color:#2F6B1F;font-size:13.5px;margin:8px 0 4px}
+.goal textarea{width:100%;box-sizing:border-box}
+.goal-i{background:#fff;border:1px solid #EADFD3;border-left:4px solid #2F6B1F;border-radius:8px;padding:6px 10px;margin:6px 0}
+.goal-i.no{border-left-color:#D2560F}
+.goal-t{display:flex;gap:10px;align-items:baseline}.goal-t small{color:#7A6A5C}.goal-x{margin-left:auto;border:0;background:none;cursor:pointer;color:#a99}
+.goal-bar{height:6px;background:#EEE6DC;border-radius:4px;margin:5px 0;overflow:hidden}.goal-bar span{display:block;height:100%;background:#5B9A3C}
+.goal-s{font-size:13px;line-height:1.5}.goal-i.no .goal-s{color:#8A3B0A}.goal-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.goal-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.goal-add input{width:auto;min-width:0}.goal-add #gU{width:120px}.goal-add #gT{width:200px}.goal-m{display:inline-flex;gap:4px}
+.pb-goal{font-size:12px;margin-top:2px}.pb-goal.ok{color:#2F6B1F}.pb-goal.no{color:#D2560F}

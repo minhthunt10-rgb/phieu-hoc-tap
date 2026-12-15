@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612151200">
+<link rel="stylesheet" href="style.css?v=202612151700">
 </head>
 <body>
 <header class="app">
@@ -1743,7 +1743,8 @@ function renderPlan(){
       const {p,ds,pend,nos,ktK,nxt}=f,n=pend.length;
       const kt=pend.find(it=>kind(it.k)==='kt'||ktK(nos[it.id]));
       const uN=nxt?p.items.filter(x=>x.u===nxt.u):[],uD=uN.filter(isDone).length;
-      return `<tr data-s="${s.id}"${on}>${nm}<td>${nxt?`${esc(uL(nxt.u))} <small>· ${uD}/${uN.length} buổi</small>`:'<small>đã học hết</small>'}</td>`
+      const g0=(p.goals||[]).find(g=>!goalStat(s.id,g).done),gs0=g0&&goalStat(s.id,g0),gok=gs0&&!gs0.missing.length&&gs0.need<=gs0.have;
+      return `<tr data-s="${s.id}"${on}>${nm}<td>${nxt?`${esc(uL(nxt.u))} <small>· ${uD}/${uN.length} buổi</small>`:'<small>đã học hết</small>'}${g0?`<div class="pb-goal ${gok?'ok':'no'}">🎯 ${esc(gName(g0))} – hạn ${dm(g0.to)} · ${gok?'kịp':'chưa kịp'}</div>`:''}</td>`
         +`<td>${nxt?`<b>${wd(ds[nxt.id])||'—'}</b> <small>B${nos[nxt.id]}</small><div class="pb-k">${esc(nxt.k)}</div>`:'—'}</td>`
         +`<td>${kt?`${wd(ds[kt.id])||'—'}<div class="pb-k">${kind(kt.k)==='kt'?esc(kt.k):'KT '+ktK(nos[kt.id])+' khóa'}</div>`:'—'}${p.exam?`<div class="pb-thi">🎯 Thi ${wd(p.exam)}</div>`:''}</td>`
         +`<td class="${n<=2?'pb-end':''}">${n} buổi</td></tr>`;}).join('')+'</table></div>';
@@ -1800,7 +1801,7 @@ function renderPlanBody(){
         <button class="pi-e" data-a="ed" title="Sửa buổi này">✏️</button></div>
         ${open?`<div class="pi-body">${det(it)}</div>`:''}<div class="pi-ed" id="pe${i}"></div>`;});
   });
-  $('#pBody').innerHTML=`<div class="plan-list">${html}</div>
+  $('#pBody').innerHTML=`${goalHTML(sid,p)}<div class="plan-list">${html}</div>
     <div class="btns"><button class="btn" id="pPrint">🖨️ In lộ trình</button><button class="btn" id="pAddU">➕ Thêm Unit</button><button class="btn g" id="pAddR">➕ Thêm buổi ôn tập</button><button class="btn sm r" id="pDel" style="margin-left:auto">Xoá lộ trình</button></div><div id="pAddBox"></div>`;
   // bấm dòng = mở/đóng chi tiết; ✏️ = sửa
   $$('#pBody .pi-row[data-i]').forEach(r=>r.onclick=e=>{const it=p.items[+r.dataset.i];
@@ -1809,13 +1810,89 @@ function renderPlanBody(){
   $$('#pBody [data-sw]').forEach(b=>b.onclick=()=>{const u=b.dataset.sw,box=b.parentNode.querySelector('.sw-box');
     if(box.innerHTML){box.innerHTML='';return;}
     sugUI(box,sid,[u],items=>{const i0=p.items.findIndex(x=>x.u===u);const rest=p.items.filter(x=>x.u!==u);rest.splice(i0,0,...items);p.items=rest;saveLich();renderPlan();toast('Đã đổi Unit '+u+' theo lựa chọn');});});
-  $('#pPrint').onclick=()=>printPlan(sid);
+  $('#pPrint').onclick=()=>printPlan(sid);goalWire(sid,p);
   $('#pAddU').onclick=()=>{const v=prompt('Thêm Unit nào? (nhiều Unit cách nhau dấu phẩy, VD: 8, 9)');if(!v)return;
     const u=v.split(/[,;]+/).map(x=>x.trim().replace(/^unit\s*/i,'')).filter(Boolean);if(!u.length)return;
     sugUI($('#pAddBox'),sid,u,items=>{p.items.push(...items);saveLich();renderPlan();toast('Đã thêm '+u.length+' Unit');});
     $('#pAddBox').scrollIntoView({behavior:'smooth',block:'center'});};
   $('#pAddR').onclick=()=>{const u=(p.items[p.items.length-1]||{}).u||'';p.items.push({id:uid(),u,s:'+',k:'Ôn tập phần yếu',gram:'Ôn tập phần còn yếu',vNum:'',next:'',nvNum:'',prep:''});saveLich();renderPlan();};
   $('#pDel').onclick=()=>{if(!confirm('Xoá cả lộ trình của '+s.name+'? (Phiếu đã lưu vẫn giữ nguyên)'))return;delete lich.plans[sid];saveLich();renderPlan();};
+}
+// ---- Mục tiêu (2026-12-15): p.muc = mục tiêu chung (chữ tự do); p.goals = [{id,t,units:['6','7'],from,to}] = các mốc nhỏ 1–2 tháng.
+// Mỗi mốc so: số buổi lộ trình còn phải học cho đến hết các Unit của mốc  vs  số buổi theo lịch học từ buổi tới đến hạn.
+const addM=(iso,m)=>{const d=new Date(iso+'T00:00:00'),day=d.getDate();d.setMonth(d.getMonth()+m);if(d.getDate()<day)d.setDate(0);return isoOf(d);};
+function slotsUntil(sid,to){
+  const o=lich.days[sid];if(!o||!Object.keys(o).length||!to)return 0;const last=sessOf(sid).map(x=>x.fDate||'').sort().pop()||'';
+  const d=new Date(today()+'T00:00:00');if(last>=today()){d.setTime(new Date(last+'T00:00:00').getTime());d.setDate(d.getDate()+1);}
+  let n=0;for(let g=0;g<1000;g++){const iso=isoOf(d);if(iso>to)break;if(dowOf(iso) in o)n++;d.setDate(d.getDate()+1);}return n;}
+const gName=g=>g.t||('Học xong Unit '+g.units.join(', '));
+// dòng bài tập trong lộ trình → câu BTVN theo mẫu phiếu: "NP Luyện tập tổng hợp Bài 1, 2 (tr.71)" → "Làm BT Ngữ pháp Unit 5 (Luyện tập tổng hợp Bài 1, 2/tr71)"
+const toHW=(x,u)=>{const m=String(x).match(/^(NP|TV)\s+(.*)$/);if(!m)return x;const r=m[2].replace(/\s*\(tr\.([^)]+)\)/g,'/tr$1').replace(/\s*[–-]\s*tr\.(\S+)/g,'/tr$1').replace(/\s+\+\s+/g,' ; ');return (m[1]==='NP'?'Làm BT Ngữ pháp':'Làm BT từ vựng')+` Unit ${u} (${r})`;};
+const isCut=it=>!isDone(it)&&kind(it.k)!=='kt'&&/tổng ôn|ôn tập phần yếu/i.test(it.k);
+function goalStat(sid,g){
+  const p=planOf(sid),pend=p.items.filter(x=>!isDone(x)),inU=it=>g.units.includes(String(it.u));
+  const all=p.items.filter(inU),dn=all.filter(isDone).length,missing=g.units.filter(u=>!p.items.some(it=>String(it.u)===u));
+  let li=-1;pend.forEach((it,i)=>{if(inU(it))li=i;});
+  const need=li+1,have=slotsUntil(sid,g.to),wk=Object.keys(lich.days[sid]||{}).length;
+  const weeks=Math.max(1,(new Date(g.to+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5/7);
+  const ds=planDates(sid),end=li>=0?ds[pend[li].id]||'':'';
+  return {all:all.length,dn,need,have,missing,wk,perWk:Math.ceil(need/weeks),end,pendG:pend.slice(0,need),done:all.length&&dn===all.length};}
+// gợi ý chia mốc: đi theo thứ tự Unit trong lộ trình, gom các Unit liên tiếp sao cho mỗi mốc ≤ 2 tháng (theo ngày dự kiến)
+function goalSuggest(sid){
+  const p=planOf(sid),ds=planDates(sid),units=[...new Set(p.items.filter(x=>!isDone(x)).map(x=>String(x.u)))],out=[];
+  let cur=null;
+  units.forEach(u=>{const its=p.items.filter(x=>String(x.u)===u&&!isDone(x)),end=ds[its[its.length-1].id];if(!end)return;
+    if(cur&&end<=addM(cur.from,2)){cur.units.push(u);cur.to=end;}else{const from=cur?isoOf(new Date(new Date(cur.to+'T00:00:00').getTime()+864e5)):today();cur={id:uid(),units:[u],from,to:end};out.push(cur);}});
+  return out;}
+function goalHTML(sid,p){
+  const gs=p.goals||[];
+  const row=g=>{const st=goalStat(sid,g),pct=st.all?Math.round(st.dn/st.all*100):0,late=!st.done&&g.to<today();
+    let cls,msg,btn='';
+    if(st.missing.length){cls='no';msg=`Lộ trình chưa có Unit ${st.missing.join(', ')}`;btn=`<button class="btn sm" data-ga="add" data-g="${g.id}">➕ Thêm Unit ${st.missing.join(', ')} vào lộ trình</button>`;}
+    else if(st.done){cls='ok';msg='Đã hoàn thành mốc này';}
+    else if(st.need<=st.have){cls='ok';const du=st.have-st.need;msg=`Kịp: còn <b>${st.need}</b> buổi lộ trình đến hết mốc, đến hạn có <b>${st.have}</b> buổi${du?` (dư ${du})`:''}${st.end?` · dự kiến xong ${wd(st.end)}`:''}`;
+      if(du>0)btn=`<button class="btn sm g" data-ga="fill" data-g="${g.id}">➕ Thêm ${Math.min(du,3)} buổi ôn trước kiểm tra</button>`;}
+    else{cls='no';const thieu=st.need-st.have,cut=st.pendG.filter(isCut).length;
+      msg=`Chưa kịp: còn <b>${st.need}</b> buổi lộ trình đến hết mốc, đến hạn chỉ có <b>${st.have}</b> buổi (thiếu ${thieu})${st.end?` · dự kiến xong ${wd(st.end)}`:''}<br>Muốn kịp cần khoảng <b>${st.perWk} buổi/tuần</b> (đang ${st.wk} buổi/tuần) – thêm buổi ở tab Lịch học, hoặc:`;
+      btn=(cut?`<button class="btn sm" data-ga="cut" data-g="${g.id}">✂️ Bỏ ${Math.min(cut,thieu)} buổi tổng ôn (bài tập chuyển thành BTVN)</button>`:'')
+        +(st.end?`<button class="btn sm g" data-ga="ext" data-g="${g.id}">📅 Lùi hạn đến ${wd(st.end)}</button>`:'');}
+    if(late&&cls==='no')msg='⏰ Đã quá hạn · '+msg;
+    return `<div class="goal-i ${cls}"><div class="goal-t"><b>${esc(gName(g))}</b><small>${wd(g.from)} → ${wd(g.to)}</small><button class="goal-x" data-ga="del" data-g="${g.id}" title="Xoá mốc">✕</button></div>
+      <div class="goal-bar"><span style="width:${pct}%"></span></div><div class="goal-s">${st.dn}/${st.all} buổi · ${msg}</div>${btn?`<div class="goal-b">${btn}</div>`:''}</div>`;};
+  const from0=gs.length?isoOf(new Date(new Date(gs[gs.length-1].to+'T00:00:00').getTime()+864e5)):today();
+  return `<div class="goal"><div class="goal-h">🎯 Mục tiêu chung</div>
+    <textarea id="gMuc" rows="2" placeholder="VD: Theo kịp chương trình HK2 trên trường, bài kiểm tra trên lớp đạt 8+">${esc(p.muc||'')}</textarea>
+    <div class="goal-h2">Mốc nhỏ (mỗi mốc 1–2 tháng)</div>
+    ${gs.length?gs.map(row).join(''):'<p class="hint">Chưa có mốc. Thêm mốc bên dưới, hoặc bấm “Gợi ý chia mốc” để web tự chia theo lộ trình.</p>'}
+    <div class="goal-add"><input id="gU" placeholder="Unit, VD: 6, 7"><input id="gT" placeholder="Tên mốc (không bắt buộc)">
+      <label>Từ <input type="date" id="gF" value="${from0}"></label>
+      <span class="goal-m"><button type="button" class="btn sm g" data-m="1">1 tháng</button><button type="button" class="btn sm g" data-m="2">2 tháng</button></span>
+      <label>Hạn <input type="date" id="gTo" value="${addM(from0,1)}"></label>
+      <button class="btn sm" id="gAdd">➕ Thêm mốc</button><button class="btn sm g" id="gSug">✨ Gợi ý chia mốc</button></div></div>`;}
+function goalWire(sid,p){
+  const box=$('#pBody .goal');if(!box)return;const gs=()=>(p.goals=p.goals||[]);
+  $('#gMuc').onchange=e=>{p.muc=e.target.value.trim();saveLich();toast('Đã lưu mục tiêu chung');};
+  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('#gTo').value=addM($('#gF').value||today(),+b.dataset.m);});
+  $('#gAdd').onclick=()=>{const units=$('#gU').value.split(/[,;\s]+/).map(x=>x.replace(/^unit/i,'').trim()).filter(Boolean),from=$('#gF').value||today(),to=$('#gTo').value;
+    if(!units.length){toast('Ghi Unit của mốc, VD: 6, 7');return;}if(!to||to<from){toast('Chọn hạn của mốc');return;}
+    if(to>addM(from,2)&&!confirm('Mốc này dài hơn 2 tháng. Nên chia nhỏ thành 2 mốc. Vẫn thêm?'))return;
+    gs().push({id:uid(),t:$('#gT').value.trim(),units,from,to});gs().sort((a,b)=>a.to.localeCompare(b.to));saveLich();renderPlan();};
+  $('#gSug').onclick=()=>{const g=goalSuggest(sid);if(!g.length){toast('Cần có lịch học và lộ trình để gợi ý');return;}
+    if(gs().length&&!confirm('Thay các mốc hiện có bằng '+g.length+' mốc gợi ý?'))return;p.goals=g;saveLich();renderPlan();toast('Đã chia '+g.length+' mốc theo lộ trình – cô sửa hạn nếu cần');};
+  box.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const g=gs().find(x=>x.id===b.dataset.g);if(!g)return;const a=b.dataset.ga,st=goalStat(sid,g);
+    if(a==='del'){if(!confirm('Xoá mốc "'+gName(g)+'"?'))return;p.goals=gs().filter(x=>x!==g);}
+    if(a==='add'){const its=makeItems(st.missing,sid);p.items.push(...its);toast('Đã thêm '+its.length+' buổi Unit '+st.missing.join(', '));}
+    if(a==='ext')g.to=st.end;
+    if(a==='fill'){const k=Math.min(st.have-st.need,3),last=st.pendG[st.pendG.length-1],kt=st.pendG.find(it=>kind(it.k)==='kt')||last,i=p.items.indexOf(kt),u=kt.u;
+      const add=Array.from({length:k},()=>({id:uid(),u,s:'+',k:'Ôn tập phần yếu',gram:'Ôn tập phần còn yếu Unit '+u,vNum:'',next:'',nvNum:'',prep:''}));
+      p.items.splice(i,0,...add);toast('Đã thêm '+k+' buổi ôn trước "'+kt.k+'"');}
+    if(a==='cut'){const n=st.need-st.have;let c=0;
+      st.pendG.filter(isCut).slice(0,n).forEach(it=>{const i=p.items.indexOf(it),pv=p.items.slice(0,i).reverse().find(x=>!isDone(x));
+        const tg=tgOf(sid,it),bt=(tg?tg.filter(r=>r[1]==='l').map(r=>r[2]):String(it.gram||'').split('\n')).filter(Boolean).map(x=>toHW(x,it.u));
+        if(pv&&bt.length){pv.next=[pv.next,...bt].filter(Boolean).join('\n');if(pv.btvn!==undefined)pv.btvn=[pv.btvn,...bt].filter(Boolean).join('\n');}
+        p.items.splice(i,1);c++;});
+      toast('Đã bỏ '+c+' buổi tổng ôn, bài tập chuyển vào BTVN buổi trước');}
+    saveLich();renderPlan();});
 }
 // in lộ trình 1 em: mỗi Unit = khoảng ngày, mỗi buổi = ngày + lịch phút + BTVN (2026-12-15)
 function printPlan(sid){
@@ -1834,8 +1911,8 @@ function printPlan(sid){
     .b{border:1px solid #cfe0c6;border-radius:6px;padding:6px 10px;margin:8px 0;break-inside:avoid}.b.dn{opacity:.6}h3{font-size:14px;margin:0 0 4px;color:#2F6B1F}
     table.tg{border-collapse:collapse;width:100%;font-size:12.5px}.tg td,.tg th{border:1px solid #ddd;padding:2px 6px;text-align:left;vertical-align:top}.tg th{background:#F3F8EF}
     .tg td:first-child{white-space:nowrap;width:62px}.tg td:nth-child(2){white-space:nowrap;width:74px}.tg-t td{background:#FDECEC;font-weight:700}.tg-n{font-size:12px;color:#555;margin:2px 0}
-    .hw{margin:4px 0 0}.pp{margin:2px 0 0;color:#1F4E79}@media print{button{display:none}body{margin:0 auto}}
-  </style></head><body><button onclick="print()">🖨️ In / Lưu PDF</button><h1>LỘ TRÌNH HỌC – ${esc(s.name)}${s.cls?' – Lớp '+esc(s.cls):''}</h1><p>Grow with English – Tiếng Anh Ms. Minh Thư · Mỗi buổi 90 phút</p>${body}</body></html>`);
+    .gl{border:1px solid #F3C9A9;background:#FFF8F1;border-radius:6px;padding:6px 10px;margin:6px 0}.hw{margin:4px 0 0}.pp{margin:2px 0 0;color:#1F4E79}@media print{button{display:none}body{margin:0 auto}}
+  </style></head><body><button onclick="print()">🖨️ In / Lưu PDF</button><h1>LỘ TRÌNH HỌC – ${esc(s.name)}${s.cls?' – Lớp '+esc(s.cls):''}</h1><p>Grow with English – Tiếng Anh Ms. Minh Thư · Mỗi buổi 90 phút</p>${p.muc||(p.goals||[]).length?`<div class="gl"><b>Mục tiêu chung:</b> ${esc(p.muc||'')}${(p.goals||[]).map(g=>`<div>• ${esc(gName(g))}: ${wd(g.from)} → ${wd(g.to)}</div>`).join('')}</div>`:''}${body}</body></html>`);
   w.document.close();
 }
 // lộ trình luyện thi (lo-trinh-luyen-thi.js): xem trước theo tuần, ghi ngày thi, bấm Chọn mới áp dụng
