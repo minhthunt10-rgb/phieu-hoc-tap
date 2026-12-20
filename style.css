@@ -416,6 +416,7 @@ details.card.tools h4{margin:14px 0 4px;font-size:14px;color:var(--orange)}
 .nuoc-note{margin-top:4px;color:#444}.nuoc-note b{font-weight:600;color:#1E6FA8}
 .nuoc-note .ok{color:#3E8E3F;font-weight:600}.nuoc-note .warn{color:#C2410C;font-weight:600}.nuoc-note .muted{color:#888;font-style:italic}
 .kt-tag.nuoc{background:#E3F2FD;color:#1565C0;border:1px solid #90CAF9}
+.kt-tag.nuoc-hs{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:#fff;border-style:dashed}.kt-tag.nuoc-hs.on{background:#E3F2FD;border-style:solid}.kt-tag.nuoc-hs input{width:16px;height:16px;margin:0}
 /* 📞 Chăm sóc phụ huynh (chỉ máy cô) */
 .cs-box{border-color:#E8A33C;background:#FFF8EC}.cs-ck{color:#B45309}
 .cs-bar{display:grid;grid-template-columns:1fr 230px;gap:8px;margin:10px 0}

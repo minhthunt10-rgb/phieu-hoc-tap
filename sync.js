@@ -52,7 +52,11 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
       it.students = (it.students || []).filter(r => { if (r.deleted && Object.values(ex('sessions')).some(x => !x.deleted && x.studentId === r.id && !own(x))) return false;
         if (S[r.id]) return true; const o = ex('students')[r.id]; if (!r.deleted && (!o || o.deleted)) { S[r.id] = 1; acc.hs = (acc.hs || []).concat(r.id); return true; } return false; });
       Object.keys(it).forEach(k => { if (k !== 'students') it[k] = it[k].filter(r => { const o = ex(k)[r.id]; if (o && !o.deleted && !S[o.studentId]) return false;
-        if (k === 'sessions') { if (o && !o.deleted && !own(o)) return false; if (!r.deleted) { r.tgUser = tgm[1]; r.tg = acc.ten; } }
+        if (k === 'sessions') { const td = new Date(), t = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
+          const cd = Number(o && o.created) > 1e12 ? new Date(Number(o.created)) : null, cs = cd ? cd.getFullYear() + '-' + String(cd.getMonth() + 1).padStart(2, '0') + '-' + String(cd.getDate()).padStart(2, '0') : '';
+          const co = o && !o.deleted && !own(o) && !o.tgUser && !o.tg && (cs === t || o.fDate === t); // phiếu cô lưu hôm nay: TG sửa được, không xoá
+          if (o && !o.deleted && !own(o) && !(co && !r.deleted)) return false;
+          if (co) { delete r.tgUser; delete r.tg; r.tgSua = acc.ten; } else if (!r.deleted) { r.tgUser = tgm[1]; r.tg = acc.ten; } }
         return r.deleted ? true : !!S[r.studentId]; }); });
     }
     let saved = 0;
