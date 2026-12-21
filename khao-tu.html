@@ -12,6 +12,14 @@
 <style>
 .ks{display:flex;gap:6px}.ks select{flex:1;min-width:0}.ks .btn{padding:8px 10px;white-space:nowrap}
 .sf{border:1px dashed var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:10px;background:#FFFCF7}
+.ku{border:1px dashed #E8A274;border-radius:12px;padding:2px 12px 12px;margin-bottom:10px;background:#FFF8F1}
+.ku-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 6px;font-size:14px;color:var(--green)}
+.ku-l{border:0;background:none;color:var(--orange);font-weight:700;cursor:pointer;padding:0;font:inherit}
+.ku-list{max-height:360px;overflow:auto;border:1px solid #eee3d3;border-radius:10px;background:#fff}
+.ku-it{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border-bottom:1px dashed #eee3d3;font-size:14px;cursor:pointer;opacity:.55}
+.ku-it.on{opacity:1}.ku-it input{flex:0 0 auto}
+.ku-n{color:var(--muted);min-width:18px}.ku-t{border:1px solid #d9d0c2;border-radius:6px;padding:0 6px;font-size:12px;white-space:nowrap}
+.ku-vi{flex:1;min-width:0}.ku-en{color:#C62828;font-weight:700;text-align:right}
 </style>
 </head>
 <body>
@@ -46,6 +54,11 @@
 
    <div class="card">
     <h3>2. Danh sách từ</h3>
+    <div class="ku">
+     <label class="f">📎 Lấy từ từ link bài tập trên Kho (Word Form, flashcard…)</label>
+     <div class="ks"><input type="url" id="kUrl" placeholder="Dán link, vd …/wordform-chuyen9/?m=6" autocomplete="off"><button class="btn o" id="kUrlGo" type="button">📎 Lấy từ</button></div>
+     <div id="kUrlBox"></div>
+    </div>
     <label class="f">Mỗi dòng một từ: <b>tiếng Anh – nghĩa tiếng Việt</b> (gõ, dán hoặc sửa tại đây)</label>
     <textarea id="kRaw" rows="8" placeholder="coupon – phiếu giảm giá&#10;donate – quyên góp&#10;charity – từ thiện"></textarea>
     <label class="f">Số từ khảo</label>
@@ -137,5 +150,6 @@ $('#appLogo').src=window.LOGO||'';
 </script>
 <script src="khao-link.js?v=202611131930"></script>
 <script src="khao-tu.js?v=202611132100"></script>
+<script src="kho-link-tu.js?v=202612211500"></script>
 </body>
 </html>
