@@ -12,7 +12,7 @@ window.ACC=(()=>{try{return JSON.parse(localStorage.getItem('gwe-tg')||'null');}
 window.TG_MODE=ACC&&ACC.role!=='co'?ACC:null; // tài khoản Cô (role co) = đầy đủ chức năng
 if(window.TG_MODE)document.documentElement.classList.add('tg');</script>
 <style>
-html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCard,html.tg .co-only,html.tg #nuocBox,html.tg #lPrep [data-plan]{display:none!important}
+html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCard,html.tg .co-only,html.tg #nuocBox,html.tg #v-lotrinh .tools,html.tg #v-lotrinh .goal,html.tg #v-lotrinh .pi-e,html.tg #v-lotrinh .plan-sw,html.tg #v-lotrinh .plan-new,html.tg #pAddU,html.tg #pAddR,html.tg #pHk,html.tg #pDel,html.tg #pAlerts{display:none!important}
 .tg-who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:#2C6424;font-weight:600}
 .tg-who button{border:1px solid #d9b9a3;background:#fff;color:#B4501C;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .tg-who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
@@ -21,7 +21,7 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612161000">
+<link rel="stylesheet" href="style.css?v=202612251500">
 </head>
 <body>
 <header class="app">
@@ -392,9 +392,11 @@ html.tg #navPlan,html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-r
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="lo-trinh-unit.js?v=202612152030"></script>
+<script src="lo-trinh-khoa.js?v=202612251500"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612251500"></script>
 <script src="sync.js?v=202611281600"></script>
+<script src="lo-trinh-tien-do.js?v=202612251500"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -447,6 +449,7 @@ function readForm(){
   r.vpOn=$('#vpShow')&&$('#vpShow').checked?1:''; // tick "Hiện ô nhắc nhở" – mặc định KHÔNG tích, cô tự tích khi HS cần cảnh cáo (cô đổi 2026-12-08)
   const a=($('input[name=fAbs]:checked')||{}).value||''; // '' đi học · cp nghỉ có phép · kp nghỉ không phép · bu học bù
   r.abs=a==='bu'?'':a; r.bu=a==='bu'?1:'';
+  Object.assign(r,ltForm(r)); // lộ trình: buổi nào, việc đã tick, dòng tiến độ (lo-trinh-tien-do.js)
   return r;
 }
 function writeForm(r){
@@ -474,10 +477,10 @@ function prefillFor(id,keepShared){
   // điền sẵn Unit và 30 từ (cô sửa lại được)
   if(!r.fVUnit)r.fVUnit='Unit ';if(!r.fVNum)r.fVNum=30;if(!r.fNVUnit)r.fNVUnit='Unit ';if(!r.fNVNum)r.fNVNum=30;
   // em có lộ trình → điền sẵn nội dung buổi tiếp theo trong lộ trình (lớp ghép giữ nội dung chung)
-  if(!keepShared)planFillFor(r); else planFill=null;
-  writeForm(r); setEditing(null); renderPlanTag(); updatePreview();
+  if(!keepShared)planFillFor(r); else ltShare(id);
+  {const pf=planFill;writeForm(r); setEditing(null); planFill=pf;} renderPlanTag(); updatePreview();
 }
-function setEditing(id){editingId=id;$('#editTag').style.display=id?'inline-block':'none';if(id){planFill=null;renderPlanTag();}}
+function setEditing(id){editingId=id;$('#editTag').style.display=id?'inline-block':'none';if(id)planFill=null;renderPlanTag();}
 // góc phải thẻ HS: BTVN đã giao ở buổi trước (phiếu gần nhất trước ngày đang nhập) để cô kiểm tra bài
 function renderPrevHw(){
   const box=$('#prevHw'), id=$('#fStudent').value, d=$('#fDate').value;
@@ -568,7 +571,7 @@ function saveCurrent(){
   if(i>=0){rec=db.sessions[i]={...db.sessions[i],...r};}
   else{rec={id:uid(),created:String(Date.now()),...r};db.sessions.push(rec);setEditing(rec.id);}
   if(window.TG_MODE&&!coRec){rec.tg=TG_MODE.ten||TG_MODE.user;rec.tgUser=TG_MODE.user;} // phiếu do trợ giảng ghi
-  SYNC.touch('sessions',rec); persist();planAfterSave(rec,pf);lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved);ocrHide();return r;
+  SYNC.touch('sessions',rec); persist();ltSaved();planAfterSave(rec,pf);ltSync();renderPlanTag();lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved);ocrHide();return r;
 }
 $('#bSave').onclick=saveCurrent;
 $('#bSaveNext').onclick=()=>{
@@ -661,6 +664,7 @@ function sheetHTML(r){
     ${(()=>{const v=r.studentId&&r.vpOn?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* ô đếm chỉ hiện khi cô tích (cô đổi 2026-12-08) */
       const c=(lb,n)=>`<span class="sh-vc${n>=VP_N?' over':''}">${lb} <b class="hw">${n}/${VP_N}</b></span>`;
       return `<div class="sh-warn${w.length?'':' calm'}"><div class="sh-warn-t">${w.length?'⚠️ ':''}NHẮC NHỞ TRONG KHÓA</div><div class="sh-vcs">${c('Nghỉ',v.c.nghi)}${c('Khảo từ dưới 50%',v.c.khao)}${c('BTVN dưới 80%',v.c.bt)}</div>${w.map(x=>`<div class="hw">• ${esc(x.txt)}</div>`).join('')}</div>`;})()}
+    ${tdHTML(r)}
    </div>
    <div class="sh-foot"><div><span>THÔNG TIN LIÊN HỆ</span><span>SĐT: 0966.101.957 (Ms. Minh Thư)</span><span>GROW WITH ENGLISH</span></div></div>
   </div>`;
@@ -881,7 +885,7 @@ function renderVp(){
   $('#vpList').innerHTML=`<b>❗ Cần cảnh cáo${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +`<div class="hint">Muốn ghi lên ảnh phiếu thì tích ô dưới đây${on?' (có thêm câu lưu ý vì buổi này con phạm thêm)':''}.</div>`;
 }
-function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -1193,11 +1197,11 @@ const SYNC=createSync({app:'phieu',cols:['students','sessions','reports'],get:c=
   remap:(o,n)=>{$$('#fStudent option, #lStudent option').forEach(x=>{if(x.value===o)x.value=n;});
     // lịch học / uống nước / kế hoạch lưu theo id HS → chuyển theo id mới, không thì em biến khỏi lịch hoặc lấy phiếu cũ (2026-12-08)
     try{if(typeof lich==='object'&&lich){let ch=false;
-      for(const k of ['days','nuoc'])if(lich[k]&&lich[k][o]!==undefined){if(lich[k][n]===undefined)lich[k][n]=lich[k][o];delete lich[k][o];ch=true;}
+      for(const k of ['days','nuoc','plans'])if(lich[k]&&lich[k][o]!==undefined){if(lich[k][n]===undefined)lich[k][n]=lich[k][o];delete lich[k][o];ch=true;}
       if(lich.bai)for(const d in lich.bai)if(lich.bai[d][o]!==undefined){if(lich.bai[d][n]===undefined)lich.bai[d][n]=lich.bai[d][o];delete lich.bai[d][o];ch=true;}
       if(ch)saveLich();}}catch(e){}},
-  onChange:()=>{const fresh=!$('#fStudent').value;fillStudentSelects();const v=($('nav.tabs button.on')||{}).dataset;
-    if(v&&v.v==='hs')renderStudents(); if(v&&v.v==='luu')renderSaved();
+  onChange:()=>{ltSync();const fresh=!$('#fStudent').value;fillStudentSelects();const v=($('nav.tabs button.on')||{}).dataset;
+    if(v&&v.v==='hs')renderStudents(); if(v&&v.v==='luu')renderSaved();if(v&&v.v==='lotrinh'&&window.TG_MODE)renderPlan();
     // máy mới chưa có HS: kéo danh sách về xong thì điền sẵn phiếu cho HS đầu tiên
     if(fresh&&$('#fStudent').value)prefillFor($('#fStudent').value,false);
     // máy trợ giảng: kế hoạch cô vừa soạn kéo về thì hiện ngay (máy cô không vẽ lại để khỏi mất ô đang gõ)
@@ -1210,9 +1214,9 @@ document.addEventListener('focusout',e=>{if(lichStale&&e.target.closest&&e.targe
 const LKEY='gwe-lich-hoc-v1', THU=['T2','T3','T4','T5','T6','T7','CN'];
 let lich={on:false,days:{}}; // days[sid] = {0:'ca 1', 3:''} – 0 = Thứ 2 … 6 = Chủ nhật
 try{const s=localStorage.getItem(LKEY);if(s)lich={...lich,...JSON.parse(s)};}catch(e){}
-const saveLich=()=>{try{localStorage.setItem(LKEY,JSON.stringify(lich));}catch(e){}};
+const saveLich=()=>{try{localStorage.setItem(LKEY,JSON.stringify(lich));}catch(e){toast('⚠️ Không lưu được lịch vào trình duyệt – bộ nhớ đầy');}ltPush();};
 // mở trang với đuôi #lich một lần → máy này hiện tab Lịch học
-if(window.TG_MODE)lich.on=true; // máy trợ giảng: có Lịch học (chỉ HS được giao), KHÔNG có Lộ trình/Chăm sóc PH (ẩn bằng CSS html.tg)
+if(window.TG_MODE)lich.on=true; // máy trợ giảng: có Lịch học + Lộ trình CHỈ XEM (chỉ HS được giao, từ 2026-12-25), KHÔNG có Chăm sóc PH (ẩn bằng CSS html.tg)
 else if(location.hash==='#lich'&&!lich.on){lich.on=true;saveLich();}
 if(lich.on)$('#navLich').style.display='';
 // 🥤 Uống nước – mỗi HS 1 KHÓA 1 lần (cô đổi từ 1 tháng/lần, 2026-12-04); lich.nuoc[sid] = ['2026-11-18', …] (chỉ máy cô, không lên ảnh phiếu)
@@ -1378,8 +1382,8 @@ function planLine(sid,day){
   let it=p.items.find(x=>isDone(x)&&x.date===day);
   if(!it){const ds=planDates(sid);it=p.items.find(x=>!isDone(x)&&ds[x.id]===day);}
   if(!it)return '';
-  const tx=String(it.lop||it.gram||'').split('\n').map(t=>t.trim()).filter(Boolean)[0]||'';
-  return `<div class="lich-plan"><button type="button" class="chip ${kind(it.k)}" data-plan="${sid}" title="Mở lộ trình của em">${esc(uL(it.u))} · B${it.s} – ${esc(it.k)}</button>${tx?` <small>${esc(tx)}</small>`:''}</div>`;
+  const tx=String(it.lop||it.gram||'').split('\n').map(t=>t.trim()).filter(Boolean)[0]||'',tg=tgOf(sid,it);
+  return `<div class="lich-plan"><button type="button" class="chip ${kind(it.k)}" data-plan="${sid}" title="Mở lộ trình của em">${esc(uL(it.u))} · B${it.s} – ${esc(it.k)}</button>${tx&&!tg?` <small>${esc(tx)}</small>`:''} ${stChip(sid)}${tg?`<details><summary>Hôm nay làm gì</summary>${ltP(it)?`<p><b>Chuẩn bị trước giờ học:</b> ${esc(ltP(it))}</p>`:''}${tgHTML(tg,it.btvn)}<p><b>Bài tập về nhà:</b><br>${esc(it.btvn||it.next||'').replace(/\n/g,'<br>')}</p></details>`:''}</div>`;
 }
 /* lời khen động viên cô khi soạn kế hoạch học (2026-11-29). {r} = số em còn lại, {x} = số em đã soạn, {n} = tổng số em */
 const KHEN_0=['Bắt đầu thôi cô ơi, soạn xong em đầu tiên là thấy nhẹ cả người!','Một kế hoạch nhỏ hôm nay là một buổi học hay. Cô làm được mà!',
@@ -1422,10 +1426,10 @@ function renderLich(){
   const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const mon=new Date($('#lDay').value+'T00:00:00');mon.setDate(mon.getDate()-d);
   $('#lDow').innerHTML=THU.map((t,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);
-    const n=db.students.filter(s=>lich.days[s.id]&&i in lich.days[s.id]||window.TG_MODE&&baiRec(s.id,iso(x))).length;
+    const n=db.students.filter(s=>i in (ltDays(s.id)||{})||window.TG_MODE&&baiRec(s.id,iso(x))).length;
     return `<button type="button" class="${i===d?'on':''}${iso(x)===today()?' td':''}" data-d="${iso(x)}"><b>${t}</b><span>${x.getDate()}/${x.getMonth()+1}</span><small>${n} HS</small></button>`;}).join('');
   $$('#lDow button').forEach(b=>b.onclick=()=>{$('#lDay').value=b.dataset.d;renderLich();});
-  const LD=s=>lich.days[s.id]||{};
+  const LD=s=>ltDays(s.id)||{};
   // máy trợ giảng: em nào cô đã soạn kế hoạch cho ngày này cũng hiện, dù máy này chưa xếp lịch em đó
   const hs=db.students.filter(s=>d in LD(s)||(window.TG_MODE&&baiRec(s.id,$('#lDay').value)))
     // lớp cao → thấp (chưa ghi lớp xếp cuối), cùng lớp thì theo ca rồi tên (cô yêu cầu)
@@ -1635,9 +1639,9 @@ const DEF_TPL=[
  {k:'Sửa BT ngữ pháp + ôn từ vựng',gram:'Sửa bài kiểm tra + BT ngữ pháp Unit {U}\nÔn tập từ vựng Unit {U}',vNum:40,next:'Xem trước từ vựng Unit {N}',nvNum:'',prep:''}];
 const PF=['k','gram','vNum','next','nvNum','prep'];
 const tplOf=()=>lich.tpl&&lich.tpl.length?lich.tpl:DEF_TPL;
-const planOf=sid=>(lich.plans=lich.plans||{})[sid];
+const planOf=sid=>window.TG_MODE?TGP[sid]:(lich.plans=lich.plans||{})[sid]; // máy trợ giảng: lộ trình cô gửi qua đồng bộ
 const uL=u=>/^\d/.test(String(u))?'Unit '+u:String(u); // Unit 5 / Tuần 1 (lộ trình luyện thi)
-const isDone=it=>!!(it.ses&&db.sessions.some(x=>x.id===it.ses));
+const isDone=it=>!!(it.ses&&db.sessions.some(x=>x.id===it.ses&&!(x.lt&&x.abs)));
 const isoOf=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const dm=iso=>{const[d,m]=dmy(iso);return d+'/'+m;};
 const thuOf=iso=>{const w=dowOf(iso);return w===6?'CN':'T'+(w+2);};
@@ -1654,13 +1658,13 @@ function npOf(k,u){
 }
 // lộ trình chi tiết có sẵn của Unit (lo-trinh-unit.js) – có trang sách, bài tập từng buổi
 const ltOf=(sid,u)=>{const s=stu(sid);return s?((window.LT_UNIT||{})[khoi(s)]||{})[String(u).replace(/\D.*$/,'')]:null;};
-const LTF=['k','fix','lop','btvn','gram','next','prep','vNum','nvNum','tg'];
+const LTF=['k','fix','lop','btvn','gram','next','prep','vNum','nvNum','tg','kU','vU','th'];
 // lịch 90 phút từng buổi (tg = [[phút, loại, việc]]); buổi đã chọn trước khi có tg thì lấy từ lo-trinh-unit.js theo số buổi + tên buổi
 // tg mới (2026-12-15): [phút, hoạt động, môn, nội dung]; tg cũ: [phút, loại, nội dung]
-const TGL={w:'Web đọc, HS lặp lại',k:'HS khảo từ',s:'GV sửa BTVN',h:'GV giảng',l:'HS làm bài',c:'GV chữa bài',t:'HS kiểm tra',g:'Tổng kết'};
+const TGL={w:'Web đọc, HS lặp lại',k:'HS khảo từ',s:'GV sửa BTVN',h:'GV giảng',l:'HS làm bài',c:'GV chữa bài',t:'HS kiểm tra',n:'Nghỉ',g:'Tổng kết'};
 const tgLink=h=>h.replace(/\s*·\s*(khobaitap\.msminhthu\.com\/\S+)/g,' <a class="tg-a" href="https://$1" target="_blank" rel="noopener">▶ Mở web</a>');
 const tgTx=r=>r.length>3?r[3]:r[2],tgMon=r=>r.length>3?r[2]:'';
-function tgOf(sid,it){if(it.src==='ct'){const lt=ltOf(sid,it.u),b=lt&&lt.buoi[(+it.s||0)-1];if(b&&b.tg&&b.k===it.k)return b.tg;}return it.tg&&it.tg.length?it.tg:null;}
+function tgOf(sid,it){if(it.src==='ct'){const lt=ltOf(sid,it.u),b=lt&&lt.buoi[(+it.s||0)-1];if(b&&b.tg&&b.k===it.k)return b.tg;const c=lt&&lt.cu&&lt.cu[(+it.s||0)-1];if(c&&c.k===it.k)return c.tg;}if(it.src==='hk'){const b=hkB(it);if(b)return b.tg;}return it.tg&&it.tg.length?it.tg:null;}
 function tgFill(it){if(!it.tg||!it.tg.length)return it;if(!it.fix)it.fix=it.tg.filter(r=>/[ks]/.test(r[1])).map(tgTx).join('\n');if(!it.lop)it.lop=it.tg.filter(r=>/[whlct]/.test(r[1])).map(tgTx).join('\n');return it;}
 const nL=t=>String(t||'').split('\n').filter(x=>x.trim()&&!/^Học thuộc|^Ôn /.test(x.trim())).length;
 function tgHTML(tg,btvn){let m=0;const sum={};tg.forEach(r=>{const k=/[sc]/.test(r[1])?'c':/[kt]/.test(r[1])?'k':r[1];sum[k]=(sum[k]||0)+r[0];});
@@ -1688,31 +1692,26 @@ function makeItems(units,sid,pick){ // units: ['4','5'] → mỗi unit đủ cá
 })();
 // ngày dự kiến cho các buổi chưa học: lần lượt vào các ngày có lịch, bắt đầu sau phiếu gần nhất (nghỉ cũng tính là đã qua buổi)
 function planDates(sid){
-  const p=planOf(sid),o=lich.days[sid],res={};if(!p||!o||!Object.keys(o).length)return res;
+  const p=planOf(sid),o=ltDays(sid),res={};if(!p||!o||!Object.keys(o).length)return res;
   const last=sessOf(sid).map(x=>x.fDate||'').sort().pop()||'';
   const d=new Date(today()+'T00:00:00');if(last>=today()){d.setTime(new Date(last+'T00:00:00').getTime());d.setDate(d.getDate()+1);}
   const pend=p.items.filter(it=>!isDone(it));
-  for(let i=0,g=0;i<pend.length&&g<1000;g++){const iso=isoOf(d);if(dowOf(iso) in o)res[pend[i++].id]=iso;d.setDate(d.getDate()+1);}
+  for(let i=0,g=0;i<pend.length&&g<1000;g++){const iso=isoOf(d);const tc=pend[i].src==='tc',H=pend[i].src==='hk'?LT_HK[String(pend[i].r).split(':')[0]]:tc?LT_HK[pend[i].hk]:null;
+    if(dowOf(iso) in o&&!(H&&((!tc&&iso<H.tu)||H.nghi.some(r=>iso>=r[0]&&iso<=r[1]))))res[pend[i++].id]=iso;d.setDate(d.getDate()+1);}
   return res;
 }
 const nextTest=sid=>{const p=planOf(sid);if(!p)return '';const ds=planDates(sid),it=p.items.find(x=>!isDone(x)&&kind(x.k)==='kt');return it?`${it.k} – ${uL(it.u)}${ds[it.id]?' – '+thuOf(ds[it.id])+' '+dm(ds[it.id]):''}`:'';};
-function addAlert(sid,t,it){(lich.alerts=lich.alerts||[]).unshift({id:uid(),sid,t,it:it||'',at:today()});lich.alerts=lich.alerts.slice(0,60);
+function addAlert(sid,t,it){if(window.TG_MODE)return;(lich.alerts=lich.alerts||[]).unshift({id:uid(),sid,t,it:it||'',at:today()});lich.alerts=lich.alerts.slice(0,60);
   const b=$('#navPlan');b.textContent='🧭 Lộ trình ('+lich.alerts.length+')';}
 // Nhập phiếu: điền bài tiếp theo của lộ trình
 function planFillFor(r){
   planFill=null;const p=planOf(r.studentId);if(!p)return;const it=p.items.find(x=>!isDone(x));if(!it)return;
-  const pv=p.items[p.items.indexOf(it)-1];/* vU = chủ đề từ học ở buổi đó → khảo đầu buổi sau */r.fGram=it.gram;r.fVUnit=it.vNum?((pv&&pv.vU)||it.vU||'Unit '+it.u):'';r.fVNum=it.vNum||'';r.fNext=it.next;
-  r.fNVUnit=it.nvNum?(it.vU||'Unit '+it.u):'';r.fNVNum=it.nvNum||'';r.fPrep=it.prep;
+  const pv=p.items[p.items.indexOf(it)-1];/* vU = chủ đề từ học ở buổi đó → khảo đầu buổi sau */r.fGram=it.gram;r.fVUnit=it.kU?it.kU:it.vNum?((pv&&pv.vU)||it.vU||'Unit '+it.u):'';r.fVNum=it.vNum||'';r.fNext=it.next;
+  r.fNVUnit=it.nvNum||it.kU?(it.vU||'Unit '+it.u):'';r.fNVNum=it.nvNum||'';r.fPrep=it.prep;
   planFill={sid:r.studentId,id:it.id};
 }
 function renderPlanTag(){
-  const el=$('#planTag');const p=planFill&&planOf(planFill.sid),it=p&&p.items.find(x=>x.id===planFill.id);
-  if(!it){el.style.display='none';return;}
-  const n=p.items.filter(x=>x.u===it.u).length;
-  const D=t=>esc(t).replace(/\n/g,'<br>');
-  el.innerHTML=`🧭 <b>Theo lộ trình:</b> ${esc(uL(it.u))} · buổi ${it.s}/${n} – ${esc(it.k)}${it.npd?`<br><b>Các mục ngữ pháp:</b> ${esc(it.npd)}`:''}`
-    +(tgOf(planFill.sid,it)?`<div class="pt-d pt-tg"><div>${tgHTML(tgOf(planFill.sid,it),it.btvn)}</div><div><b>🏠 BTVN</b><br>${D(it.btvn||'—')}</div></div>`:it.lop?`<div class="pt-d"><div><b>🔧 Khảo + sửa đầu giờ</b><br>${D(it.fix||'—')}</div><div><b>📖 Trên lớp (cô sửa ngay)</b><br>${D(it.lop)}</div><div><b>🏠 BTVN</b><br>${D(it.btvn||'—')}</div></div>`:'')
-    +` <small>(cô sửa nội dung thoải mái; khác lộ trình web sẽ hỏi lại)</small>`;el.style.display='block';
+  ltOpen();ltPanel(); // bảng việc có ô tick, mục bù, hướng dẫn xử lý (lo-trinh-tien-do.js)
 }
 const normT=s=>String(s||'').replace(/\s+/g,' ').trim();
 function planAfterSave(rec,pf){
@@ -1754,11 +1753,11 @@ function renderPlan(){
       const f=planInfo(s.id),on=s.id===pSel?' class="on"':'',w=alN[s.id]?` <span class="pb-w" title="Có nhắc nhở">⚠️${alN[s.id]}</span>`:'';
       const nm=`<td><b>${esc(s.name)}</b>${s.cls?` <small>${esc(s.cls)}</small>`:''}${w}</td>`;
       if(!f)return `<tr data-s="${s.id}"${on}>${nm}<td colspan="4" class="pb-none">Chưa có lộ trình – bấm để tạo</td></tr>`;
-      const {p,ds,pend,nos,ktK,nxt}=f,n=pend.length;
+      const {p,ds,pend,nos,ktK,nxt}=f,n=pend.length,q=nxt&&ltPos(p,nxt);
       const kt=pend.find(it=>kind(it.k)==='kt'||ktK(nos[it.id]));
       const uN=nxt?p.items.filter(x=>x.u===nxt.u):[],uD=uN.filter(isDone).length;
       const g0=(p.goals||[]).find(g=>!goalStat(s.id,g).done),gs0=g0&&goalStat(s.id,g0),gok=gs0&&!gs0.missing.length&&gs0.need<=gs0.have;
-      return `<tr data-s="${s.id}"${on}>${nm}<td>${nxt?`${esc(uL(nxt.u))} <small>· ${uD}/${uN.length} buổi</small>`:'<small>đã học hết</small>'}${g0?`<div class="pb-goal ${gok?'ok':'no'}">🎯 ${esc(gName(g0))} – hạn ${dm(g0.to)} · ${gok?'kịp':'chưa kịp'}</div>`:''}</td>`
+      return `<tr data-s="${s.id}"${on}>${nm}<td>${nxt?`${esc(uL(nxt.u))} <small>· ${uD}/${uN.length} buổi</small>${/hk|tc/.test(nxt.src||'')?`<div class="pb-k">Lộ trình: buổi ${q.n}/${q.N}</div>`:''}`:'<small>đã học hết</small>'} ${stChip(s.id)}${g0?`<div class="pb-goal ${gok?'ok':'no'}">🎯 ${esc(gName(g0))} – hạn ${dm(g0.to)} · ${gok?'kịp':'chưa kịp'}</div>`:''}</td>`
         +`<td>${nxt?`<b>${wd(ds[nxt.id])||'—'}</b> <small>B${nos[nxt.id]}</small><div class="pb-k">${esc(nxt.k)}</div>`:'—'}</td>`
         +`<td>${kt?`${wd(ds[kt.id])||'—'}<div class="pb-k">${kind(kt.k)==='kt'?esc(kt.k):'KT '+ktK(nos[kt.id])+' khóa'}</div>`:'—'}${p.exam?`<div class="pb-thi">🎯 Thi ${wd(p.exam)}</div>`:''}</td>`
         +`<td class="${n<=2?'pb-end':''}">${n} buổi</td></tr>`;}).join('')+'</table></div>';
@@ -1772,11 +1771,12 @@ function renderPlan(){
 $('#pStu').onchange=()=>{pSel=$('#pStu').value;renderPlan();};
 function renderPlanBody(){
   const sid=pSel,s=stu(sid),p=planOf(sid);if(!s){$('#pBody').innerHTML='';$('#pSum').innerHTML='';return;}
-  if(!p){$('#pSum').innerHTML='<span class="hint">Chưa có lộ trình</span>';
+  if(!p){$('#pSum').innerHTML=`<span class="hint">${window.TG_MODE?'Cô chưa lập lộ trình cho em này':'Chưa có lộ trình'}</span>`;
     const lastU=(String((latestSess(sid)||{}).fVUnit||'').match(/\d+/)||[])[0];
-    $('#pBody').innerHTML=`${goalHTML(sid,null)}<div class="plan-new"><p class="hint"><b>Hoặc</b> ghi các Unit sẽ học (VD: 5, 6, 7) → <b>Xem gợi ý</b> → xem từng buổi → bấm <b>Chọn</b>.</p>
+    $('#pBody').innerHTML=`${hkKeys(sid).map(k=>`<div class="plan-new hk-n"><button type="button" class="btn" data-hk="${k}">📘 Lộ trình cả học kỳ: ${esc(LT_HK[k].ten)}</button> <button type="button" class="btn" data-tc="${k}">Tự chia theo số buổi</button></div>`).join('')}<div id="pHkBox"></div>${goalHTML(sid,null)}<div class="plan-new"><p class="hint"><b>Hoặc</b> ghi các Unit sẽ học (VD: 5, 6, 7) → <b>Xem gợi ý</b> → xem từng buổi → bấm <b>Chọn</b>.</p>
       <div class="lich-add"><input id="pUnits" placeholder="VD: 5, 6, 7" value="${lastU?esc(lastU):''}"><button class="btn" id="pMake">🔍 Xem gợi ý lộ trình</button></div><div id="pSug"></div>
       ${Object.keys(window.LT_THI||{}).length?`<p class="hint" style="margin-top:12px"><b>🎯 Hoặc chọn lộ trình luyện thi:</b></p><div class="thi-l">${Object.entries(LT_THI).map(([k,x])=>`<button type="button" class="btn g sm" data-thi="${k}">${esc(x.ten)}</button>`).join('')}</div><div id="pThi"></div>`:''}</div>`;
+    $$('#pBody [data-hk]').forEach(b=>b.onclick=()=>hkUI($('#pHkBox'),sid,b.dataset.hk));$$('#pBody [data-tc]').forEach(b=>b.onclick=()=>tcUI($('#pHkBox'),sid,b.dataset.tc));
     goalWire(sid,null);
     $$('#pBody [data-thi]').forEach(b=>b.onclick=()=>thiUI($('#pThi'),sid,b.dataset.thi));
     $('#pMake').onclick=()=>{const u=$('#pUnits').value.split(/[,;]+/).map(x=>x.trim().replace(/^unit\s*/i,'')).filter(Boolean);
@@ -1787,12 +1787,12 @@ function renderPlanBody(){
   // tóm tắt 1 dòng
   // ngày thi (lộ trình luyện thi): còn mấy buổi trước thi, cảnh báo nếu lộ trình xong sau ngày thi
   const ex=p.exam||'',nBf=ex?pend.filter(it=>ds[it.id]&&ds[it.id]<ex).length:0;
-  $('#pSum').innerHTML=`<b>Buổi ${last?esc(last.fNo):0}/${T} của khóa</b>${nxt?` · buổi tới <b>${wd(ds[nxt.id])||'chưa xếp ngày'}</b>`:''}${endD?` · dự kiến xong ${wd(endD)}`:''}${!lich.days[sid]?' · <span style="color:#b23">chưa có lịch học</span>':''}`
+  $('#pSum').innerHTML=`<b>Buổi ${last?esc(last.fNo):0}/${T} của khóa</b>${nxt?` · buổi tới <b>${wd(ds[nxt.id])||'chưa xếp ngày'}</b>`:''}${endD?` · dự kiến xong ${wd(endD)}`:''}${!ltDays(sid)?' · <span style="color:#b23">chưa có lịch học</span>':''}`
     +(p.thi||ex?`<div class="thi-d">🎯 Ngày thi <input type="date" id="pExam" value="${esc(ex)}">${ex?` · còn <b>${nBf}</b> buổi trước thi`+(endD&&endD>=ex?` <span class="thi-w">⚠️ lộ trình còn ${pend.length-nBf} buổi rơi vào/sau ngày thi → bớt buổi hoặc thêm buổi/tuần</span>`:''):' <small>(chưa ghi)</small>'} <a class="btn g" href="bao-cao.html#tw=${sid}" style="padding:4px 10px;margin-left:6px">📅 Báo cáo tuần cho PH</a></div>`:'');
   if($('#pExam'))$('#pExam').onchange=e=>{p.exam=e.target.value;saveLich();renderPlan();};
   const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join('<br>');
   // chi tiết 1 buổi: 3 cột (lộ trình chi tiết) hoặc nội dung / BTVN (khung chung)
-  const det=it=>tgOf(sid,it)?`<div class="pi-g pi-tg"><div><span>⏱ Lịch 90 phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div><div><span>🏠 Bài tập về nhà</span>${L(it.btvn)||'—'}</div></div>${it.prep?`<div class="pi-prep">🖨️ Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
+  const det=it=>tgOf(sid,it)?`<div class="pi-g pi-tg"><div><span>⏱ Lịch ${tgOf(sid,it).reduce((a,r)=>a+r[0],0)} phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div><div><span>🏠 Bài tập về nhà</span>${L(it.btvn)||'—'}${it.th?`<br><br><span>➕ Làm thêm</span>${L(it.th)}`:''}</div></div>${ltP(it)?`<div class="pi-prep">🎒 Chuẩn bị trước giờ học: ${esc(ltP(it))}</div>`:''}${it.prep?`<div class="pi-prep">🖨️ Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
    :`<div class="pi-g">`+(it.lop!==undefined
       ?`<div><span>🔧 Khảo + sửa đầu giờ</span>${L(it.fix)||'—'}</div><div><span>📖 Trên lớp</span>${L(it.lop)||'—'}</div><div><span>🏠 Bài tập về nhà</span>${L(it.btvn)||'—'}</div>`
       :`<div><span>📖 Nội dung buổi học</span>${L(it.gram)||'—'}${it.npd?`<div class="pi-np">${esc(it.npd)}</div>`:''}</div><div><span>🏠 Bài tập về nhà</span>${L(it.next)||'—'}</div>`)
@@ -1801,22 +1801,22 @@ function renderPlanBody(){
   const uRange=a=>{const d=a.map(dOf).filter(Boolean).sort();return d.length?`📅 ${wd(d[0])} → ${wd(d[d.length-1])} · `:'';};
   let html='';const units=[...new Set(p.items.map(x=>x.u))];
   units.forEach(u=>{
-    const its=p.items.map((it,i)=>({it,i})).filter(x=>x.it.u===u),dn=its.filter(x=>isDone(x.it)),lt=ltOf(sid,u);
-    const sw=!dn.length&&lt&&its.every(x=>x.it.src!=='ct')
+    const its=p.items.map((it,i)=>({it,i})).filter(x=>x.it.u===u),dn=its.filter(x=>isDone(x.it)),lt=ltOf(sid,u),hk=its.some(x=>x.it.src==='hk');
+    const sw=!hk&&!dn.length&&lt&&its.every(x=>x.it.src!=='ct')
       ?`<div class="plan-sw">💡 Có lộ trình chi tiết ${lt.buoi.length} buổi cho Unit ${esc(u)} <button class="btn sm" data-sw="${esc(u)}">Xem gợi ý</button><div class="sw-box"></div></div>`:'';
-    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}${dn.length}/${its.length} buổi</small></div>${sw}`;
+    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct'||x.it.src==='hk')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}${dn.length}/${its.length} buổi</small></div>${sw}`;
     // các buổi đã học gom 1 dòng, bấm mới xem
     if(dn.length)html+=`<details class="pi-done"><summary>✓ Đã học ${dn.length} buổi: ${dn.map(x=>`B${x.it.s}${x.it.date?' ('+dm(x.it.date)+')':''}`).join(', ')}</summary>`
       +dn.map(({it})=>`<div class="pi-row done"><span class="pi-no">Buổi ${nos[it.id]||'?'}</span><span class="pi-dt">${it.date?wd(it.date):''}</span><span class="chip ${kind(it.k)}">B${it.s} · ${esc(it.k)}</span></div>`).join('')+'</details>';
     its.filter(x=>!isDone(x.it)).forEach(({it,i})=>{
       const cur=it===nxt,kk=ktK(nos[it.id]),open=cur||pOpen.has(it.id);
       html+=`<div class="pi-row${cur?' cur':''}${kk?' ktk':''}${open?' open':''}" data-i="${i}">
-        <span class="pi-no">Buổi ${nos[it.id]||'?'}/${T}</span><span class="pi-dt">${ds[it.id]?`<b>${thuOf(ds[it.id])}</b> ${dm(ds[it.id])}`:'—'}</span>
+        <span class="pi-no">Buổi ${nos[it.id]||'?'}/${T}</span><span class="pi-dt">${ds[it.id]?`<b>${thuOf(ds[it.id])}</b> ${dm(ds[it.id])}`:'—'}</span>${hkLe(it,ds[it.id])}
         <span class="chip ${kind(it.k)}">B${it.s} · ${esc(it.k)}</span>${cur?'<span class="pi-tag">buổi tới</span>':''}${kk?`<span class="pi-kt">📝 KT ${kk} khóa</span>`:''}
         <button class="pi-e" data-a="ed" title="Sửa buổi này">✏️</button></div>
         ${open?`<div class="pi-body">${det(it)}</div>`:''}<div class="pi-ed" id="pe${i}"></div>`;});
   });
-  $('#pBody').innerHTML=`${goalHTML(sid,p)}<div class="plan-list">${html}</div>
+  $('#pBody').innerHTML=`${goalHTML(sid,p)}${window.TG_MODE?'':hkKeys(sid).map(k=>`<div class="plan-sw">Học ít buổi hơn, buổi dài hơn, hoặc cần xong trước một ngày? <button class="btn sm" data-tc="${k}">Tự chia theo số buổi</button></div>`).join('')+hkKeys(sid).filter(k=>p.hk!==k).map(k=>`<div class="plan-sw">💡 Có lộ trình cả học kỳ: ${esc(LT_HK[k].ten)} <button class="btn sm" data-hk="${k}">Xem và chọn</button></div>`).join('')}<div id="pHkBox"></div><div class="plan-list">${html}</div>${p.cat?'<p class="hint">Các buổi xa hơn sẽ hiện dần khi học tới.</p>':''}
     <div class="btns"><button class="btn" id="pPrint">🖨️ In lộ trình</button><button class="btn" id="pAddU">➕ Thêm Unit</button><button class="btn g" id="pAddR">➕ Thêm buổi ôn tập</button><button class="btn sm r" id="pDel" style="margin-left:auto">Xoá lộ trình</button></div><div id="pAddBox"></div>`;
   // bấm dòng = mở/đóng chi tiết; ✏️ = sửa
   $$('#pBody .pi-row[data-i]').forEach(r=>r.onclick=e=>{const it=p.items[+r.dataset.i];
@@ -1825,6 +1825,7 @@ function renderPlanBody(){
   $$('#pBody [data-sw]').forEach(b=>b.onclick=()=>{const u=b.dataset.sw,box=b.parentNode.querySelector('.sw-box');
     if(box.innerHTML){box.innerHTML='';return;}
     sugUI(box,sid,[u],items=>{const i0=p.items.findIndex(x=>x.u===u);const rest=p.items.filter(x=>x.u!==u);rest.splice(i0,0,...items);p.items=rest;saveLich();renderPlan();toast('Đã đổi Unit '+u+' theo lựa chọn');});});
+  $$('#pBody [data-hk]').forEach(b=>b.onclick=()=>hkUI($('#pHkBox'),sid,b.dataset.hk));$$('#pBody [data-tc]').forEach(b=>b.onclick=()=>tcUI($('#pHkBox'),sid,b.dataset.tc));
   $('#pPrint').onclick=()=>printPlan(sid);goalWire(sid,p);
   $('#pAddU').onclick=()=>{const v=prompt('Thêm Unit nào? (nhiều Unit cách nhau dấu phẩy, VD: 8, 9)');if(!v)return;
     const u=v.split(/[,;]+/).map(x=>x.trim().replace(/^unit\s*/i,'')).filter(Boolean);if(!u.length)return;
@@ -1884,7 +1885,7 @@ function goalHTML(sid,p){
       <span class="goal-m"><button type="button" class="btn sm g" data-m="1">1 tháng</button><button type="button" class="btn sm g" data-m="2">2 tháng</button></span>
       <label>Hạn <input type="date" id="gTo" value="${addM(from0,1)}"></label>
       <button class="btn sm" id="gAdd">➕ Thêm mốc</button>${p?'<button class="btn sm g" id="gSug">✨ Gợi ý chia mốc</button>':''}</div></div>`;}
-function goalWire(sid,p){
+function goalWire(sid,p){if(window.TG_MODE)return;
   const box=$('#pBody .goal');if(!box)return;const gs=()=>(p.goals=p.goals||[]);
   $('#gMuc').onchange=e=>{const v=e.target.value.trim();if(p)p.muc=v;else (lich.mucs=lich.mucs||{})[sid]=v;saveLich();toast('Đã lưu mục tiêu chung');};
   box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('#gTo').value=addM($('#gF').value||today(),+b.dataset.m);});
@@ -1928,7 +1929,7 @@ function printPlan(sid){
     table.tg{border-collapse:collapse;width:100%;font-size:12.5px}.tg td,.tg th{border:1px solid #ddd;padding:2px 6px;text-align:left;vertical-align:top}.tg th{background:#F3F8EF}
     .tg td:first-child{white-space:nowrap;width:58px}.tg td:nth-child(2),.tg td:nth-child(3){white-space:nowrap;width:78px}.tg-m{font-weight:700}.tg-m.np{color:#1F4E79}.tg-m.tv{color:#6B3FA0}.tg-h td:nth-child(3){color:#2F6B1F;font-weight:700}.tg-l td:nth-child(3){color:#D2560F;font-weight:700}.tg-t td{background:#FDECEC;font-weight:700}.tg-n{font-size:12px;color:#555;margin:2px 0}
     .gl{border:1px solid #F3C9A9;background:#FFF8F1;border-radius:6px;padding:6px 10px;margin:6px 0}.hw{margin:4px 0 0}.pp{margin:2px 0 0;color:#1F4E79}@media print{button{display:none}body{margin:0 auto}}
-  </style></head><body><button onclick="print()">🖨️ In / Lưu PDF</button><h1>LỘ TRÌNH HỌC – ${esc(s.name)}${s.cls?' – Lớp '+esc(s.cls):''}</h1><p>Grow with English – Tiếng Anh Ms. Minh Thư · Mỗi buổi 90 phút</p>${p.muc||(p.goals||[]).length?`<div class="gl"><b>Mục tiêu chung:</b> ${esc(p.muc||'')}${(p.goals||[]).map(g=>`<div>• ${esc(gName(g))}: ${wd(g.from)} → ${wd(g.to)}</div>`).join('')}</div>`:''}${body}</body></html>`);
+  </style></head><body><button onclick="print()">🖨️ In / Lưu PDF</button><h1>LỘ TRÌNH HỌC – ${esc(s.name)}${s.cls?' – Lớp '+esc(s.cls):''}</h1><p>Grow with English – Tiếng Anh Ms. Minh Thư</p>${p.muc||(p.goals||[]).length?`<div class="gl"><b>Mục tiêu chung:</b> ${esc(p.muc||'')}${(p.goals||[]).map(g=>`<div>• ${esc(gName(g))}: ${wd(g.from)} → ${wd(g.to)}</div>`).join('')}</div>`:''}${body}</body></html>`);
   w.document.close();
 }
 // lộ trình luyện thi (lo-trinh-luyen-thi.js): xem trước theo tuần, ghi ngày thi, bấm Chọn mới áp dụng
@@ -2005,7 +2006,7 @@ $('#pCsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Học sinh','Lớp','STT','Unit','Buổi','Tên buổi','Ngày','Trạng thái','Nội dung buổi học','Các mục ngữ pháp','Khảo (từ)','BTVN buổi kế tiếp','Khảo buổi sau','Chuẩn bị cho buổi sau','Khảo + sửa đầu giờ','Trên lớp (chi tiết)','BTVN (chi tiết)']];
   db.students.filter(s=>planOf(s.id)).sort((a,b)=>khoi(b)-khoi(a)||byKhoi(a,b)).forEach(s=>{const ds=planDates(s.id);
     planOf(s.id).items.forEach((it,i)=>{const ok=isDone(it),d=ok?it.date:ds[it.id];
-      rows.push([s.name,s.cls||'',i+1,it.u,it.s,it.k,d?dmy(d).join('/'):'',ok?'Đã học':'Dự kiến',it.gram,it.npd||'',it.vNum,it.next,it.nvNum,it.prep,it.fix||'',it.lop||'',it.btvn||'']);});});
+      rows.push([s.name,s.cls||'',i+1,it.u,it.s,it.k,d?dmy(d).join('/'):'',ok?'Đã học':'Dự kiến',it.gram,it.npd||'',it.vNum,it.next,it.nvNum,it.prep,tgFill({...it,tg:tgOf(s.id,it)}).fix||'',tgFill({...it,tg:tgOf(s.id,it)}).lop||'',it.btvn||'']);});});
   if(rows.length<2){toast('Chưa có lộ trình nào');return;}
   download(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),`LoTrinh_${today()}.csv`);toast('Đã xuất '+(rows.length-1)+' buổi');};
 
@@ -2016,7 +2017,7 @@ function init(){
   if(db.students.length)prefillFor($('#fStudent').value,false); else{writeForm({fDate:today(),fNo:1,fTotal:12,fPct:100,fVUnit:'Unit ',fVNum:30,fNVUnit:'Unit ',fNVNum:30});updatePreview();}
   $('#lMonth').value=today().slice(0,7);
 }
-init();
+ltSync();init();ltPush();
 // link riêng …/index.html#lich → mở thẳng tab Lịch học, ngày hôm nay (cô yêu cầu)
 const goLich=()=>{if(!lich.on)return;
   if(location.hash==='#lich'){$('#lDay').value=today();$('#navLich').click();window.scrollTo({top:0});}
@@ -2053,7 +2054,7 @@ if(window.ACC){
     await SYNC.now();const n=SYNC.pending();
     if(tg&&n&&!confirm(`Còn ${n} thay đổi CHƯA gửi lên được (mất mạng?). Đăng xuất bây giờ sẽ MẤT các thay đổi này.\nVẫn đăng xuất?`))return;
     // máy trợ giảng: xoá phiếu trong máy; máy cô: giữ dữ liệu + cài đặt, chỉ bỏ đăng nhập
-    (tg?['gwe-tg','gwe-sync-code',KEY,'gwe-sync-del-phieu','gwe-sync-known-phieu']:['gwe-tg','gwe-sync-code']).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    localStorage.removeItem('gwe-lt-khoa');(tg?['gwe-tg','gwe-sync-code',KEY,'gwe-sync-del-phieu','gwe-sync-known-phieu']:['gwe-tg','gwe-sync-code']).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     location.href='tro-giang.html';};
 }
 

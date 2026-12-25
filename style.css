@@ -484,3 +484,45 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 .tg-l td:nth-child(4){background:#FFF6EE}
 .tg-w td:nth-child(3){color:#6B3FA0}.tg-w td:nth-child(4){background:#F6F1FB}
 .tg-a{display:inline-block;margin-left:4px;padding:0 8px;border-radius:9px;background:#6B3FA0;color:#fff!important;font-size:12px;text-decoration:none;white-space:nowrap}
+
+/* ===== Lộ trình HK2 + tiến độ có ô tick (2026-12-25) ===== */
+.st-c{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:10px;white-space:nowrap}
+.st-c.s0{background:#E6F3DF;color:#2C6424}.st-c.s1{background:#FFF1D6;color:#8A5300}.st-c.s2{background:#FDE3DC;color:#B02A0C}
+.lt-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:15.5px;color:#1F4D1A}.lt-h>span:not(.st-c){font-size:13.5px;color:#5C6B57}
+.lt-p{margin-top:6px;font-size:14px}
+.lt-bu{margin-top:8px;background:#FFF6E5;border:1px solid #EBC988;border-radius:10px;padding:8px 10px;font-size:14px;color:#6B4300}
+.lt-bu label{display:flex;gap:8px;align-items:flex-start;margin-top:5px;font-weight:500;cursor:pointer}
+.lt-bu input,.lt-on input,.lt-tb input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#2C6424;cursor:pointer}
+.lt-tb{margin-top:8px}.lt-tb td:nth-child(5),.lt-tb th:nth-child(5){text-align:center;width:46px}
+.lt-tb tr.ok td{background:#F0F7EB}.lt-tb tr.ok td:nth-child(4){color:#5C6B57}
+.lt-b{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13.5px;color:#5C6B57}
+.lt-hw{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:14px}
+.lt-hw .btn{margin-top:5px}
+.lt-g:not(:empty){margin-top:10px;font-size:14px}.lt-g ul{margin:4px 0 0;padding:0;list-style:none}
+.lt-g li{padding:5px 10px;border-radius:8px;margin-top:4px}.lt-g .m0{background:#E6F3DF;color:#2C6424}.lt-g .m1{background:#FFF1D6;color:#6B4300}.lt-g .m2{background:#FDE3DC;color:#8E2208;font-weight:600}
+.lt-on{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;cursor:pointer}
+.hk-n{margin-bottom:10px}.hk-b{margin:4px 0 4px 12px}.hk-b p{font-size:13.5px;margin:6px 0}
+.hk-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;font-size:14px}.hk-hs label{display:flex;gap:6px;align-items:center;cursor:pointer}.hk-hs input{width:auto}
+.pi-le{font-size:12px;color:#B02A0C}
+.lich-plan details{margin-top:6px;font-size:14px}.lich-plan summary{cursor:pointer;font-weight:600;color:#2C6424}.lich-plan details p{margin:6px 0}
+/* dòng tiến độ trên phiếu gửi phụ huynh */
+.sheet .sh-td{margin:16px 0 0;border:1.6px solid #9CCB86;border-radius:14px;background:#F4FAEF;padding:8px 14px 9px;font-size:13.5px;line-height:1.45;color:#2C6424}
+.sheet .sh-td-a{display:flex;align-items:center;gap:10px;white-space:nowrap}.sheet .sh-td-a .h{font-size:12px;letter-spacing:.6px}
+.sheet .sh-td .bar{flex:1;height:8px;border-radius:5px;background:#DCEBD2;overflow:hidden}.sheet .sh-td .bar i{display:block;height:100%;background:#4C8F37}
+.sheet .sh-td em{font-style:normal;font-weight:700;padding:1px 10px;border-radius:10px;background:#2C6424;color:#fff;font-size:12.5px}
+.sheet .sh-td.s1 em{background:#B86E00}.sheet .sh-td.s2 em{background:#C2410C}
+.sheet .sh-td-b{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;color:#3B4A37}.sheet .sh-td-c{margin-top:3px;color:#8A3B0A;font-weight:600}
+#planTag{container-type:inline-size}
+@container (max-width:680px){.lt-hw{grid-template-columns:1fr}
+ .lt-tb,.lt-tb tbody{display:block}.lt-tb tr{display:grid;grid-template-columns:auto auto 1fr 30px;gap:2px 8px;align-items:center;border:1px solid #EADFD3;border-radius:8px;padding:6px 8px;margin-bottom:6px}
+ .lt-tb tr:first-child{display:none}.lt-tb td{border:0!important;padding:0!important;width:auto!important;background:none!important}
+ .lt-tb td:nth-child(4){grid-column:1/-1;font-size:14.5px}.lt-tb td:nth-child(5){grid-column:4;grid-row:1}.lt-tb tr.ok{background:#F0F7EB}.lt-tb input{width:22px;height:22px}}
+.pb-tbl td:nth-child(3),.pb-tbl td:nth-child(4){min-width:170px}.pb-tbl td:nth-child(5){white-space:nowrap}.pb-tbl .pb-k{white-space:normal}
+/* tự chia lộ trình theo số buổi (2026-12-25) */
+.tc{background:#fff;padding:14px}.tc-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0}.tc-f label{font-weight:600;font-size:14px;display:block}.tc-f select,.tc-f input{display:block;width:100%;margin-top:4px;min-width:0}
+.tc-q{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;margin:4px 0 8px}
+.tc-k{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}.tc-k label{display:flex;gap:6px;align-items:center;cursor:pointer}.tc-k input{width:auto}
+.tc-r{background:#F0F7EB;color:#2C4A24;border-radius:10px;padding:9px 12px;font-size:14.5px;margin:8px 0}.tc-r .no{color:#B02A0C;font-weight:600}
+.tc-w{background:#FFF1D6;color:#6B4300;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:2;margin:8px 0}
+.tc .hk-b{margin-left:0;padding:5px 0;border-bottom:1px solid #EEE6DC}.tc .hk-b summary{cursor:pointer}.tc #tcOk:disabled{opacity:.5;cursor:not-allowed}
+.tg-n td{background:#FAFAF7;color:#7A6A5C}
