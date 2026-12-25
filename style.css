@@ -506,12 +506,6 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 .pi-le{font-size:12px;color:#B02A0C}
 .lich-plan details{margin-top:6px;font-size:14px}.lich-plan summary{cursor:pointer;font-weight:600;color:#2C6424}.lich-plan details p{margin:6px 0}
 /* dòng tiến độ trên phiếu gửi phụ huynh */
-.sheet .sh-td{margin:16px 0 0;border:1.6px solid #9CCB86;border-radius:14px;background:#F4FAEF;padding:8px 14px 9px;font-size:13.5px;line-height:1.45;color:#2C6424}
-.sheet .sh-td-a{display:flex;align-items:center;gap:10px;white-space:nowrap}.sheet .sh-td-a .h{font-size:12px;letter-spacing:.6px}
-.sheet .sh-td .bar{flex:1;height:8px;border-radius:5px;background:#DCEBD2;overflow:hidden}.sheet .sh-td .bar i{display:block;height:100%;background:#4C8F37}
-.sheet .sh-td em{font-style:normal;font-weight:700;padding:1px 10px;border-radius:10px;background:#2C6424;color:#fff;font-size:12.5px}
-.sheet .sh-td.s1 em{background:#B86E00}.sheet .sh-td.s2 em{background:#C2410C}
-.sheet .sh-td-b{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;color:#3B4A37}.sheet .sh-td-c{margin-top:3px;color:#8A3B0A;font-weight:600}
 #planTag{container-type:inline-size}
 @container (max-width:680px){.lt-hw{grid-template-columns:1fr}
  .lt-tb,.lt-tb tbody{display:block}.lt-tb tr{display:grid;grid-template-columns:auto auto 1fr 30px;gap:2px 8px;align-items:center;border:1px solid #EADFD3;border-radius:8px;padding:6px 8px;margin-bottom:6px}

@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612252350">
+<link rel="stylesheet" href="style.css?v=202612252358">
 </head>
 <body>
 <header class="app">
@@ -393,11 +393,11 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="lo-trinh-khoa.js?v=202612252350"></script>
+<script src="lo-trinh-khoa.js?v=202612252358"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612252350"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612252358"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612252350"></script>
+<script src="lo-trinh-tien-do.js?v=202612252358"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -665,7 +665,6 @@ function sheetHTML(r){
     ${(()=>{const v=r.studentId&&r.vpOn?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* ô đếm chỉ hiện khi cô tích (cô đổi 2026-12-08) */
       const c=(lb,n)=>`<span class="sh-vc${n>=VP_N?' over':''}">${lb} <b class="hw">${n}/${VP_N}</b></span>`;
       return `<div class="sh-warn${w.length?'':' calm'}"><div class="sh-warn-t">${w.length?'⚠️ ':''}NHẮC NHỞ TRONG KHÓA</div><div class="sh-vcs">${c('Nghỉ',v.c.nghi)}${c('Khảo từ dưới 50%',v.c.khao)}${c('BTVN dưới 80%',v.c.bt)}</div>${w.map(x=>`<div class="hw">• ${esc(x.txt)}</div>`).join('')}</div>`;})()}
-    ${tdHTML(r)}
    </div>
    <div class="sh-foot"><div><span>THÔNG TIN LIÊN HỆ</span><span>SĐT: 0966.101.957 (Ms. Minh Thư)</span><span>GROW WITH ENGLISH</span></div></div>
   </div>`;

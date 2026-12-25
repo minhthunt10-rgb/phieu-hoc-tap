@@ -1,6 +1,6 @@
 /* ===== Lộ trình HK2 + tiến độ từng buổi (2026-12-25) =====
    - Phiếu ghi theo lộ trình mang thêm: lt = id buổi trong lộ trình · ltk = '1101…' việc đã làm trong bảng 90 phút (chưa đánh dấu gì = '')
-     · ltb = [mục bù đã xong] · tdOn/td = dòng tiến độ in trên phiếu (chụp lại lúc lưu).
+     · ltb = [mục bù đã xong]. Phiếu gửi phụ huynh KHÔNG in tiến độ (cô bỏ 2026-12-25).
      Phiếu vốn đã đồng bộ 2 chiều nên cô và trợ giảng luôn thấy cùng một tiến độ, không cần sửa Apps Script.
    - Lộ trình của em gửi sang máy trợ giảng bằng bản ghi reports {id:<hs>_LT, month:'LT'}; chỉ máy cô ghi, trợ giảng chỉ xem.
      Buổi giống mẫu LT_HK chỉ gửi [id, số thứ tự] cho gọn (1 ô Google Sheet tối đa 50.000 ký tự).
@@ -159,25 +159,17 @@ const ltTam=()=>{try{return JSON.parse(localStorage.getItem(DKEY)||'{}');}catch(
 function ltOpen(){ // gọi mỗi khi form đổi HS / đổi phiếu
   const ed=editingId&&db.sessions.find(x=>x.id===editingId),id=ed?ed.lt:(planFill&&planFill.id),sid=ed?ed.studentId:(planFill&&planFill.sid);
   if(!id||!sid){ltCur=null;return;}
-  if(ed)ltCur={sid,id,ed:1,k:(ed.ltk||'').split('').map(x=>x==='1'),b:[...(ed.ltb||[])],h:[...(ed.lth||[])],on:ed.tdOn!==0};
-  else{const t=ltTam()[sid+'@'+id]||{};ltCur={sid,id,k:t.k||[],b:t.b||[],h:t.h||[],on:true};}}
+  if(ed)ltCur={sid,id,ed:1,k:(ed.ltk||'').split('').map(x=>x==='1'),b:[...(ed.ltb||[])],h:[...(ed.lth||[])]};
+  else{const t=ltTam()[sid+'@'+id]||{};ltCur={sid,id,k:t.k||[],b:t.b||[],h:t.h||[]};}}
 function ltKeep(){if(!ltCur||ltCur.ed)return;const o=ltTam();o[ltCur.sid+'@'+ltCur.id]={k:ltCur.k,b:ltCur.b,h:ltCur.h,at:Date.now()};
   Object.keys(o).forEach(k=>{if(Date.now()-o[k].at>7*864e5)delete o[k];});try{localStorage.setItem(DKEY,JSON.stringify(o));}catch(e){}}
 const ltIt=()=>{const p=ltCur&&planOf(ltCur.sid);return p&&p.items.find(x=>x.id===ltCur.id);};
 // phần thêm vào phiếu khi đọc form (readForm)
 function ltForm(r){
   if(!ltCur||ltCur.sid!==r.studentId)return {};const p=planOf(ltCur.sid),it=ltIt();
-  const o={lt:ltCur.id,ltb:r.abs?[]:ltCur.b.slice(),lth:r.abs?[]:ltCur.h.slice(),tdOn:ltCur.on?1:0};if(!it)return o;
+  const o={lt:ltCur.id,ltb:r.abs?[]:ltCur.b.slice(),lth:r.abs?[]:ltCur.h.slice()};if(!it)return o;
   const tg=tgOf(ltCur.sid,it)||[];o.ltk=!r.abs&&ltCur.k.some(Boolean)?tg.map((x,i)=>ltCur.k[i]?1:0).join(''):'';
-  const x={...r,...o,id:editingId||'_moi'},s=ltStat(ltCur.sid,x),q=ltPos(p,it);
-  // việc trên lớp chưa kịp là chuyện của lớp, chỉ hiện cho cô/trợ giảng, không tính vào tình trạng gửi phụ huynh
-  const em=s.no.filter(z=>!/:l$/.test(z.key)),n=new Set(em.map(z=>z.ses)).size+s.lui;
-  o.td={...q,u:uL(it.u),v:s.v,b:s.b,kt:s.kt,st:n>=2?2:n?1:0,bu:[...new Set(em.map(z=>z.g))].slice(0,3),nghi:r.abs?1:0};return o;}
-// dòng tiến độ in trên phiếu gửi phụ huynh
-function tdHTML(r){const t=r.td;if(!r.tdOn||!t)return '';const pc=Math.round(t.n/t.N*100),c=(a,b)=>`<span>${a} <b>${esc(b)}</b></span>`;
-  return `<div class="sh-td s${t.st}"><div class="sh-td-a"><b class="h">TIẾN ĐỘ LỘ TRÌNH</b><div class="bar"><i style="width:${pc}%"></i></div><b>Buổi ${t.n}/${t.N}</b><em>${ST_T[t.st]}</em></div>
-    <div class="sh-td-b">${c(esc(t.u)+':',`buổi ${t.i}/${t.m}`)}${t.v?c('Từ vựng thuộc:',t.v):''}${t.b!=null?c('BTVN trung bình:',t.b+'%'):''}${t.kt!=null?c('Kiểm tra gần nhất:',vn1(t.kt)+' điểm'):''}</div>
-    ${t.nghi?'<div class="sh-td-c">Con nghỉ, bài hôm nay dời sang buổi sau.</div>':t.bu&&t.bu.length?`<div class="sh-td-c">Buổi sau con cần: ${esc(t.bu.join('; '))}.</div>`:''}</div>`;}
+  return o;}
 // hướng dẫn xử lý theo kết quả vừa nhập – trợ giảng làm theo, không phải hỏi
 function ltGuide(){
   const el=$('#ltGuide');if(!el||!ltCur)return;const r=readForm(),a=pKhao(r),b=pBt(r),c=pKt(r),o=[],add=(m,t)=>o.push(`<li class="m${m}">${t}</li>`);
@@ -203,8 +195,7 @@ function ltPanel(){
       <div class="lt-b"><button type="button" class="btn sm" id="ltAll">Đã làm hết</button><span id="ltCnt"></span></div>`
       :it.lop?`<div class="pt-d"><div><b>Khảo + sửa đầu giờ</b><br>${D(it.fix||'—')}</div><div><b>Trên lớp</b><br>${D(it.lop)}</div></div>`:it.npd?`<div>${esc(it.npd)}</div>`:'')
     +`<div class="lt-hw"><div><b>Bài tập về nhà</b><br>${D(it.btvn||it.next||'—')}</div>${it.th?`<div><b>Làm thêm (em nào xong sớm)</b><br>${D(it.th)}${/^Không/.test(it.th)?'':'<br><button type="button" class="btn sm g" id="ltTh">Ghi bài làm thêm vào phiếu</button>'}</div>`:''}</div>
-    <div id="ltGuide" class="lt-g"></div>
-    <label class="lt-on"><input type="checkbox" id="ltOn"${ltCur.on?' checked':''}> Hiện dòng tiến độ trên phiếu gửi phụ huynh</label>`;
+    <div id="ltGuide" class="lt-g"></div>`;
   el.style.display='block';
   const cnt=()=>{const c=$('#ltCnt');if(!c)return;const n=tg.filter((r,i)=>ltCur.k[i]).length;c.textContent=n===0?'Chưa đánh dấu việc nào':n===tg.length?'Đã làm hết buổi học':`Đã làm ${n}/${tg.length} việc. Việc chưa tích sẽ hiện ở phần Bù đầu buổi của buổi sau.`;};
   el.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{ltCur.k[+c.dataset.k]=c.checked;c.closest('tr').classList.toggle('ok',c.checked);ltKeep();cnt();updatePreview();});
@@ -212,7 +203,6 @@ function ltPanel(){
   el.querySelectorAll('[data-ve]').forEach(c=>c.onchange=()=>{const k=c.dataset.ve;ltCur.h=ltCur.h.filter(z=>z!==k);if(c.checked)ltCur.h.push(k);c.closest('label').classList.toggle('ok',c.checked);const z=vt.find(y=>y.a===`data-ve="${esc(k)}"`);if(z)z.on=c.checked;$('#ltVe').innerHTML=ltDem(vt);ltKeep();updatePreview();});
   if($('#ltAll'))$('#ltAll').onclick=()=>{ltCur.k=tg.map(()=>true);el.querySelectorAll('[data-k]').forEach(c=>{c.checked=true;c.closest('tr').classList.add('ok');});ltKeep();cnt();updatePreview();};
   if($('#ltTh'))$('#ltTh').onclick=()=>{const t=$('#fNext'),v='Làm thêm: '+it.th;if(!t.value.includes(v))t.value=(t.value.trim()?t.value.trim()+'\n':'')+v;updatePreview();toast('Đã ghi bài làm thêm vào ô BTVN buổi kế tiếp');};
-  $('#ltOn').onchange=e=>{ltCur.on=e.target.checked;updatePreview();};
   cnt();ltGuide();}
 /* lớp ghép: bấm "Lưu & HS tiếp theo" mà em sau cũng đang ở đúng buổi đó → gắn lộ trình + chép ô tick (nội dung chung giữ nguyên) */
 let ltLast=null;
