@@ -624,3 +624,24 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
  #v-lotrinh .pi-body table.tg,#v-lotrinh .pi-body .tg tbody{display:block}#v-lotrinh .pi-body .tg tr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--lt-line)}
  #v-lotrinh .pi-body .tg tr:has(th){display:none}#v-lotrinh .pi-body .tg td{display:block;width:auto;border:0;padding:0;background:none}#v-lotrinh .pi-body .tg td:nth-child(4){grid-column:1/-1}}
 @media(max-width:520px){header.app{gap:8px;padding:8px 10px}header.app h1{font-size:16px}header.app img{width:36px;height:36px}header.app h1{white-space:nowrap}header.app>div:first-of-type{flex:none}header.app .sync-btn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+#v-lotrinh .vc-ct{display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}#v-lotrinh .vc-ct>span{flex:1 1 260px}
+/* bài từng buổi có ô tích (2026-12-25) */
+.bai{border:1px solid #CFE0C6;border-radius:12px;background:#FAFCF8;padding:12px 14px;margin:0 0 14px;color:var(--ink)}
+.bai-t{background:#FFFBF3;border-color:#EBD5AE}#planTag .bai{margin:10px 0 0}
+.bai-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px}.bai-h>b{font-size:15.5px}.bai .bai-h em{font-style:normal;font-size:13.5px;font-weight:600;color:#4F5B4B!important}
+.bai-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 22px}.bai-c small{display:block;font-size:13px;font-weight:600;color:#5F5B52;margin:8px 0 0}
+.bai .tg-m{display:inline-block;font-size:13px}
+.bai label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14.5px;line-height:1.4;font-weight:500;color:var(--ink);cursor:pointer;margin:0}
+.bai label input{width:20px;height:20px;flex:none;margin:0;accent-color:#2C6424;cursor:pointer}.bai label:has(input:disabled),.bai input:disabled{cursor:default}
+.bai label.ok span{color:#5C6B57}
+.bai-n{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;border-top:1px solid #DDE7D7;margin-top:10px;padding-top:10px;font-size:13.5px;color:#4F5B4B}
+#v-lotrinh .pi-tg1{grid-template-columns:1fr}#v-lotrinh .pi-row.done[data-i]{cursor:pointer}
+@media(max-width:700px){.bai label{padding:8px 0}.bai label input{width:22px;height:22px}}
+/* ống phần trăm (2026-12-25) */
+.ong{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);white-space:nowrap}
+.ong-t{font-weight:600}.ong-o{display:block;width:110px;height:14px;border-radius:999px;background:#E9E6DD;border:1px solid #D5D0C3;overflow:hidden;flex:none}
+.ong-o i{display:block;height:100%;border-radius:999px;background:#4E9A3B}
+.ong b{min-width:38px;text-align:right;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums}.ong small{font-size:13px!important;color:#5F5B52!important;display:inline!important;margin:0!important}
+.ong-c{display:grid;gap:10px;margin:16px 0 6px}.ong-c .ong{display:grid;grid-template-columns:96px minmax(0,1fr) 44px 84px;gap:10px}.ong-c .ong-o{width:auto;height:18px}
+#v-lotrinh .plan-u .ong{margin-left:auto;font-weight:400}
+@media(max-width:700px){.ong-c .ong{grid-template-columns:82px minmax(0,1fr) 42px 74px;gap:7px}#v-lotrinh .plan-u .ong{margin-left:0;width:100%}#v-lotrinh .pi-row{flex-wrap:wrap}#v-lotrinh .pi-row .pi-tt{flex:1 1 150px}#v-lotrinh .pi-row>.ong{order:9;width:100%}#v-lotrinh .pi-row>.ong .ong-o,#v-lotrinh .plan-u .ong-o{flex:1;width:auto}}

@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612252100">
+<link rel="stylesheet" href="style.css?v=202612252350">
 </head>
 <body>
 <header class="app">
@@ -393,11 +393,11 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="lo-trinh-khoa.js?v=202612251500"></script>
+<script src="lo-trinh-khoa.js?v=202612252350"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612251500"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612252350"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612252100"></script>
+<script src="lo-trinh-tien-do.js?v=202612252350"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -1803,33 +1803,37 @@ function renderPlanBody(){
   const F=planInfo(sid),{ds,pend,T,nos,ktK,nxt}=F,last=latestSess(sid),endD=pend.length?ds[pend[pend.length-1].id]:'',kt=ktToi(F),dnN=p.items.length-pend.length;
   // ngày thi (lộ trình luyện thi): còn mấy buổi trước thi, cảnh báo nếu lộ trình xong sau ngày thi
   const ex=p.exam||'',nBf=ex?pend.filter(it=>ds[it.id]&&ds[it.id]<ex).length:0,o=(a,b,c)=>`<div><span>${a}</span><b>${b}</b><small>${c||''}</small></div>`;
+  const PT=ltPt(sid,p.items,nxt);
   $('#pSum').innerHTML=`<div class="pd-h">${ten}${stChip(sid)}<button class="btn g pd-in" id="pPrint">In lộ trình</button></div>
     <div class="pd-s">${o('Đang học',nxt?esc(uL(nxt.u)):'Đã xong',`Buổi ${last?esc(last.fNo):0}/${T} của khóa`)}${o('Buổi tới',nxt?wd(ds[nxt.id])||'Chưa xếp ngày':'Không còn',nxt?esc(nxt.k):'')}${o('Kiểm tra tới',kt?wd(ds[kt.id])||'Chưa xếp ngày':'Không có',kt?(kind(kt.k)==='kt'?esc(kt.k):'Kiểm tra '+ktK(nos[kt.id])+' khóa'):'')}${o('Dự kiến xong',endD?wd(endD):'–',`Còn ${pend.length} buổi`)}</div>
-    <div class="pd-b"><i style="width:${p.items.length?Math.round(dnN/p.items.length*100):0}%"></i></div><p class="hint pd-n">Đã học ${dnN}/${p.items.length} buổi của lộ trình${!ltDays(sid)?'. <em>Em chưa có lịch học nên chưa tính được ngày.</em>':''}</p>`
+    <div class="ong-c">${ltOng('Buổi đã học',dnN,p.items.length,'buổi')}${PT.NP[1]?ltOng('Ngữ pháp',...PT.NP):''}${PT.TV[1]?ltOng('Từ vựng',...PT.TV):''}</div><p class="hint pd-n">Ngữ pháp và Từ vựng tính theo số bài đã tích${PT.trong?`. ${PT.trong} buổi đã học chưa tích bài nào nên ống chưa tăng`:''}${!ltDays(sid)?'. <em>Em chưa có lịch học nên chưa tính được ngày.</em>':''}</p>`
     +(p.thi||ex?`<div class="thi-d"><label>Ngày thi <input type="date" id="pExam" value="${esc(ex)}"></label>${ex?`<span>Còn <b>${nBf}</b> buổi trước thi.`+(endD&&endD>=ex?` <em class="thi-w">${pend.length-nBf} buổi rơi vào hoặc sau ngày thi, cần bớt buổi hoặc học thêm mỗi tuần.</em>`:'')+'</span>':'<span>Chưa ghi ngày thi</span>'}<a class="btn g" href="bao-cao.html#tw=${sid}">Báo cáo tuần cho phụ huynh</a></div>`:'');
   if($('#pExam'))$('#pExam').onchange=e=>{p.exam=e.target.value;saveLich();renderPlan();};
   const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join('<br>');
   // chi tiết 1 buổi: 3 cột (lộ trình chi tiết) hoặc nội dung / BTVN (khung chung)
-  const det=it=>tgOf(sid,it)?`<div class="pi-g pi-tg"><div><span>Lịch ${tgOf(sid,it).reduce((a,r)=>a+r[0],0)} phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div><div><span>Bài tập về nhà</span>${L(it.btvn)||'—'}${it.th?`<br><br><span>Làm thêm</span>${L(it.th)}`:''}</div></div>${ltP(it)?`<div class="pi-prep">Chuẩn bị trước giờ học: ${esc(ltP(it))}</div>`:''}${it.prep?`<div class="pi-prep">Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
-   :`<div class="pi-g">`+(it.lop!==undefined
+  const det=it=>tgOf(sid,it)?`${ltBai(sid,it,nxt)}<div class="pi-g pi-tg1"><div><span>Lịch ${tgOf(sid,it).reduce((a,r)=>a+r[0],0)} phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div></div>${ltP(it)?`<div class="pi-prep">Chuẩn bị trước giờ học: ${esc(ltP(it))}</div>`:''}${it.prep?`<div class="pi-prep">Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
+   :ltBai(sid,it,nxt)+`<div class="pi-g">`+(it.lop!==undefined
       ?`<div><span>Khảo + sửa đầu giờ</span>${L(it.fix)||'—'}</div><div><span>Trên lớp</span>${L(it.lop)||'—'}</div><div><span>Bài tập về nhà</span>${L(it.btvn)||'—'}</div>`
       :`<div><span>Nội dung buổi học</span>${L(it.gram)||'—'}${it.npd?`<div class="pi-np">${esc(it.npd)}</div>`:''}</div><div><span>Bài tập về nhà</span>${L(it.next)||'—'}</div>`)
     +`</div>${it.prep?`<div class="pi-prep">Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`;
   const dOf=it=>isDone(it)?it.date:ds[it.id];
   const uRange=a=>{const d=a.map(dOf).filter(Boolean).sort();return d.length?`${wd(d[0])} → ${wd(d[d.length-1])} · `:'';};
   let html='';const units=[...new Set(p.items.map(x=>x.u))];
+  // Unit chưa học còn dùng khung chung (không có trang sách) mà đã có bản chi tiết → 1 nút đổi hết
+  const chung=units.filter(u=>{const a=p.items.filter(x=>x.u===u);return ltOf(sid,u)&&a.every(x=>!isDone(x)&&!/^(ct|hk|tc)$/.test(x.src||''));});
+  if(chung.length&&!window.TG_MODE)html+=`<div class="plan-sw vc-ct"><span>Unit ${chung.map(esc).join(', ')} đang dùng khung chung, chưa có số từ và trang sách.</span><button class="btn" id="pCt">Đổi sang bản chi tiết</button></div>`;
   units.forEach(u=>{
     const its=p.items.map((it,i)=>({it,i})).filter(x=>x.it.u===u),dn=its.filter(x=>isDone(x.it)),lt=ltOf(sid,u),hk=its.some(x=>x.it.src==='hk');
-    const sw=!hk&&!dn.length&&lt&&its.every(x=>x.it.src!=='ct')
-      ?`<div class="plan-sw">Có lộ trình chi tiết ${lt.buoi.length} buổi cho Unit ${esc(u)} <button class="btn sm" data-sw="${esc(u)}">Xem gợi ý</button><div class="sw-box"></div></div>`:'';
-    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct'||x.it.src==='hk')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}xong ${dn.length}/${its.length} buổi</small></div>${sw}`;
+    const sw=!window.TG_MODE&&chung.includes(u)
+      ?`<div class="plan-sw">Unit ${esc(u)} có bản chi tiết ${lt.buoi.length} buổi. <button class="btn sm g" data-sw="${esc(u)}">Xem gợi ý</button><div class="sw-box"></div></div>`:'';
+    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct'||x.it.src==='hk')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}xong ${dn.length}/${its.length} buổi</small>${(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,its.map(x=>x.it),nxt))}</div>${sw}`;
     // các buổi đã học gom 1 dòng, bấm mới xem
-    if(dn.length)html+=`<details class="pi-done"><summary>Đã học ${dn.length} buổi, bấm để xem</summary>`
-      +dn.map(({it})=>`<div class="pi-row done"><span class="pi-dt">${it.date?`<b>${dm(it.date)}</b>${thuOf(it.date)}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'}</small></span></div>`).join('')+'</details>';
+    if(dn.length)html+=`<details class="pi-done"${dn.some(x=>pOpen.has(x.it.id))?' open':''}><summary>Đã học ${dn.length} buổi, bấm để xem</summary>`
+      +dn.map(({it,i})=>`<div class="pi-row done${pOpen.has(it.id)?' open':''}" data-i="${i}"><span class="pi-dt">${it.date?`<b>${dm(it.date)}</b>${thuOf(it.date)}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'} · bấm xem bài đã làm</small></span>${(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,[it],nxt))}</div>${pOpen.has(it.id)?`<div class="pi-body">${ltBai(sid,it,nxt)||'Buổi này chưa ghi bài.'}</div>`:''}`).join('')+'</details>';
     its.filter(x=>!isDone(x.it)).forEach(({it,i})=>{
       const cur=it===nxt,kk=ktK(nos[it.id]),open=cur||pOpen.has(it.id);
       html+=`<div class="pi-row${cur?' cur':''}${kk?' ktk':''}${open?' open':''}" data-i="${i}">
-        <span class="pi-dt">${ds[it.id]?`<b>${dm(ds[it.id])}</b>${thuOf(ds[it.id])}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'}/${T} của khóa${cur?' · <i>buổi tới</i>':''}</small></span>
+        <span class="pi-dt">${ds[it.id]?`<b>${dm(ds[it.id])}</b>${thuOf(ds[it.id])}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'}/${T} của khóa${cur?' · <i>buổi tới</i>':''}</small></span>${cur?(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,[it],nxt)):''}
         ${hkLe(it,ds[it.id])}${kind(it.k)==='kt'?'<span class="pi-kt">Kiểm tra</span>':''}${kk?`<span class="pi-kt">Kiểm tra ${kk} khóa</span>`:''}<button class="pi-e" data-a="ed">Sửa</button></div>
         ${open?`<div class="pi-body">${det(it)}</div>`:''}<div class="pi-ed" id="pe${i}"></div>`;});
   });
@@ -1848,6 +1852,9 @@ function renderPlanBody(){
   $$('#pBody .pi-row[data-i]').forEach(r=>r.onclick=e=>{const it=p.items[+r.dataset.i];
     if(e.target.closest('[data-a=ed]')){planEdit(sid,+r.dataset.i);return;}
     if(it===nxt)return;pOpen.has(it.id)?pOpen.delete(it.id):pOpen.add(it.id);renderPlanBody();});
+  ltBaiWire($('#pBody'),sid,nxt,renderPlanBody);
+  if($('#pCt'))$('#pCt').onclick=()=>{if(!confirm('Đổi Unit '+chung.join(', ')+' sang bản chi tiết? Các buổi của những Unit này sẽ được thay, kể cả buổi cô đã sửa tay. Unit đã học giữ nguyên.'))return;
+    const all=makeItems(chung,sid),da=new Set();p.items=p.items.flatMap(x=>!chung.includes(x.u)?[x]:da.has(x.u)?[]:(da.add(x.u),all.filter(y=>y.u===x.u)));saveLich();renderPlan();toast('Đã đổi sang bản chi tiết');};
   $$('#pBody [data-sw]').forEach(b=>b.onclick=()=>{const u=b.dataset.sw,box=b.parentNode.querySelector('.sw-box');
     if(box.innerHTML){box.innerHTML='';return;}
     sugUI(box,sid,[u],items=>{const i0=p.items.findIndex(x=>x.u===u);const rest=p.items.filter(x=>x.u!==u);rest.splice(i0,0,...items);p.items=rest;saveLich();renderPlan();toast('Đã đổi Unit '+u+' theo lựa chọn');});});

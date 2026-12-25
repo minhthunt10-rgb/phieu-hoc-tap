@@ -4,7 +4,9 @@
    - Mọi bài tập còn lại trong 2 cuốn sách: dư giờ thì làm trên lớp, không thì thành bài về nhà → không bài nào bị bỏ.
    - Thiếu giờ thì rút gọn (trên lớp c1→5, còn lại về nhà); vẫn thiếu thì báo cần thêm buổi hay thêm phút. */
 (function(){
-const L='ABCDEF';
+const L='ABCDEFGH';
+// mỗi khối khác nhau số từ (H.nt) và số mục ngữ pháp; trang: P lý thuyết, Q bài luyện (khối 11 mỗi mục 1 trang nên chỉ có A)
+const NT=H=>H.nt||52,tu1=H=>`1–${NT(H)/2}`,tu2=H=>`${NT(H)/2+1}–${NT(H)}`,pg=(x,j)=>x.P?x.P[j]:x.A+j,qg=(x,j)=>x.Q?x.Q[j]:x.A+j,cuoi=x=>L[x.m.length-1],e1=t=>/^Ex/.test(t)?t:'Ex 1 '+t;
 function viec(H,tu,den,kt){ // → {C: việc trên lớp theo thứ tự, B: bài tập gắn sau việc nào}
   const C=[],B=[],us=new Set();H.buoi.slice(tu-1,den).forEach(b=>{if(/^\d/.test(b.u))us.add(b.u);});
   const c=(u,ty,ten,d,g)=>{C.push({u,ty,ten,d,g:g||d});return C.length-1;}; // d = dòng đủ giờ, g = dòng rút gọn
@@ -15,28 +17,28 @@ function viec(H,tu,den,kt){ // → {C: việc trên lớp theo thứ tự, B: b�
       else c(u,'on',b.k,r,r.map(x=>[x[1]==='l'?20:10,...x.slice(1)]));
       const un=(b.k.match(/Unit (\d+)$/)||[])[1];
       b.next.split('\n').forEach(t=>{if(un&&us.has(un)&&/BTVN B/.test(t))return;B.push({u,line:t,p:15,a:C.length-1});});continue;}
-    const x=H.raw[u],np=(j)=>{const f=[[8,'h','NP',`Slide Unit ${u}, mục ${L[j]}: ${x.m[j]} (sách tr${x.A+j})`]];
-      const k=c(u,'np',L[j],[...f,[8,'l','NP',`Luyện tập ${L[j]} c1→5, c11→15/tr${x.A+j}`],[4,'c','NP',`Bấm slide chữa Luyện tập ${L[j]}`]],
-        [[6,...f[0].slice(1)],[5,'l','NP',`Luyện tập ${L[j]} c1→5/tr${x.A+j}`],[3,'c','NP',`Bấm slide chữa Luyện tập ${L[j]}`]]);
-      B.push({u,mon:'NP',ex:L[j],tr:x.A+j,p:8,l:8,s:4,a:k});},
-      tu26=(t,tr)=>c(u,'tu',t,[[12,'w','TV',`Bật flashcard Unit ${u} từ ${t} (sách tr${tr}) · khobaitap.msminhthu.com/grow-with-english-kit/kho-tv-u${u}-lop11/`]]),
-      tv=j=>bt(u,'TV',`Bài ${j}/tr${x.tv[j-1]}`,8,7,4),nb=j=>bt(u,'NP',`Bài ${j}/tr${x.b[j-1]}`,10,10,4),ex=j=>bt(u,'TV',`Ex 1 ${x.e1[j]}`,14,12,5);
-    if(b.s===1){tu26('1–26',x.w[0]);np(0);np(1);tv(1);}
-    if(b.s===2){tu26('27–52',x.w[1]);c(u,'mr','mở rộng từ',[[8,'w','TV',`Phần Mở rộng: họ từ, collocation (sách tr${x.mr})`]],[[5,'w','TV',`Phần Mở rộng: họ từ, collocation (sách tr${x.mr})`]]);np(2);np(3);tv(2);tv(3);ex(0);}
+    const x=H.raw[u],np=(j)=>{const f=[[8,'h','NP',`Slide Unit ${u}, mục ${L[j]}: ${x.m[j]} (sách tr${pg(x,j)})`]];
+      const k=c(u,'np',L[j],[...f,[8,'l','NP',`Luyện tập ${L[j]} c1→5, c11→15/tr${qg(x,j)}`],[4,'c','NP',`Bấm slide chữa Luyện tập ${L[j]}`]],
+        [[6,...f[0].slice(1)],[5,'l','NP',`Luyện tập ${L[j]} c1→5/tr${qg(x,j)}`],[3,'c','NP',`Bấm slide chữa Luyện tập ${L[j]}`]]);
+      B.push({u,mon:'NP',ex:L[j],tr:qg(x,j),p:8,l:8,s:4,a:k});},
+      tu26=(t,tr)=>c(u,'tu',t,[[12,'w','TV',`Bật flashcard Unit ${u} từ ${t} (sách tr${tr}) · khobaitap.msminhthu.com/grow-with-english-kit/kho-tv-u${u}-lop${H.khoi}/`]]),
+      tv=j=>bt(u,'TV',`Bài ${j}/tr${x.tv[j-1]}`,8,7,4),nb=j=>bt(u,'NP',`Bài ${j}/tr${x.b[j-1]}`,10,10,4),ex=j=>bt(u,'TV',e1(x.e1[j]),14,12,5,{ex1:1});
+    if(b.s===1){tu26(tu1(H),x.w[0]);np(0);np(1);tv(1);}
+    if(b.s===2){tu26(tu2(H),x.w[1]);c(u,'mr','mở rộng từ',[[8,'w','TV',`Phần Mở rộng: họ từ, collocation (sách tr${x.mr})`]],[[5,'w','TV',`Phần Mở rộng: họ từ, collocation (sách tr${x.mr})`]]);np(2);np(3);tv(2);tv(3);ex(0);}
     if(b.s===3){c(u,'cum','cụm từ',[[10,'h','TV',`Cụm từ và cấu trúc (sách tr${x.c})`]],[[7,'h','TV',`Cụm từ và cấu trúc (sách tr${x.c})`]]);np(4);np(5);
       if(kt.nhanh)c(u,'nh','bài nhanh 10 câu',[[10,'t','NP',`Kiểm tra nhanh: Luyện tập tổng hợp Bài 1/tr${x.b[0]}, 10 câu, thu và chấm`]]);else nb(1);tv(4);tv(5);ex(1);}
-    if(b.s===4){c(u,'ot','ôn mục A–F',[[8,'h','NP',`Ôn nhanh mục A–F: ${x.np}`]],[[5,'h','NP',`Ôn nhanh mục A–F: ${x.np}`]]);nb(2);nb(3);tv(6);tv(7);nb(4);nb(5);bt(u,'NP',`BTVN A/tr${x.bt[0]}`,10,10,4);bt(u,'NP',`Bảng tự kiểm tra/tr${x.tk}`,5,6,3);tv(8);ex(2);}
+    if(b.s===4){for(let j=6;j<x.m.length;j++)np(j);c(u,'ot','ôn mục A–'+cuoi(x),[[8,'h','NP',`Ôn nhanh mục A–${cuoi(x)}: ${x.np}`]],[[5,'h','NP',`Ôn nhanh mục A–${cuoi(x)}: ${x.np}`]]);nb(2);nb(3);tv(6);tv(7);nb(4);nb(5);bt(u,'NP',`BTVN A/tr${x.bt[0]}`,10,10,4);bt(u,'NP',`Bảng tự kiểm tra/tr${x.tk}`,5,6,3);tv(8);ex(2);}
     if(b.s===5){if(kt.np)c(u,'tnp','Kiểm tra ngữ pháp',[[45,'t','NP',`Bài test tổng hợp Chuyên đề ${u}, 50 câu/tr${x.ts}`]]);
       if(!kt.np&&C.length)bt(u,'NP',`Bài test Chuyên đề ${u}/tr${x.ts}`,40,45,10);
-      const D=(j,p)=>bt(u,'TV',`Bài đọc ${j}/tr${x.d[j-1]}`,p,15,5);if(!C.length)c(u,'ot','ôn mục A–F',[[8,'h','NP',`Ôn nhanh mục A–F: ${x.np}`]]);D(1,12);D(2,12);D(3,12);ex(3);}
-    if(b.s===6){if(kt.tv)c(u,'ttv','Kiểm tra từ vựng + đọc hiểu',[[45,'t','TV','Từ vựng + đọc hiểu: '+x.kt]]);else{if(!C.length)c(u,'ot','ôn từ vựng',[[8,'h','TV',`Ôn 52 từ Unit ${u}`]]);bt(u,'TV',x.kt,40,40,10);}
+      const D=(j,p)=>bt(u,'TV',`Bài đọc ${j}/tr${x.d[j-1]}`,p,15,5);if(!C.length)c(u,'ot','ôn mục A–'+cuoi(x),[[8,'h','NP',`Ôn nhanh mục A–${cuoi(x)}: ${x.np}`]]);D(1,12);D(2,12);D(3,12);ex(3);}
+    if(b.s===6){if(kt.tv)c(u,'ttv','Kiểm tra từ vựng + đọc hiểu',[[45,'t','TV','Từ vựng + đọc hiểu: '+x.kt]]);else{if(!C.length)c(u,'ot','ôn từ vựng',[[8,'h','TV',`Ôn ${NT(H)} từ Unit ${u}`]]);bt(u,'TV',x.kt,40,40,10);}
       if(kt.np)c(u,'cnp','sửa bài kiểm tra ngữ pháp',[[20,'c','NP',`Trả bài kiểm tra ngữ pháp Unit ${u}, chữa câu nhiều em sai`]],[[10,'c','NP',`Trả bài kiểm tra ngữ pháp Unit ${u}, chữa câu nhiều em sai`]]);
       bt(u,'TV',x.sx,14,12,5);nb(6);if(x.th)bt(u,'TV',x.th,20,18,6);nb(7);bt(u,'NP',`BTVN B/tr${x.bt[1]}`,10,10,4);bt(u,'NP',`BTVN C/tr${x.bt[2]}`,10,10,4);}
   }
   // bài luyện chung của Unit giao được ngay khi đã học đủ phần cần: rải sớm cho đều, không dồn cuối Unit
   B.forEach(b=>{if(!b.ref)return;const tim=(ty,ten)=>C.findIndex(c=>c.u===b.u&&c.ty===ty&&(!ten||c.ten===ten));let v=-1;
-    if(b.mon==='TV'&&!/^Bài [123]\//.test(b.ref)&&b.p<40)v=/^Ex 1 /.test(b.ref)?Math.max(tim('tu','27–52'),tim('mr')):tim('cum');
-    if(b.mon==='NP'&&b.p<40)v=tim('np','F');
+    if(b.mon==='TV'&&!/^Bài [123]\//.test(b.ref)&&b.p<40)v=b.ex1?Math.max(tim('tu',tu2(H)),tim('mr')):tim('cum');
+    if(b.mon==='NP'&&b.p<40)v=tim('np',cuoi(H.raw[b.u]));
     if(v>=0&&v<b.a)b.a=v;});
   return {C,B};}
 const M=d=>d.reduce((a,r)=>a+r[0],0);
@@ -78,7 +80,7 @@ window.lapLT=function(o){
     return {loi:'thieu',n2,T2,C};}
   // giao bài: mỗi buổi lấy bài đang chờ, dư giờ thì làm trên lớp, còn lại về nhà theo mức đều nhau
   const exR=(b,gon)=>`Ex ${b.ex} ${gon?'c6→20':'c6→10, c16→20'}/tr${b.tr}`;
-  const hang=b=>b.ex?0:b.line?1:+b.u*100+(/^Bài (\d)/.test(b.ref)?+b.ref[4]*2+(b.mon==='TV'?0:1):/^BTVN|^Bảng/.test(b.ref)?20:/^Bài đọc/.test(b.ref)?30:/^Ex 1 /.test(b.ref)?31:40);
+  const hang=b=>b.ex?0:b.line?1:+b.u*100+(/^Bài (\d)/.test(b.ref)?+b.ref[4]*2+(b.mon==='TV'?0:1):/^BTVN|^Bảng/.test(b.ref)?20:/^Bài đọc/.test(b.ref)?30:b.ex1?31:40);
   const chay=tran=>{const cho=[],out=[];let bi=0;const S=B.slice().sort((x,y)=>x.a-y.a);
     r.cat.forEach(([i,j],si)=>{const cs=C.slice(i,j+1),co={};cs.forEach(c=>co[c.ty]=1);
       while(bi<S.length&&S[bi].a<=j)cho.push(S[bi++]);cho.sort((x,y)=>hang(x)-hang(y)); // theo thứ tự trong sách: Bài trước, bài đọc và Exercise sau
@@ -99,7 +101,7 @@ window.lapLT=function(o){
     if(k>=n)return {vNum:'',kU:'Không giao',t:''};const w=hoc[k-1],d=ds[k],pu=ds[k-1].cs[ds[k-1].cs.length-1].u;
     if(d.co.ttv)return {vNum:'',kU:`Unit ${d.cs.find(c=>c.ty==='ttv').u}, trong bài kiểm tra`,t:''};
     if(w.length){const g={};w.forEach(c=>(g[c.u]=g[c.u]||[]).push(c.ten));const ten=Object.entries(g).map(([u,a])=>`Unit ${u}, từ ${a.length>1?a[0].split('–')[0]+'–'+a[a.length-1].split('–')[1]:a[0]}`).join(' ; ');
-      return {vNum:26*w.length,kU:ten,t:`Khảo ${26*w.length} từ: ${ten}${w.length>1?', chỉ hỏi nghĩa':''}`};}
+      return {vNum:NT(H)/2*w.length,kU:ten,t:`Khảo ${NT(H)/2*w.length} từ: ${ten}${w.length>1?', chỉ hỏi nghĩa':''}`};}
     const ten=ds[k-1].co.cum?`Unit ${ds[k-1].cs.find(c=>c.ty==='cum').u}, 10 cụm từ và 10 từ`:/^\d/.test(pu)?`Unit ${pu}, từ trộn`:`${pu}, từ hay sai`;return {vNum:20,kU:ten,t:`Khảo 20 từ: ${ten}`};};
   const items=ds.map((d,k)=>{const kh=khao(k),kn=khao(k+1),us=un(d.cs.map(c=>c.u)),tg=[];
     if(!d.co.ttv)tg.push([d.co.tnp||d.co.de?10:q.k,'k','TV',kh.t]);
@@ -116,8 +118,8 @@ window.lapLT=function(o){
     un(d.nha.filter(b=>b.line).map(b=>b.line)).forEach(t=>bv.push(t));
     if(d.co.tnp||d.co.ttv)bv.push('Copy các câu sai trong tờ kiểm tra (2 lần/1 câu)');
     const so=us.filter(u=>/^\d/.test(u));if(!bv.length)bv.push('Làm lại các câu trong tờ câu sai');if(so.length)bv.push(`Làm link BT từ vựng gửi Ms (Unit ${so.join(', ')})`);
-    const nx=ds[k+1],on=nx?nx.cs.filter(c=>c.ty==='tnp'||c.ty==='ttv').map(c=>c.ty==='tnp'?`Ôn mục A–F để kiểm tra ngữ pháp Unit ${c.u}`:`Ôn 52 từ và cụm từ để kiểm tra từ vựng Unit ${c.u}`):[];bv.push(...on);
-    const thuoc=hoc[k].map(c=>`Học thuộc 26 từ Unit ${c.u} (từ ${c.ten})/tr${H.raw[c.u].w[c.ten[0]==='1'?0:1]}`);
+    const nx=ds[k+1],on=nx?nx.cs.filter(c=>c.ty==='tnp'||c.ty==='ttv').map(c=>c.ty==='tnp'?`Ôn mục A–${cuoi(H.raw[c.u])} để kiểm tra ngữ pháp Unit ${c.u}`:`Ôn ${NT(H)} từ và cụm từ để kiểm tra từ vựng Unit ${c.u}`):[];bv.push(...on);
+    const thuoc=hoc[k].map(c=>`Học thuộc ${NT(H)/2} từ Unit ${c.u} (từ ${c.ten})/tr${H.raw[c.u].w[c.ten[0]==='1'?0:1]}`);
     // tên buổi + nội dung ghi lên phiếu
     const kn1=[],gr=[];us.forEach(u=>{const a=d.cs.filter(c=>c.u===u),w=dm2(a,'tu'),g=dm2(a,'np'),kh2=a.filter(c=>c.ty==='tnp'||c.ty==='ttv'),kx=[];
       if(!/^\d/.test(u)){a.forEach(c=>{kn1.push(c.ten);gr.push(c.ten);});return;}
