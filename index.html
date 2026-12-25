@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612252358">
+<link rel="stylesheet" href="style.css?v=202612260130">
 </head>
 <body>
 <header class="app">
@@ -47,12 +47,9 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
    <div class="card">
     <h3>Học sinh &amp; buổi học <span id="editTag" class="pill" style="display:none">Đang sửa phiếu cũ</span></h3>
     <div class="hs-top">
-     <div><label class="f">Học sinh</label>
-      <input type="search" id="fFind" placeholder="🔍 Gõ tên để tìm học sinh…" autocomplete="off" style="margin-bottom:6px">
-      <select id="fStudent"></select></div>
-     <div id="prevHw" class="prev-hw"></div>
+     <div><label class="f">Tìm tên</label><input type="search" id="fFind" placeholder="Gõ tên để tìm học sinh…" autocomplete="off"></div>
+     <div><label class="f">Học sinh</label><select id="fStudent"></select></div>
     </div>
-    <div id="planTag" class="plan-tag" style="display:none"></div>
     <div class="row">
       <div><label class="f">Ngày học</label><input type="date" id="fDate"></div>
       <div><label class="f">Buổi số</label><input type="text" id="fNo" inputmode="tel" autocomplete="off" placeholder="VD: 5 hoặc 5+6"></div>
@@ -75,11 +72,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
       <input type="text" id="fMakeup" placeholder="VD: Thứ 7 15/11 – để trống nếu chưa bù">
       <p class="hint">Buổi nghỉ vẫn tính 1 buổi của khóa và được lưu để cuối tháng tổng hợp báo phụ huynh.</p>
     </div>
-    <!-- Chăm sóc PH: chỉ máy cô (lưu trong lich.cs, không lên phiếu, không đồng bộ) -->
-    <div id="csBox" class="nuoc-box cs-box" style="display:none">
-      <label class="nuoc-ck cs-ck"><input type="checkbox" id="csCk"> 📞 Đã gọi chăm sóc PH (tháng này)</label>
-      <div id="csNote" class="nuoc-note"></div>
-    </div>
+    <div id="planTag" class="plan-tag" style="display:none"></div>
    </div>
 
    <!-- Bổ sung phiếu bị thiếu từ ảnh phiếu (ảnh xuất từ web này trên máy khác) -->
@@ -105,8 +98,12 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     <textarea id="fKtCmt"></textarea>
    </div>
 
-   <div class="card sec1">
-    <h3>Kiểm tra bài tập về nhà</h3>
+   <!-- 4 bước = 4 phần đánh số trên phiếu (2026-12-25): mỗi lần chỉ hiện một bước -->
+   <div class="nb-tab"><button type="button" data-nb="1"><i>1</i><span><b>Bài về nhà</b><small></small></span></button><button type="button" data-nb="2"><i>2</i><span><b>Bài học</b><small></small></span></button><button type="button" data-nb="3"><i>3</i><span><b>Tinh thần</b><small></small></span></button><button type="button" data-nb="4"><i>4</i><span><b>Giao bài</b><small></small></span></button></div>
+   <div class="nb" data-nbp="1"><div class="card sec1">
+    <h3>1. Kiểm tra bài tập về nhà</h3>
+    <div id="prevHw" class="prev-hw"></div>
+    <div id="ltA" class="lt-box"></div>
     <div class="seg">
       <label><input type="radio" name="fHw" value="done" checked>Hoàn thành</label>
       <label><input type="radio" name="fHw" value="not">Chưa hoàn thành</label>
@@ -118,13 +115,14 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     <label class="f">Nhận xét bài tập về nhà</label>
     <textarea id="fHwCmt"></textarea>
     <div class="chips" data-for="fHwCmt" data-list="hw" data-sep="replace"></div>
-   </div>
+   </div></div>
 
-   <div class="card sec2">
-    <h3>Mục tiêu / nội dung buổi học <span class="pill">nội dung chung</span></h3>
+   <div class="nb" data-nbp="2"><div class="card sec2">
+    <h3>2. Nội dung buổi học <span class="pill">nội dung chung</span></h3>
+    <div id="ltB" class="lt-box"></div>
     <!-- kế hoạch cô soạn ở Lịch học cho HS + ngày đang chọn (đồng bộ sang máy trợ giảng) -->
     <div id="baiBox" class="nuoc-box bai-box" style="display:none"></div>
-    <label class="f">Ngữ pháp</label>
+    <label class="f">Nội dung ghi trên phiếu</label>
     <textarea id="fGram" placeholder="VD: Sửa BTVN + Tổng ôn kiến thức GHK1 (U1+2+3)"></textarea>
     <div class="chips" data-for="fGram" data-list="gram" data-sep="&#10;"></div>
     <label class="sc-on"><input type="checkbox" id="fScOn"> ✍️ <b>Nhập điểm</b> <span class="hint">(dòng điểm hiện chữ đỏ, nền vàng trên phiếu và tự vào Báo cáo khóa)</span></label>
@@ -145,10 +143,10 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
       <div><label class="f">Số từ</label><input type="number" id="fVNum" placeholder="30"></div>
       <div><label class="f">Điểm khảo (đúng)</label><input type="number" id="fVScore" placeholder="để trống nếu chưa khảo"></div>
     </div>
-   </div>
+   </div></div>
 
-   <div class="card sec3">
-    <h3>Tinh thần học tập</h3>
+   <div class="nb" data-nbp="3"><div class="card sec3">
+    <h3>3. Tinh thần học tập</h3>
     <div class="seg">
       <label><input type="radio" name="fAtt" value="tot" checked>Tốt</label>
       <label><input type="radio" name="fAtt" value="kha">Khá</label>
@@ -157,12 +155,13 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     <label class="f">Nhận xét (nếu có)</label>
     <input type="text" id="fAttCmt">
     <div class="chips" data-for="fAttCmt" data-list="att"></div>
-   </div>
+   </div></div>
 
-   <div class="card sec4">
-    <h3>BTVN buổi kế tiếp <span class="pill">nội dung chung</span></h3>
+   <div class="nb" data-nbp="4"><div class="card sec4">
+    <h3>4. Bài tập về nhà buổi kế tiếp <span class="pill">nội dung chung</span></h3>
     <div class="kt-remind" id="ktRemind" style="display:none"></div>
     <label class="f">Nội dung và vị trí trang tài liệu</label>
+    <div id="ltC"></div>
     <textarea id="fNext" placeholder="VD: Làm BT tổng ôn (tr4, 5, 20)&#10;Làm BT đề (c39→56, 99→107)"></textarea>
     <div class="chips" data-for="fNext" data-list="next" data-sep="&#10;"></div>
     <div class="row">
@@ -173,9 +172,12 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     <textarea id="fPrep" placeholder="VD: Sửa BT tổng ôn + ôn tập"></textarea>
     <div class="chips" data-for="fPrep" data-list="prep" data-sep="&#10;"></div>
     <p class="hint">Bấm câu mẫu có "…" thì chỗ "…" được bôi sẵn – gõ luôn số trang, số câu, Unit vào.</p>
-   </div>
+   </div></div>
+
+   <div class="nb-nav"><button type="button" class="btn g" id="nbLui">‹ Quay lại</button><button type="button" class="btn" id="nbToi"></button></div>
 
    <div class="card">
+    <div id="ltGuide" class="lt-g"></div>
     <!-- ⚠️ Vi phạm quy định trong khóa (2026-12-07): nghỉ / khảo từ <50% / BTVN <80% từ lần thứ 3 -->
     <div id="vpBox" class="vp-box" style="display:none">
       <div id="vpList"></div>
@@ -186,16 +188,23 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
       <label class="nuoc-ck"><input type="checkbox" id="nuocCk"> 🥤 Uống nước hôm nay</label>
       <div id="nuocNote" class="nuoc-note"></div>
     </div>
+    <!-- Chăm sóc PH: chỉ máy cô (lưu trong lich.cs, không lên phiếu, không đồng bộ) -->
+    <div id="csBox" class="nuoc-box cs-box" style="display:none;margin:0 0 12px">
+      <label class="nuoc-ck cs-ck"><input type="checkbox" id="csCk"> 📞 Đã gọi chăm sóc PH (tháng này)</label>
+      <div id="csNote" class="nuoc-note"></div>
+    </div>
     <div class="btns" style="margin-top:0">
       <button class="btn" id="bSave">💾 Lưu phiếu</button>
       <button class="btn o" id="bSaveNext">Lưu &amp; sang HS tiếp (giữ nội dung chung)</button>
       <button class="btn g" id="bNew">Phiếu mới</button>
     </div>
+    <details class="nb-them"><summary>Cách ghi lớp ghép và dán phiếu từ máy khác</summary>
     <p class="hint">Lớp ghép nhiều HS: nhập xong một em bấm nút cam, phần <b>nội dung chung</b> được giữ lại, chỉ cần sửa BTVN và tinh thần của em tiếp theo.</p>
     <!-- Dán phiếu làm ở máy khác (cô yêu cầu 2026-11-29): chỉ cần Ctrl+V ở trang Nhập phiếu – dùng chung bộ đọc ảnh của thẻ 📷 phía trên -->
     <div class="ocr-open">
       <div id="ocrPaste2" class="ocr-paste" tabindex="0" contenteditable="true" inputmode="none" spellcheck="false" aria-label="Dán ảnh phiếu vào đây">📋 <b>Dán phiếu từ máy khác: Ctrl+V</b><br><small>Sao chép ảnh phiếu học tập (Zalo, máy khác…) rồi bấm <b>Ctrl+V</b> ở bất cứ đâu trên trang này – web tự đọc và điền sẵn, cô xem lại rồi bấm 💾 Lưu phiếu.</small></div>
     </div>
+    </details>
    </div>
   </div>
 
@@ -393,11 +402,11 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="lo-trinh-khoa.js?v=202612252358"></script>
+<script src="lo-trinh-khoa.js?v=202612260130"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612252358"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612260130"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612252358"></script>
+<script src="lo-trinh-tien-do.js?v=202612260130"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -479,7 +488,7 @@ function prefillFor(id,keepShared){
   if(!r.fVUnit)r.fVUnit='Unit ';if(!r.fVNum)r.fVNum=30;if(!r.fNVUnit)r.fNVUnit='Unit ';if(!r.fNVNum)r.fNVNum=30;
   // em có lộ trình → điền sẵn nội dung buổi tiếp theo trong lộ trình (lớp ghép giữ nội dung chung)
   if(!keepShared)planFillFor(r); else ltShare(id);
-  {const pf=planFill;writeForm(r); setEditing(null); planFill=pf;} renderPlanTag(); updatePreview();
+  {const pf=planFill;writeForm(r); setEditing(null); planFill=pf;} renderPlanTag(); updatePreview();nbGo(1);
 }
 function setEditing(id){editingId=id;$('#editTag').style.display=id?'inline-block':'none';if(id)planFill=null;renderPlanTag();}
 // góc phải thẻ HS: BTVN đã giao ở buổi trước (phiếu gần nhất trước ngày đang nhập) để cô kiểm tra bài
@@ -550,8 +559,22 @@ function renderChips(){
       const i=t.value.indexOf('…',start); t.focus();
       if(i>=0)t.setSelectionRange(i,i+1); else t.setSelectionRange(t.value.length,t.value.length);
       updatePreview();});
+    if(list.length>4){const m=document.createElement('button');m.type='button';m.className='cm-mo';c.classList.add('gon');const ve=()=>{m.textContent=c.classList.contains('gon')?'Thêm '+(list.length-3)+' câu mẫu':'Thu gọn';};
+      m.onclick=()=>{c.classList.toggle('gon');ve();};ve();c.appendChild(m);}else c.classList.remove('gon');
   });
 }
+/* ---------- 4 bước nhập phiếu ---------- */
+const NB=['','Bài về nhà','Bài học','Tinh thần','Giao bài'];let nbNay=1;
+function nbGo(n,cuon){nbNay=n;$$('#v-nhap .nb').forEach(x=>x.classList.toggle('on',+x.dataset.nbp===n));$$('.nb-tab button').forEach(b=>b.classList.toggle('on',+b.dataset.nb===n));
+  $('#nbLui').style.visibility=n>1?'visible':'hidden';$('#nbToi').style.display=n<4?'':'none';if(n<4)$('#nbToi').textContent='Tiếp: '+NB[n+1]+' ›';
+  if(cuon){const y=$('.nb-tab').getBoundingClientRect().top;if(y<70||y>innerHeight-220)scrollBy({top:y-80});}}
+function nbMo(el){const p=el&&el.closest('.nb');if(p)nbGo(+p.dataset.nbp);return el;} // mở bước chứa ô này rồi mới cuộn / gõ
+$$('.nb-tab button').forEach(b=>b.onclick=()=>nbGo(+b.dataset.nb,1));$('#nbLui').onclick=()=>nbGo(nbNay-1,1);$('#nbToi').onclick=()=>nbGo(nbNay+1,1);
+function nbTom(r){ // dòng nhỏ dưới tên bước: nhìn là biết bước nào còn thiếu
+  const k=$$('#ltB [data-k]'),kh=id=>!r.abs&&!unitOk(r[id]),t=[r.hw==='none'?'Không có':r.fPct!==''?r.fPct+'%':'Chưa ghi',kh('fVUnit')?'!Thiếu bài khảo':k.length?k.filter(x=>x.checked).length+'/'+k.length+' việc':String(r.fGram||'').trim()?'Đã ghi':'!Chưa ghi',
+    {tot:'Tốt',kha:'Khá',cct:'Cần cải thiện'}[r.att]||'',kh('fNVUnit')?'!Thiếu bài khảo':String(r.fNext||'').trim()?'Đã ghi':'!Chưa ghi'];
+  $$('.nb-tab small').forEach((x,i)=>{x.textContent=t[i].replace('!','');x.classList.toggle('no',t[i][0]==='!');});}
+nbGo(1);
 
 // máy trợ giảng: chỉ sửa/xoá phiếu do chính mình ghi (cô yêu cầu 2026-11-28); máy cô thì mọi phiếu
 function tgOwn(x){const T=window.TG_MODE;if(!T||!x)return true;return x.tgUser?x.tgUser===T.user:!!x.tg&&x.tg===(T.ten||T.user);}
@@ -563,7 +586,7 @@ function saveCurrent(){
   if(!r.studentId){toast('Chọn học sinh trước đã ạ');return null;}
   if(!r.fDate){toast('Chưa chọn ngày học');return null;}
   // ô bài khảo từ: bỏ trống hoặc chỉ ghi "Unit" là thiếu; chữ khác (Unit FCE, C17-T1-P1) vẫn được (cô sửa 2026-12-11)
-  if(!r.abs)for(const id of ['fVUnit','fNVUnit'])if(!unitOk(r[id])){checkUnits();const el=$('#'+id);el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();
+  if(!r.abs)for(const id of ['fVUnit','fNVUnit'])if(!unitOk(r[id])){checkUnits();const el=nbMo($('#'+id));el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();
     toast(id==='fVUnit'?'Ô Khảo từ vựng (bài) chưa ghi bài khảo':'Ô Khảo từ vựng bài (buổi sau) chưa ghi bài khảo');return null;}
   const pf=editingId?null:planFill; // phiếu mới điền từ lộ trình → lưu xong đánh dấu bài đã học
   let rec; const i=editingId?db.sessions.findIndex(x=>x.id===editingId):-1;
@@ -699,7 +722,7 @@ function ktCheck(){
   // nhắc nhập điểm kiểm tra → nút điền sẵn ô vàng ✍️ Nhập điểm (nhận xét nằm trong ô vàng, không in trên phiếu)
   const fillBtn=name=>`<button type="button" class="btn" id="ktFill" data-n="${esc(name)}">✍️ Nhập điểm ${esc(name)}</button>`;
   const bindFill=()=>{const b=$('#ktFill');if(b)b.onclick=()=>{const c=$('#fScOn');if(!c.checked){c.checked=true;$('#scBox').style.display='block';}
-    $('#fScName').value=b.dataset.n;updatePreview();$('#scBox').scrollIntoView({behavior:'smooth',block:'center'});$('#fScVal').focus();};};
+    $('#fScName').value=b.dataset.n;updatePreview();nbMo($('#scBox')).scrollIntoView({behavior:'smooth',block:'center'});$('#fScVal').focus();};};
   const showSc=(name,html)=>{box.className='kt-remind'+(hasKt(r)?' ok':'');
     box.innerHTML=hasKt(r)?`✓ Đã nhập điểm <b>${esc(ktN(r)||'kiểm tra')}</b> – điểm + nhận xét tự vào <b>Báo cáo khóa</b>.`:html+'<br>'+fillBtn(name);
     box.style.display='block';bindFill();};
@@ -885,7 +908,7 @@ function renderVp(){
   $('#vpList').innerHTML=`<b>❗ Cần cảnh cáo${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +`<div class="hint">Muốn ghi lên ảnh phiếu thì tích ô dưới đây${on?' (có thêm câu lưu ý vì buổi này con phạm thêm)':''}.</div>`;
 }
-function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -1048,7 +1071,7 @@ function renderStudents(){
     if(b.dataset.a==='nuoc'){nuocUndo(s);return;}
     if(b.dataset.a==='kt'){const x=db.sessions.find(y=>y.id===b.dataset.ses);if(!x)return; // mở lại phiếu buổi kiểm tra để nhập điểm
       $('#fFind').value='';fillStudentSelects();$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();
-      setTimeout(()=>{const f=$('#ktFill');if(f)f.click();else{$('#scBox').scrollIntoView({behavior:'smooth',block:'center'});$('#fScVal').focus();}},150);}
+      setTimeout(()=>{const f=$('#ktFill');if(f)f.click();else{nbMo($('#scBox')).scrollIntoView({behavior:'smooth',block:'center'});$('#fScVal').focus();}},150);}
     if(b.dataset.a==='go'){$('#fFind').value='';fillStudentSelects();$('#fStudent').value=s.id;prefillFor(s.id,false);$('nav.tabs button[data-v=nhap]').click();}
     if(b.dataset.a==='ed'){editingS=s.id;$('#sName').value=s.name;$('#sClass').value=s.cls||'';$('#sTotal').value=s.total;$('#sDone').value=s.done||0;$('#sParent').value=s.parent||'';$('#sNote').value=s.note||'';
       $('#sPUser').value=s.portalUser||'';$('#sPPhone').value=s.portalPhone||'';$('#sPPin').value=s.portalPin||'';
@@ -1802,16 +1825,17 @@ function renderPlanBody(){
   const F=planInfo(sid),{ds,pend,T,nos,ktK,nxt}=F,last=latestSess(sid),endD=pend.length?ds[pend[pend.length-1].id]:'',kt=ktToi(F),dnN=p.items.length-pend.length;
   // ngày thi (lộ trình luyện thi): còn mấy buổi trước thi, cảnh báo nếu lộ trình xong sau ngày thi
   const ex=p.exam||'',nBf=ex?pend.filter(it=>ds[it.id]&&ds[it.id]<ex).length:0,o=(a,b,c)=>`<div><span>${a}</span><b>${b}</b><small>${c||''}</small></div>`;
-  const PT=ltPt(sid,p.items,nxt);
+  // mục đã học: D0 = theo phiếu đã lưu, D = cộng dấu tích đang ghi dở trên máy này
+  const D0=mlDa(sid),D=mlDa(sid,'',nxt&&ltTam()[sid+'@'+nxt.id],nxt),ML=[...new Set(p.items.map(x=>String(x.u)))].flatMap(u=>mlOf(khoi(s),u));
   $('#pSum').innerHTML=`<div class="pd-h">${ten}${stChip(sid)}<button class="btn g pd-in" id="pPrint">In lộ trình</button></div>
     <div class="pd-s">${o('Đang học',nxt?esc(uL(nxt.u)):'Đã xong',`Buổi ${last?esc(last.fNo):0}/${T} của khóa`)}${o('Buổi tới',nxt?wd(ds[nxt.id])||'Chưa xếp ngày':'Không còn',nxt?esc(nxt.k):'')}${o('Kiểm tra tới',kt?wd(ds[kt.id])||'Chưa xếp ngày':'Không có',kt?(kind(kt.k)==='kt'?esc(kt.k):'Kiểm tra '+ktK(nos[kt.id])+' khóa'):'')}${o('Dự kiến xong',endD?wd(endD):'–',`Còn ${pend.length} buổi`)}</div>
-    <div class="ong-c">${ltOng('Buổi đã học',dnN,p.items.length,'buổi')}${PT.NP[1]?ltOng('Ngữ pháp',...PT.NP):''}${PT.TV[1]?ltOng('Từ vựng',...PT.TV):''}</div><p class="hint pd-n">Ngữ pháp và Từ vựng tính theo số bài đã tích${PT.trong?`. ${PT.trong} buổi đã học chưa tích bài nào nên ống chưa tăng`:''}${!ltDays(sid)?'. <em>Em chưa có lịch học nên chưa tính được ngày.</em>':''}</p>`
+    <div class="ong-c">${ltOng('Buổi đã học',dnN,p.items.length,'buổi')}${mlOng(ML,D)}</div><p class="hint pd-n">Ngữ pháp và Từ vựng tính theo số mục đã tích ở Danh sách bài${!ltDays(sid)?'. <em>Em chưa có lịch học nên chưa tính được ngày.</em>':''}</p>`
     +(p.thi||ex?`<div class="thi-d"><label>Ngày thi <input type="date" id="pExam" value="${esc(ex)}"></label>${ex?`<span>Còn <b>${nBf}</b> buổi trước thi.`+(endD&&endD>=ex?` <em class="thi-w">${pend.length-nBf} buổi rơi vào hoặc sau ngày thi, cần bớt buổi hoặc học thêm mỗi tuần.</em>`:'')+'</span>':'<span>Chưa ghi ngày thi</span>'}<a class="btn g" href="bao-cao.html#tw=${sid}">Báo cáo tuần cho phụ huynh</a></div>`:'');
   if($('#pExam'))$('#pExam').onchange=e=>{p.exam=e.target.value;saveLich();renderPlan();};
   const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join('<br>');
   // chi tiết 1 buổi: 3 cột (lộ trình chi tiết) hoặc nội dung / BTVN (khung chung)
-  const det=it=>tgOf(sid,it)?`${ltBai(sid,it,nxt)}<div class="pi-g pi-tg1"><div><span>Lịch ${tgOf(sid,it).reduce((a,r)=>a+r[0],0)} phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div></div>${ltP(it)?`<div class="pi-prep">Chuẩn bị trước giờ học: ${esc(ltP(it))}</div>`:''}${it.prep?`<div class="pi-prep">Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
-   :ltBai(sid,it,nxt)+`<div class="pi-g">`+(it.lop!==undefined
+  const det=it=>tgOf(sid,it)?`${ltBai(sid,it,nxt,D,D0)}<div class="pi-g pi-tg1"><div><span>Lịch ${tgOf(sid,it).reduce((a,r)=>a+r[0],0)} phút</span>${tgHTML(tgOf(sid,it),it.btvn)}</div></div>${ltP(it)?`<div class="pi-prep">Chuẩn bị trước giờ học: ${esc(ltP(it))}</div>`:''}${it.prep?`<div class="pi-prep">Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`
+   :ltBai(sid,it,nxt,D,D0)+`<div class="pi-g">`+(it.lop!==undefined
       ?`<div><span>Khảo + sửa đầu giờ</span>${L(it.fix)||'—'}</div><div><span>Trên lớp</span>${L(it.lop)||'—'}</div><div><span>Bài tập về nhà</span>${L(it.btvn)||'—'}</div>`
       :`<div><span>Nội dung buổi học</span>${L(it.gram)||'—'}${it.npd?`<div class="pi-np">${esc(it.npd)}</div>`:''}</div><div><span>Bài tập về nhà</span>${L(it.next)||'—'}</div>`)
     +`</div>${it.prep?`<div class="pi-prep">Chuẩn bị cho buổi sau: ${L(it.prep).replace(/<br>/g,'; ')}</div>`:''}`;
@@ -1825,21 +1849,22 @@ function renderPlanBody(){
     const its=p.items.map((it,i)=>({it,i})).filter(x=>x.it.u===u),dn=its.filter(x=>isDone(x.it)),lt=ltOf(sid,u),hk=its.some(x=>x.it.src==='hk');
     const sw=!window.TG_MODE&&chung.includes(u)
       ?`<div class="plan-sw">Unit ${esc(u)} có bản chi tiết ${lt.buoi.length} buổi. <button class="btn sm g" data-sw="${esc(u)}">Xem gợi ý</button><div class="sw-box"></div></div>`:'';
-    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct'||x.it.src==='hk')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}xong ${dn.length}/${its.length} buổi</small>${(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,its.map(x=>x.it),nxt))}</div>${sw}`;
+    html+=`<div class="plan-u"><span>${esc(uL(u))}${lt&&its.some(x=>x.it.src==='ct'||x.it.src==='hk')?` · ${esc(lt.ten)}`:''}</span><small>${uRange(its.map(x=>x.it))}xong ${dn.length}/${its.length} buổi</small>${(m=>m.length?`<span class="ml-o">${mlOng(m,D)}</span>`:'')(mlOf(khoi(s),u))}</div>${sw}`;
     // các buổi đã học gom 1 dòng, bấm mới xem
     if(dn.length)html+=`<details class="pi-done"${dn.some(x=>pOpen.has(x.it.id))?' open':''}><summary>Đã học ${dn.length} buổi, bấm để xem</summary>`
-      +dn.map(({it,i})=>`<div class="pi-row done${pOpen.has(it.id)?' open':''}" data-i="${i}"><span class="pi-dt">${it.date?`<b>${dm(it.date)}</b>${thuOf(it.date)}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'} · bấm xem bài đã làm</small></span>${(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,[it],nxt))}</div>${pOpen.has(it.id)?`<div class="pi-body">${ltBai(sid,it,nxt)||'Buổi này chưa ghi bài.'}</div>`:''}`).join('')+'</details>';
+      +dn.map(({it,i})=>`<div class="pi-row done${pOpen.has(it.id)?' open':''}" data-i="${i}"><span class="pi-dt">${it.date?`<b>${dm(it.date)}</b>${thuOf(it.date)}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'} · bấm xem bài đã làm</small></span>${(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,[it],nxt,D))}</div>${pOpen.has(it.id)?`<div class="pi-body">${ltBai(sid,it,nxt,D,D0)||'Buổi này chưa ghi bài.'}</div>`:''}`).join('')+'</details>';
     its.filter(x=>!isDone(x.it)).forEach(({it,i})=>{
       const cur=it===nxt,kk=ktK(nos[it.id]),open=cur||pOpen.has(it.id);
       html+=`<div class="pi-row${cur?' cur':''}${kk?' ktk':''}${open?' open':''}" data-i="${i}">
-        <span class="pi-dt">${ds[it.id]?`<b>${dm(ds[it.id])}</b>${thuOf(ds[it.id])}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'}/${T} của khóa${cur?' · <i>buổi tới</i>':''}</small></span>${cur?(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,[it],nxt)):''}
+        <span class="pi-dt">${ds[it.id]?`<b>${dm(ds[it.id])}</b>${thuOf(ds[it.id])}`:'<b>–</b>'}</span><span class="pi-tt"><b>${esc(it.k)}</b><small>Buổi ${nos[it.id]||'?'}/${T} của khóa${cur?' · <i>buổi tới</i>':''}</small></span>${cur?(q=>q.all[1]?ltOng('',...q.all):'')(ltPt(sid,[it],nxt,D)):''}
         ${hkLe(it,ds[it.id])}${kind(it.k)==='kt'?'<span class="pi-kt">Kiểm tra</span>':''}${kk?`<span class="pi-kt">Kiểm tra ${kk} khóa</span>`:''}<button class="pi-e" data-a="ed">Sửa</button></div>
         ${open?`<div class="pi-body">${det(it)}</div>`:''}<div class="pi-ed" id="pe${i}"></div>`;});
   });
   const hks=window.TG_MODE?[]:hkKeys(sid),nG=(p.goals||[]).length,viec=(t,m,b)=>`<div class="vc"><div><b>${t}</b><span>${m}</span></div>${b}</div>`;
-  if(window.TG_MODE)pTab='buoi';
-  $('#pBody').innerHTML=`${window.TG_MODE?'':`<div class="pd-tab">${[['buoi','Các buổi học'],['muc','Mục tiêu'+(nG?` (${nG})`:'')],['sua','Thay đổi']].map(([k,t])=>`<button type="button" data-tab="${k}">${t}</button>`).join('')}</div>`}
+  if(window.TG_MODE&&pTab!=='bai')pTab='buoi';
+  $('#pBody').innerHTML=`<div class="pd-tab">${[['buoi','Các buổi học'],['bai','Danh sách bài'],...(window.TG_MODE?[]:[['muc','Mục tiêu'+(nG?` (${nG})`:'')],['sua','Thay đổi']])].map(([k,t])=>`<button type="button" data-tab="${k}">${t}</button>`).join('')}</div>
     <div class="pd-p" data-p="buoi"><div class="plan-list">${html}</div>${p.cat?'<p class="hint">Các buổi xa hơn sẽ hiện dần khi học tới.</p>':''}</div>
+    <div class="pd-p" data-p="bai">${mlTab(sid,nxt,D)}</div>
     ${window.TG_MODE?'':`<div class="pd-p" data-p="muc">${goalHTML(sid,p)}</div>
     <div class="pd-p" data-p="sua">${hks.map(k=>viec('Chia lại theo số buổi','Học ít buổi hơn, buổi dài hơn hoặc cần xong trước một ngày.',`<button class="btn g" data-tc="${k}">Chia lại</button>`)).join('')}${hks.filter(k=>p.hk!==k).map(k=>viec('Dùng lộ trình cả học kỳ',esc(LT_HK[k].ten),`<button class="btn g" data-hk="${k}">Xem và chọn</button>`)).join('')}
       ${viec('Thêm Unit','Nối thêm Unit vào cuối lộ trình.','<span class="f-row"><input type="text" id="pAddT" placeholder="Ví dụ: 8, 9" aria-label="Unit cần thêm"><button class="btn g" id="pAddU">Xem từng buổi</button></span>')}
@@ -1851,7 +1876,8 @@ function renderPlanBody(){
   $$('#pBody .pi-row[data-i]').forEach(r=>r.onclick=e=>{const it=p.items[+r.dataset.i];
     if(e.target.closest('[data-a=ed]')){planEdit(sid,+r.dataset.i);return;}
     if(it===nxt)return;pOpen.has(it.id)?pOpen.delete(it.id):pOpen.add(it.id);renderPlanBody();});
-  ltBaiWire($('#pBody'),sid,nxt,renderPlanBody);
+  ltBaiWire($('#pBody'),sid,nxt,renderPlanBody,D0);
+  $$('#pBody [data-mu]').forEach(d=>d.ontoggle=()=>{const k=sid+d.dataset.mu;mlMo.delete(d.open?'-'+k:k);mlMo.add(d.open?k:'-'+k);});
   if($('#pCt'))$('#pCt').onclick=()=>{if(!confirm('Đổi Unit '+chung.join(', ')+' sang bản chi tiết? Các buổi của những Unit này sẽ được thay, kể cả buổi cô đã sửa tay. Unit đã học giữ nguyên.'))return;
     const all=makeItems(chung,sid),da=new Set();p.items=p.items.flatMap(x=>!chung.includes(x.u)?[x]:da.has(x.u)?[]:(da.add(x.u),all.filter(y=>y.u===x.u)));saveLich();renderPlan();toast('Đã đổi sang bản chi tiết');};
   $$('#pBody [data-sw]').forEach(b=>b.onclick=()=>{const u=b.dataset.sw,box=b.parentNode.querySelector('.sw-box');
@@ -2056,7 +2082,7 @@ const goLich=()=>{if(!lich.on)return;
   const g=/^#ghi=([^@]+)@(\d{4}-\d{2}-\d{2})$/.exec(location.hash), m=/^#mo=(.+)$/.exec(location.hash);
   if(g||m){history.replaceState(null,'',location.pathname);ghiPhieu(g?decodeURIComponent(g[1]):'',g?g[2]:'',m?decodeURIComponent(m[1]):'');}};
 function ghiPhieu(sid,day,id){
-  if(id){const x=db.sessions.find(y=>y.id===id);if(x){$('nav.tabs button[data-v=nhap]').click();ocrHide();writeForm(x);setEditing(x.id);updatePreview();window.scrollTo({top:0});document.title='✍️ '+((stu(x.studentId)||{}).name||'')+' – Phiếu Học Tập';return;}
+  if(id){const x=db.sessions.find(y=>y.id===id);if(x){$('nav.tabs button[data-v=nhap]').click();ocrHide();writeForm(x);setEditing(x.id);updatePreview();nbGo(1);window.scrollTo({top:0});document.title='✍️ '+((stu(x.studentId)||{}).name||'')+' – Phiếu Học Tập';return;}
     toast('Không tìm thấy phiếu này');return;}
   const s=stu(sid);if(!s){toast('Không tìm thấy học sinh');return;}
   const p=sessOf(sid).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop();
