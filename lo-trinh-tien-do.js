@@ -191,7 +191,7 @@ function hkUI(box,sid,key){
   box.querySelector('[data-a=x]').onclick=()=>box.innerHTML='';
   box.querySelector('[data-a=pick]').onclick=()=>{const ids=[sid,...[...box.querySelectorAll('.hk-hs input:checked')].map(c=>c.value)],cu=ids.filter(i=>i!==sid&&planOf(i));
     if(cu.length&&!confirm(`${cu.map(i=>stu(i).name).join(', ')} đang có lộ trình. Các buổi Unit 6–10 chưa học sẽ được thay bằng lộ trình HK2. Tiếp tục?`))return;
-    const f=+box.querySelector('#hkFrom').value;ids.forEach(i=>hkApply(i,key,f));saveLich();renderPlan();toast('Đã chọn lộ trình HK2 cho '+ids.length+' học sinh');};}
+    const f=+box.querySelector('#hkFrom').value;ids.forEach(i=>hkApply(i,key,f));pTab='buoi';saveLich();renderPlan();toast('Đã chọn lộ trình HK2 cho '+ids.length+' học sinh');};}
 const hkKeys=sid=>{const s=stu(sid);return s?Object.keys(window.LT_HK||{}).filter(k=>LT_HK[k].khoi===khoi(s)):[];};
 // ngày trùng lễ
 const hkLe=(it,d)=>{const h=it&&it.r&&(window.LT_HK||{})[it.r.split(':')[0]];return h&&h.le&&h.le[d]?`<span class="pi-le">trùng ${esc(h.le[d])}, xếp học bù</span>`:'';};
@@ -241,5 +241,5 @@ function tcUI(box,sid,key){
     ids.forEach(i=>{const r=tinh(i,o);if(r.loi){bad.push(stu(i).name);return;}const g=tcGiu(i,H),P=lich.plans[i]=lich.plans[i]||{items:[]},da=g.filter(it=>it.src==='tc').length;P.hk=key;P.tc={...o,n:o.n+da};
       P.items=[...g,...r.items.map(it=>({id:uid(),...it})),...(tiep?H.buoi.map((b,j)=>j+1).filter(j=>j>o.den).map(j=>hkItem(key,j)):[])];
       const c={};P.items.forEach(it=>{if(it.src==='tc')it.s=c[it.u]=(c[it.u]||0)+1;});});
-    saveLich();renderPlan();toast(bad.length?'Chưa chia được cho: '+bad.join(', '):'Đã chọn lộ trình '+o.n+' buổi cho '+ids.length+' học sinh');};
-  ve();box.scrollIntoView({behavior:'smooth',block:'start'});}
+    pTab='buoi';saveLich();renderPlan();toast(bad.length?'Chưa chia được cho: '+bad.join(', '):'Đã chọn lộ trình '+o.n+' buổi cho '+ids.length+' học sinh');};
+  ve();if(planOf(sid))box.scrollIntoView({behavior:'smooth',block:'start'});}
