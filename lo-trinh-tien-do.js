@@ -125,7 +125,7 @@ const ltEx=t=>String(t||'').replace(/Bài (?=\d)/g,'Ex ').replace(/((?:Ex|Luyệ
 function ltGonDong(l,sid,it){ // một dòng bài về nhà của lộ trình → chữ gọn ghi phiếu
   let m;if(/^Làm link/.test(l)&&ltUn(l).length){const D=sid?mlDa(sid):new Set(),k=sid&&stu(sid)?khoi(stu(sid)):0;
     return ltUn(l).map(u=>{const b=it&&ltLk(it,u);if(b)return 'Link từ vựng Unit '+u+': Link '+b.map(x=>x[0]).join(', ');const L=(((window.KHO_LINK||{})[k]||{})[u]||{}).l||[],c=L.filter(x=>!D.has(u+'|TV|LK'+x[0])).map(x=>x[0]);return 'Link từ vựng Unit '+u+': '+(c.length?'Link '+c[0]:'làm lại link sai nhiều nhất');}).join('\n');}
-  if((m=/^Làm BT (Ngữ pháp|từ vựng) (Unit \d+) \((.*)\)$/i.exec(l))&&/\/tr\d/.test(l))return (/ngữ/i.test(m[1])?'Ngữ pháp ':'Từ vựng ')+m[2]+': '+m[3].split(' ; ').map(ltEx).join(', ');return ltEx(l);}
+  if((m=/^Làm BT (Ngữ pháp|từ vựng) (Unit \d+) \((.*)\)$/i.exec(l))&&/\/tr\d/.test(l))return (/ngữ/i.test(m[1])?'Làm BT ngữ pháp ':'Làm BT từ vựng ')+m[2]+': '+m[3].split(' ; ').map(x=>ltTr(ltEx(x))).join('; ');return ltEx(l);}
 const ltGon=(t,sid,it)=>String(t||'').replace(/\)\. (?=Làm BT)/g,')\n').split('\n').map(l=>ltGonDong(l.trim(),sid,it)).filter(Boolean).join('\n');
 function ltBtvn(it,goc){ // goc = theo lộ trình; không thì ưu tiên bài Ms đã tích giao trên phiếu (ltg)
   const g=!goc&&db.sessions.find(x=>x.lt===it.id&&x.ltg&&!x.abs);
@@ -145,7 +145,7 @@ const ltTruoc=(p,it,ngay)=>p.items.filter(x=>x!==it&&isDone(x)&&(!ngay||(x.date|
 const LTG=[['NP','Ngữ pháp','np'],['TV','Từ vựng','tv'],['','Chung','tvnp']];
 function ltNhom(ds,o){ // ds: [{g,t,on,off,a,the}] → các cột theo môn, trong cột chia theo mục
   return '<div class="bai-c">'+LTG.map(([g,ten,c])=>{const a=ds.filter(x=>x.g===g);if(!a.length)return '';
-    return `<div><b class="tg-m ${c}">${ten}</b>${[...new Set(a.map(x=>x.m))].map(m=>`${m?`<small>${m}</small>`:''}${a.filter(x=>x.m===m).map(x=>`<label class="${x.on?'ok':''}"><input type="checkbox" ${x.off&&x.on?'checked aria-disabled="true" onclick="return false"':x.a+(x.on?' checked':'')+(x.off?' disabled':'')}><span>${tgLink(esc(x.d||ltEx(x.t)))}</span></label>`).join('')}`).join('')}</div>`;}).join('')+'</div>';}
+    return `<div><b class="tg-m ${c}">${ten}</b>${[...new Set(a.map(x=>x.m))].map(m=>`${m?`<small>${m}</small>`:''}${a.filter(x=>x.m===m).map(x=>`<label class="${x.on?'ok':''}"><input type="checkbox" ${x.off&&x.on?'checked aria-disabled="true" onclick="return false"':x.a+(x.on?' checked':'')+(x.off?' disabled':'')}><span>${tgLink(ltTr(esc(x.d||ltEx(x.t))))}</span></label>`).join('')}`).join('')}</div>`;}).join('')+'</div>';}
 const mlCo=(D,g,t,u,lk)=>{const c=mlMa(g,t,u,lk);return c.length>0&&c.every(x=>D.has(x));};
 const ltDsVe=(sid,it,cho,bo,h,D,D0)=>{const da=ltDaVe(sid,bo);return ltBtvn(it).map(x=>{const k=it.id+'|'+x.t,cu=da.has(k)||mlCo(D0,x.g,x.t,it.u,x.lk);return {...x,m:x.th?'Làm thêm':'Về nhà',on:cu||h.includes(k)||mlCo(D,x.g,x.t,it.u,x.lk),off:!cho||cu,a:`data-ve="${esc(k)}"`};});};
 // ống phần trăm: [đã làm, tổng]
@@ -236,7 +236,7 @@ function mlDat(sid,it,t,ds,on,D0){
   const D=mlDa(sid,'-',{h:t.h,k:t.k},it);ds.forEach(c=>{if(on?!D.has(c):D0.has(c))t.h.push((on?'M:':'!')+c);});}
 const mlNhom=(n,a,f,g)=>{const b=a.filter(x=>x.n===n),l=b.filter(x=>x.o.length<2);return `<small>${esc(n)}</small>`+b.filter(x=>x.o.length>1).map(x=>`<div class="ml-r"><span>${esc(x.t)}</span><div>${f(x)}</div></div>`).join('')+(l.length?`<div class="ml-1">${l.map(g).join('')}</div>`:'');};
 function mlHTML(ds,D,cho,nay){ // 2 cột Ngữ pháp | Từ vựng
-  const o=(c,l)=>`<label class="${D.has(c)?'ok':''}${nay&&nay.has(c)?' nay':''}${l.length>22?' dai':''}"><input type="checkbox" data-ml="${esc(c)}"${D.has(c)?' checked':''}${cho?'':' disabled'}><span>${esc(l)}${!D.has(c)&&D.g&&D.g.has(c)?' <em>đã giao</em>':''}</span></label>`;
+  const o=(c,l)=>`<label class="${D.has(c)?'ok':''}${nay&&nay.has(c)?' nay':''}${l.length>22?' dai':''}"><input type="checkbox" data-ml="${esc(c)}"${D.has(c)?' checked':''}${cho?'':' disabled'}><span>${ltTr(esc(l))}${!D.has(c)&&D.g&&D.g.has(c)?' <em>đã giao</em>':''}</span></label>`;
   return '<div class="ml-c">'+[['NP','Ngữ pháp','np'],['TV','Từ vựng','tv']].map(([g,ten,cl])=>{const a=ds.filter(x=>x.g===g);if(!a.length)return '';const q=mlDem(ds,g,D),[het]=mlDem(ds,g,{has:c=>D.has(c)});
     return `<div class="ml-m"><div class="ml-h"><b class="tg-m ${cl}">${ten}</b>${ltOng('',q[0],q[1],'mục')}${cho?`<button type="button" class="btn sm g" data-mlh="${g}" data-u="${esc(a[0].o[0][0].split('|')[0])}">${het===q[1]?'Bỏ hết':'Tích hết'}</button>`:''}</div>`
       +[...new Set(a.map(x=>x.n))].map(n=>mlNhom(n,a,x=>x.o.map(([c,l])=>o(c,l)).join(''),x=>o(x.o[0][0],x.t))).join('')+'</div>';}).join('')+'</div>';}
@@ -269,7 +269,7 @@ function ltForm(r){
   if(!ltCur||ltCur.sid!==r.studentId)return {};const p=planOf(ltCur.sid),it=ltIt();
   const o={lt:ltCur.id,ltb:r.abs?[]:ltCur.b.slice(),lth:r.abs?[]:ltCur.h.slice()};if(!it)return o;
   // bài Ms tích giao về nhà → buổi sau phần Sửa bài về nhà hiện đúng các bài này
-  const ml=mlOf(khoi(stu(r.studentId)),it.u);if(ml.length&&!r.abs&&(!ltCur.ed||ltCur.g)){const m=ltGMac(ltCur.sid,it);o.ltg=ltCur.gl=ltGCon(it,ltHom(it));o.ltgk=ltCur.gk||[];o.ltgd=[...m.du.filter(x=>String(r.fNext||'').includes(x)),...o.ltgk.map(x=>(x.g==='NP'?'Ngữ pháp ':'Từ vựng ')+gnTen(x.b,x.p))];}
+  const ml=mlOf(khoi(stu(r.studentId)),it.u);if(ml.length&&!r.abs&&(!ltCur.ed||ltCur.g)){const m=ltGMac(ltCur.sid,it);o.ltg=ltCur.gl=ltGCon(it,ltHom(it));o.ltgk=ltCur.gk||[];o.ltgd=[...m.du.filter(x=>String(r.fNext||'').includes(x)),...o.ltgk.map(x=>(x.g==='NP'?'Ngữ pháp ':'Từ vựng ')+(x.u?'Unit '+x.u+' ':'')+gnTen(x.b,x.p)),...gnDocChu(r.fNext).dKh.map(x=>x.trim())];}
   const tg=tgOf(ltCur.sid,it)||[];o.ltk=!r.abs&&ltCur.k.some(Boolean)?tg.map((x,i)=>ltCur.k[i]?1:0).join(''):'';
   // ghi luôn mã mục đã học vào phiếu: đổi lộ trình hay xem ở máy trợ giảng vẫn đúng phần trăm
   if(!r.abs)mlDa(r.studentId,'*',ltCur,it).forEach(c=>{if(!o.lth.includes('M:'+c))o.lth.push('M:'+c);});
@@ -293,30 +293,30 @@ function ltGMac(sid,it){ // mặc định theo lộ trình → {ma:[mã], du:[d�
     const co=b.filter(([,c])=>c.length&&c.every(x=>ml.has(x)));if(!co.length){du.push(ltGonDong(l,sid));return;}co.forEach(([,c])=>ma.push(...c));b.filter(x=>!co.includes(x)).forEach(([z])=>du.push(z.d));});
   if(!isDone(it)){const n=ma.filter(c=>/\|LK/.test(c)).length;if(n){const da=ltLkDa(sid,it),con=[...ml].filter(c=>/\|LK/.test(c)&&!da.has(c)).slice(0,n);return {ma:[...new Set([...ma.filter(c=>!/\|LK/.test(c)),...con])],du};}}
   return {ma:[...new Set(ma)],du};}
-function ltGTxt(ml,ma,u,gk){ // mã đã tích → các dòng "Ngữ pháp Unit 6: Ex A/4, Ex B/5 (câu 6–10, 16–20), Ex 4/10"
+function ltGTxt(ml,ma,u,gk){ // mã đã tích → các dòng "Làm BT ngữ pháp Unit 6: Ex A/tr 4; Ex B/tr 5 (câu 6–10, 16–20); Ex 4/tr 10"
   const s=new Set(ma),d={np:[],tv:[],lk:[],ht:[],th:[]},nh={2:[],3:[],23:[]};
   ml.forEach(x=>{const c=x.o.map(o=>o[0]).filter(c=>s.has(c)&&ltGOk(c));if(!c.length)return;const m=c.map(y=>y.split('|')[2]);
     if(x.th)d.th.push(x.s);else if(x.g==='NP'&&/^[A-H]\d$/.test(m[0]))nh[m.map(y=>y[1]).join('')].push(x.s);else if(x.g==='NP')d.np.push(x.s);else if(/^LK/.test(m[0]))d.lk.push(x.s.replace('Link ',''));else if(/b$/.test(m[0]))d.ht.push(x.s);else d.tv.push(x.s);});
-  (gk||[]).forEach(x=>d[x.g==='NP'?'np':'tv'].push(gnTen(x.b,x.p)));
-  const np=[...[[3,' (câu 6–10, 16–20)'],[2,' (câu 1–5, 11–15)'],[23,' (cả 20 câu)']].filter(([k])=>nh[k].length).map(([k,t])=>nh[k].join(', ')+t),...d.np],U=' Unit '+u+': ';
-  return [[np,'Ngữ pháp'],[d.tv,'Từ vựng'],[d.lk.length?['Link '+d.lk.join(', ')]:[],'Link từ vựng'],[d.ht,'Học thuộc'],[d.th,'Làm thêm']].filter(x=>x[0].length).map(([a,t])=>t+U+a.join(', '));}
-const ltGDong=(l,u)=>new RegExp('^(Ngữ pháp|Từ vựng|Link từ vựng|Học thuộc|Làm thêm) Unit '+u+': ').test(l);
+  const kh={};(gk||[]).forEach(x=>x.u&&x.u!==String(u)?(kh[x.g+x.u]=kh[x.g+x.u]||[x.g,x.u,[]])[2].push(gnTen(x.b,x.p)):d[x.g==='NP'?'np':'tv'].push(gnTen(x.b,x.p)));const LB={NP:'Làm BT ngữ pháp',TV:'Làm BT từ vựng'};
+  const np=[...[[3,' (câu 6–10, 16–20)'],[2,' (câu 1–5, 11–15)'],[23,' (cả 20 câu)']].filter(([k])=>nh[k].length).map(([k,t])=>nh[k].join('; ')+t),...d.np],U=' Unit '+u+': ';
+  const dn=[[np,LB.NP],[d.tv,LB.TV],[d.lk.length?['Link '+d.lk.join(', ')]:[],'Link từ vựng'],[d.ht,'Học thuộc'],[d.th,'Làm thêm']].filter(x=>x[0].length).map(([a,t])=>ltTr(t+U+a.join('; ')));return [...dn,...Object.values(kh).map(([g,w,a])=>LB[g]+gnUt(w)+': '+a.join('; '))];}
+const ltGDong=(l,u)=>new RegExp('^(Làm BT ngữ pháp|Làm BT từ vựng|Ngữ pháp|Từ vựng|Link từ vựng|Học thuộc|Làm thêm) Unit '+u+': ').test(l);
 function ltGDien(sid,it,g,gk){const m=ltGMac(sid,it);return [...ltGTxt(mlOf(khoi(stu(sid)),it.u),g||m.ma,it.u,gk),...m.du].join('\n');} // chữ điền sẵn khi mở phiếu
 let ltK4='NP',ltAuto='';
 // bài em vừa làm trong buổi này (tích ở bước 1, 2) → không giao về nhà nữa
 const ltHom=it=>{const b=ltCur.ed?editingId:'',D0=mlDa(ltCur.sid,b);return new Set([...mlDa(ltCur.sid,b,ltCur,it)].filter(c=>!D0.has(c)));};
 const ltGCon=(it,hom)=>(ltCur.g||ltGMac(ltCur.sid,it).ma).filter(c=>!hom.has(c)); // mã thực sự giao về nhà
-function ltGVe(it,ml,hom){ // viết lại các dòng bài tập trong ô bài về nhà, giữ nguyên dòng Ms tự gõ
-  const f=$('#fNext'),du=ltGMac(ltCur.sid,it).du.flatMap(l=>l.split('\n')),cu=f.value.split('\n').filter(l=>l.trim()&&(du.includes(l)||!ltGDong(ltGonDong(l.trim(),ltCur.sid,it),it.u)));
+function ltGVe(it,ml,hom,cx=[]){ // viết lại các dòng bài tập trong ô bài về nhà, giữ nguyên dòng Ms tự gõ
+  const f=$('#fNext'),du=ltGMac(ltCur.sid,it).du.flatMap(l=>l.split('\n')),cu=f.value.split('\n').filter(l=>l.trim()&&!cx.includes(l)&&(du.includes(l)||!ltGDong(ltGonDong(l.trim(),ltCur.sid,it),it.u)));
   f.value=[...ltGTxt(ml,ltGCon(it,hom),it.u,ltCur.gk),...cu].join('\n');}
 const ltGMo=it=>ltGVe(it,mlOf(khoi(stu(ltCur.sid)),it.u),ltHom(it)); // mở lại phiếu đang tích dở
 let ltCuHien=false;
 function ltGiao(C,it,ml,DA){ // danh sách tích ở bước 4
   const hom=ltHom(it),gx=ltGTxt(ml,ltGCon(it,hom),it.u,ltCur.gk).join('\n');
-  if(ltCur.gx!==undefined&&ltCur.gx!==gx&&(!ltCur.ed||ltCur.g))ltGVe(it,ml,hom);ltCur.gx=gx;
+  if(ltCur.gx!==undefined&&ltCur.gx!==gx&&(!ltCur.ed||ltCur.g))ltGVe(it,ml,hom,ltCur.gx.split('\n'));ltCur.gx=gx;
   const g=new Set(ltCur.g||ltGMac(ltCur.sid,it).ma),ds0=ml.map(x=>({...x,o:x.o.filter(o=>ltGOk(o[0])&&!hom.has(o[0]))})).filter(x=>x.o.length),cu=c=>DA.has(c)&&!g.has(c),nCu=ds0.flatMap(x=>x.o).filter(o=>cu(o[0])).length,ds=ltCuHien?ds0:ds0.map(x=>({...x,o:x.o.filter(o=>!cu(o[0]))})).filter(x=>x.o.length),dem=k=>ds.filter(x=>x.g===k).flatMap(x=>x.o).filter(o=>g.has(o[0])).length;
   const cac=['NP','TV'].filter(k=>ml.some(x=>x.g===k)),k=cac.includes(ltK4)?ltK4:cac[0],a=ds.filter(x=>x.g===k),lkDa=ltLkDa(ltCur.sid,it),tiep=(ds.flatMap(x=>x.o).find(o=>/\|LK/.test(o[0])&&!DA.has(o[0])&&!lkDa.has(o[0]))||[])[0];
-  const o=(c,l)=>`<label class="${DA.has(c)?'da':''}${c===tiep?' nay':''}${l.length>22?' dai':''}"><input type="checkbox" data-gi="${esc(c)}"${g.has(c)?' checked':''}><span>${esc(l)}${DA.has(c)?' <em>đã làm</em>':c===tiep?' <em>tiếp theo</em>':''}</span></label>`;
+  const o=(c,l)=>`<label class="${DA.has(c)?'da':''}${c===tiep?' nay':''}${l.length>22?' dai':''}"><input type="checkbox" data-gi="${esc(c)}"${g.has(c)?' checked':''}><span>${ltTr(esc(l))}${DA.has(c)?' <em>đã làm</em>':c===tiep?' <em>tiếp theo</em>':''}</span></label>`;
   C.innerHTML=ltMui('giao','Chọn từ danh sách bài',`đang giao ${dem('NP')+dem('TV')} mục`,`<p class="hint">Bài hôm nay đã làm không hiện ở đây.</p><div class="lt-kieu">${cac.map(x=>`<button type="button" data-k4="${x}"${x===k?' class="on"':''}>${x==='NP'?'Ngữ pháp':'Từ vựng'} (${dem(x)})</button>`).join('')}</div><div class="ml-u ml-f"><div class="ml-c"><div class="ml-m">`
     +[...new Set(a.map(x=>x.n))].map(n=>mlNhom(n,a.map(x=>x.o.length<2&&/^(T1b|T2b|CTb|m\d+c)$/.test(x.o[0][0].split('|')[2])?{...x,t:ltTen(x,x.o[0][0])}:x),x=>x.o.map(([c,l])=>o(c,l)).join(''),x=>o(x.o[0][0],x.t))).join('')+(a.length?'':'<p class="hint">Phần này em đã làm hết, không còn bài để giao.</p>')+'</div></div></div>'+(nCu?`<button type="button" class="btn sm g" id="ltCu">${ltCuHien?'Ẩn bài đã làm buổi trước':'Hiện bài đã làm buổi trước ('+nCu+')'}</button>`:''));
   if($('#ltCu'))$('#ltCu').onclick=()=>{ltCuHien=!ltCuHien;ltPanel();};
@@ -341,6 +341,10 @@ let ltPc='';
 function ltUnitOng(it,D){const k=khoi(stu(ltCur.sid)),us=[...new Set(planOf(ltCur.sid).items.map(x=>String(x.u)))].filter(u=>/^\d+$/.test(u)&&mlOf(k,u).length);
   const hg=u=>`<div class="uo-r${u===String(it.u)?' on':''}"><b>Unit ${esc(u)}</b>${mlOng(mlOf(k,u),D)}</div>`,nay=us.filter(u=>u===String(it.u)),kh=us.filter(u=>u!==String(it.u));
   return us.length?`<div class="uo">${nay.map(hg).join('')}${kh.length?ltMui('unit','Các Unit khác',kh.length+' Unit',kh.map(hg).join('')+'<p class="hint">Phần trăm tính cả bài đã làm và bài đã giao.</p>','nhe'):''}</div>`:'';}
+// dòng "GV sửa BTVN": ghi đúng bài đã giao ở phiếu trước, đủ Unit, số bài, số trang (Ms khoanh 2026-12-28)
+function ltSua(it,goc){const d=$('#fDate').value,la=l=>/^(Làm BT|Ngữ pháp|Từ vựng) /.test(l),p=sessOf(ltCur.sid).filter(x=>x.id!==editingId&&(!d||!x.fDate||x.fDate<d)&&String(x.fNext||'').trim()).sort((a,b)=>((a.fDate||'')+a.created).localeCompare((b.fDate||'')+b.created)).pop(),P=planOf(ltCur.sid),tr=P.items[P.items.indexOf(it)-1];
+  let ds=p?String(p.fNext).split('\n').map(x=>x.trim()).filter(la):[];if(!ds.length&&tr)ds=ltGon(tr.next,ltCur.sid).split('\n').filter(la);if(!ds.length)return ltTr(esc(ltEx(goc)));
+  return ds.map(l=>'Sửa BT '+ltTr(esc(l.replace(/^Làm BT /,'').replace(/^(Ngữ pháp|Từ vựng)/,z=>z.toLowerCase()).replace(/, (?=Ex )/g,'; ')))).join('<br>')+'<br>Chữa câu nhiều em sai'+(/trả bài/.test(goc)?', trả bài kiểm tra':'');}
 function ltPanel(){ltPc='';
   const el=$('#planTag'),it=ltIt(),A=$('#ltA'),B=$('#ltB'),C=$('#ltC');$('#prevHw').style.display='';if(!it){el.style.display='none';A.innerHTML=B.innerHTML=C.innerHTML='';return;}
   const p=planOf(ltCur.sid),q=ltPos(p,it),tg=tgOf(ltCur.sid,it),D=t=>esc(t).replace(/\n/g,'<br>');
@@ -351,7 +355,7 @@ function ltPanel(){ltPc='';
   const ok=tg&&tg.map((r,i)=>!!ltCur.k[i]||mlCo(DA,tgMon(r),tgTx(r),it.u)); // tích ở Danh sách bài thì bảng cũng tích
   if(ml.length)DA.g=new Set([...D0.g,...ltGCon(it,ltHom(it))]);
   let m=0;const veC=vt.filter(z=>!z.th),veN=veC.filter(z=>z.on).length,veP=veC.length?Math.round(veN/veC.length*100):0;
-  $('#prevHw').style.display=vt.length?'none':'';
+  
   const nay=new Set((tg||[]).flatMap(r=>mlMa(tgMon(r),tgTx(r),it.u))),pc=g=>{const q=mlDem(ml,g,DA);return q[1]?Math.round(q[0]/q[1]*100)+'%':'';},cacK=['NP','TV'].filter(pc);
   ltPc=ml.length?cacK.map(g=>g+' '+pc(g)).join(', '):'';
   el.innerHTML=`<div class="lt-h"><b>Buổi ${q.n}/${q.N}: ${esc(it.k)}</b><span>${esc(uL(it.u))}, buổi ${q.i}/${q.m}</span>${truoc.co?stChip(ltCur.sid):''}</div>`
@@ -363,7 +367,7 @@ function ltPanel(){ltPc='';
   B.innerHTML=(tg&&tg.length?`<div class="hn"><span>Hôm nay học đủ theo lộ trình thì bấm một lần là xong.</span><button type="button" class="btn sm${hetNay?' g':''}" id="ltAll"${hetNay?' disabled':''}>${hetNay?'Đã tích đủ bài hôm nay':'Đã học hết bài hôm nay'}</button></div>`:'')
     +(ml.length?cacK.map(k=>{const q=mlDem(ml,k,DA);return ltMui(k,k==='NP'?'Ngữ pháp':'Từ vựng',ltOng('',q[0],q[1],'mục'),(nay.size?'<p class="hint">Ô viền cam là bài của buổi hôm nay. Học tới đâu tích tới đó.</p>':'')+`<div class="ml-u ml-f">${mlHTML(ml.filter(x=>x.g===k),DA,true,nay)}</div>`);}).join('')+(tay?'<button type="button" class="btn sm g" id="ltGhi">Ghi lại nội dung theo mục vừa tích</button>':''):'')
     +(ml.length&&tg?`<details class="mui" data-mo="lich"${muiMo.has('lich')?' open':''}><summary><b>Lịch dạy</b><span class="mui-p">${tg.reduce((a,r)=>a+r[0],0)} phút</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></summary><div class="mui-t">`:'<div>')+(tg?`<div class="tbl-wrap"><table class="tg lt-tb"><tr><th>Phút</th><th>Môn</th><th>Hoạt động</th><th>Nội dung, trang</th><th>Xong</th></tr>${tg.map((r,i)=>{const a=m;m+=r[0];
-      return `<tr class="tg-${r[1]}${ok[i]?' ok':''}"><td>${a}'–${m}'</td><td>${tgMon(r)?`<span class="tg-m ${/\+/.test(tgMon(r))?'tvnp':/NP/.test(tgMon(r))?'np':'tv'}">${tgMon(r)==='TV'?'Từ vựng':tgMon(r)==='NP'?'Ngữ pháp':'TV + NP'}</span>`:''}</td><td>${TGL[r[1]]||''}</td><td>${tgLink(esc(ltEx(tgTx(r))))}</td><td><input type="checkbox" data-k="${i}" aria-label="Đã xong"${ok[i]?' checked':''}></td></tr>`;}).join('')}</table></div>
+      return `<tr class="tg-${r[1]}${ok[i]?' ok':''}"><td>${a}'–${m}'</td><td>${tgMon(r)?`<span class="tg-m ${/\+/.test(tgMon(r))?'tvnp':/NP/.test(tgMon(r))?'np':'tv'}">${tgMon(r)==='TV'?'Từ vựng':tgMon(r)==='NP'?'Ngữ pháp':'TV + NP'}</span>`:''}</td><td>${TGL[r[1]]||''}</td><td>${r[1]==='s'?ltSua(it,tgTx(r)):tgLink(ltTr(esc(ltEx(tgTx(r)))))}</td><td><input type="checkbox" data-k="${i}" aria-label="Đã xong"${ok[i]?' checked':''}></td></tr>`;}).join('')}</table></div>
       <div class="lt-b"><span id="ltCnt"></span></div>`
       :it.lop?`<div class="pt-d"><div><b>Khảo + sửa đầu giờ</b><br>${D(it.fix||'—')}</div><div><b>Trên lớp</b><br>${D(it.lop)}</div></div>`:it.npd?`<div>${esc(it.npd)}</div>`:'')+(ml.length&&tg?'</div></details>':'</div>');
   if(ml.length)ltGiao(C,it,ml,DA);else C.innerHTML='';

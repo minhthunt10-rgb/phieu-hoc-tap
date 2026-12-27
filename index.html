@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612280900">
+<link rel="stylesheet" href="style.css?v=202612281400">
 </head>
 <body>
 <header class="app">
@@ -46,14 +46,17 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
   <div>
    <div class="card">
     <h3>Học sinh &amp; buổi học <span id="editTag" class="pill" style="display:none">Đang sửa phiếu cũ</span></h3>
+    <div id="hqBox" class="hq" style="display:none"></div>
     <div class="hs-top">
-     <div><label class="f">Tìm tên</label><input type="search" id="fFind" placeholder="Gõ tên để tìm học sinh…" autocomplete="off"></div>
-     <div><label class="f">Học sinh</label><select id="fStudent"></select></div>
-    </div>
+     <div><label class="f">Học sinh</label>
+      <input type="search" id="fFind" placeholder="Gõ tên để tìm học sinh…" autocomplete="off" aria-label="Tìm tên">
+      <select id="fStudent" aria-label="Chọn học sinh"></select>
     <div class="row">
       <div><label class="f">Ngày học</label><input type="date" id="fDate"></div>
       <div><label class="f">Buổi số</label><input type="text" id="fNo" inputmode="tel" autocomplete="off" placeholder="VD: 5 hoặc 5+6"></div>
-      <div><label class="f">/ Số buổi khóa</label><input type="number" id="fTotal" min="1"></div>
+      <div><label class="f">/ Khóa</label><input type="number" id="fTotal" min="1"></div>
+    </div></div>
+     <div id="prevHw" class="prev-hw"></div>
     </div>
     <label class="f">Chuyên cần</label>
     <div class="seg">
@@ -101,7 +104,6 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
    <!-- 4 phần liền một trang (2026-12-27); danh sách dài nằm trong ngăn có mũi tên, đóng sẵn -->
    <div class="nb" data-nbp="1"><div class="card sec1">
     <h3><i>1</i><span>Kiểm tra bài tập về nhà </span><em></em></h3>
-    <div id="prevHw" class="prev-hw"></div>
     <div id="ltA" class="lt-box"></div>
     <div class="seg">
       <label><input type="radio" name="fHw" value="done" checked>Hoàn thành</label>
@@ -110,9 +112,9 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     </div>
     <div class="pct-h"><label class="f" for="fPct">Mức hoàn thành (%)</label>
     <input type="number" id="fPct" min="0" max="100" placeholder="100">
-    <div class="chips" id="pctChips"><button type="button">100%</button><button type="button">90%</button><button type="button">80%</button><button type="button">50%</button><button type="button">0%</button></div></div>
+    <div class="chips" id="pctChips"><button type="button" tabindex="-1">100%</button><button type="button" tabindex="-1">90%</button><button type="button" tabindex="-1">80%</button><button type="button" tabindex="-1">50%</button><button type="button" tabindex="-1">0%</button></div></div>
     <label class="f">Nhận xét bài tập về nhà</label>
-    <textarea id="fHwCmt"></textarea>
+    <textarea id="fHwCmt" rows="1"></textarea>
     <div class="chips" data-for="fHwCmt" data-list="hw" data-sep="replace"></div>
    </div></div>
 
@@ -128,7 +130,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     <div id="scBox" class="sc-box" style="display:none">
      <div class="row">
       <div style="grid-column:1/-1"><label class="f">Nội dung điểm (cô tự ghi)</label><input type="text" id="fScName" placeholder="Điểm ngữ pháp lần 1 của tháng">
-       <div class="chips" id="scChips"><button type="button">Điểm ngữ pháp lần 1 của tháng</button><button type="button">Điểm từ vựng lần 1 của tháng</button><button type="button">Điểm kiểm tra lần 1 của tháng</button><button type="button">Điểm ngữ pháp lần 2 của tháng</button><button type="button">Điểm từ vựng lần 2 của tháng</button><button type="button">Điểm kiểm tra lần 2 của tháng</button></div></div>
+       <div class="chips" id="scChips"><button type="button" tabindex="-1">Điểm ngữ pháp lần 1 của tháng</button><button type="button" tabindex="-1">Điểm từ vựng lần 1 của tháng</button><button type="button" tabindex="-1">Điểm kiểm tra lần 1 của tháng</button><button type="button" tabindex="-1">Điểm ngữ pháp lần 2 của tháng</button><button type="button" tabindex="-1">Điểm từ vựng lần 2 của tháng</button><button type="button" tabindex="-1">Điểm kiểm tra lần 2 của tháng</button></div></div>
       <div><label class="f">Điểm</label><input type="text" inputmode="decimal" id="fScVal" placeholder="7"></div>
       <div><label class="f">Thang điểm</label><input type="text" inputmode="decimal" id="fScMax" placeholder="10"></div>
       <div><label class="f">Ghi thêm trên phiếu (nếu có)</label><input type="text" id="fScNote" placeholder="25/30"></div>
@@ -146,33 +148,32 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 
    <div class="nb" data-nbp="3"><div class="card sec3">
     <h3><i>3</i><span>Tinh thần học tập </span><em></em></h3>
-    <div class="seg">
+    <div class="att-h"><div class="seg">
       <label><input type="radio" name="fAtt" value="tot" checked>Tốt</label>
       <label><input type="radio" name="fAtt" value="kha">Khá</label>
       <label><input type="radio" name="fAtt" value="cct">Cần cải thiện</label>
     </div>
-    <label class="f">Nhận xét (nếu có)</label>
-    <input type="text" id="fAttCmt">
+    <input type="text" id="fAttCmt" placeholder="Nhận xét (nếu có)" aria-label="Nhận xét tinh thần học tập"></div>
     <div class="chips" data-for="fAttCmt" data-list="att"></div>
    </div></div>
 
    <div class="nb" data-nbp="4"><div class="card sec4">
     <h3><i>4</i><span>Bài tập về nhà buổi kế tiếp <small>nội dung chung</small></span><em></em></h3>
     <div class="kt-remind" id="ktRemind" style="display:none"></div>
-    <p class="hint gn-h">Gõ số bài rồi bấm Tab sang số trang. Bài có trong sách thì trang tự hiện sẵn.</p>
+    <button type="button" class="btn sm g" id="gnChep" tabindex="-1" style="display:none"></button>
     <div id="gn" class="gn"></div>
     <div id="ltC" class="lt-box"></div>
     <label class="f">Phiếu sẽ ghi (sửa tay được)</label>
     <textarea id="fNext" placeholder="VD: Làm BT tổng ôn (tr4, 5, 20)&#10;Làm BT đề (c39→56, 99→107)"></textarea>
     <div class="chips" data-for="fNext" data-list="next" data-sep="&#10;"></div>
+    <div id="tuBox" class="tu"></div>
     <div class="row">
-      <div><label class="f">Khảo … từ vựng</label><input type="number" id="fNVNum" placeholder="30"></div>
-      <div><label class="f">bài</label><input type="text" id="fNVUnit" placeholder="Unit 3 / C17-T1-P1"><div class="unit-warn hint" data-for="fNVUnit">Chưa ghi bài khảo (VD Unit 5, Unit FCE)</div></div>
+      <div><label class="f">Khảo mấy từ</label><input type="number" id="fNVNum" placeholder="30"></div>
+      <div><label class="f">Bài khảo</label><input type="text" id="fNVUnit" placeholder="Unit 3 / C17-T1-P1"><div class="unit-warn hint" data-for="fNVUnit">Chưa ghi bài khảo (VD Unit 5, Unit FCE)</div></div>
     </div>
     <label class="f">Lý thuyết và bài tập cần chuẩn bị (thêm)</label>
-    <textarea id="fPrep" placeholder="VD: Sửa BT tổng ôn + ôn tập"></textarea>
+    <textarea id="fPrep" rows="1" placeholder="VD: Sửa BT tổng ôn + ôn tập"></textarea>
     <div class="chips" data-for="fPrep" data-list="prep" data-sep="&#10;"></div>
-    <p class="hint">Bấm câu mẫu có "…" thì chỗ "…" được bôi sẵn – gõ luôn số trang, số câu, Unit vào.</p>
    </div></div>
 
    <div class="card">
@@ -192,7 +193,8 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
       <label class="nuoc-ck cs-ck"><input type="checkbox" id="csCk"> 📞 Đã gọi chăm sóc PH (tháng này)</label>
       <div id="csNote" class="nuoc-note"></div>
     </div>
-    <details class="nb-them"><summary>Cách ghi lớp ghép và dán phiếu từ máy khác</summary>
+    <details class="nb-them"><summary>Cách ghi nhanh, lớp ghép và dán phiếu từ máy khác</summary>
+    <p class="hint">Trên máy tính: gõ xong bấm <b>Enter</b> để đi tiếp ô cần ghi (phần trăm, điểm khảo, bài giao, đoạn từ, lưu). Ở ô giao bài, <b>Tab</b> sang số trang rồi sang bài kế; hết bài thì bấm Tab ở ô trống. <b>Ctrl + Enter</b> lưu và sang em tiếp, <b>Ctrl + S</b> lưu.</p>
     <p class="hint">Lớp ghép nhiều HS: nhập xong một em bấm <b>Lưu, sang em tiếp</b>, phần <b>nội dung chung</b> được giữ lại, chỉ cần sửa BTVN và tinh thần của em tiếp theo.</p>
     <!-- Dán phiếu làm ở máy khác (cô yêu cầu 2026-11-29): chỉ cần Ctrl+V ở trang Nhập phiếu – dùng chung bộ đọc ảnh của thẻ 📷 phía trên -->
     <div class="ocr-open">
@@ -202,8 +204,8 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
    </div>
    <div class="nb-luu"><div id="nbTd" class="nb-td" aria-live="polite"></div>
     <button class="btn g" id="bNew">Phiếu mới</button>
-    <button class="btn o" id="bSaveNext" title="Giữ nội dung chung cho em tiếp theo">Lưu, sang em tiếp</button>
-    <button class="btn" id="bSave">Lưu phiếu</button></div>
+    <button class="btn o" id="bSaveNext" title="Ctrl + Enter: lưu rồi mở em kế tiếp chưa có phiếu">Lưu, sang em tiếp</button>
+    <button class="btn" id="bSave" title="Ctrl + S">Lưu phiếu</button></div>
   </div>
 
   <div class="sticky">
@@ -400,13 +402,13 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="kho-link.js?v=202612280900"></script>
-<script src="lo-trinh-khoa.js?v=202612280900"></script>
+<script src="kho-link.js?v=202612281400"></script>
+<script src="lo-trinh-khoa.js?v=202612281400"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612280900"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612281400"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612280900"></script>
-<script src="nhap-nhanh.js?v=202612280900"></script>
+<script src="lo-trinh-tien-do.js?v=202612281400"></script>
+<script src="nhap-nhanh.js?v=202612281400"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -550,16 +552,16 @@ $$('#v-nhap input[type=radio]').forEach(el=>el.addEventListener('change',()=>{
 function renderChips(){
   $$('.chips[data-list]').forEach(c=>{
     const list=db.cfg[c.dataset.list]||[];
-    c.innerHTML=list.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+    c.innerHTML=list.map(t=>`<button type="button" tabindex="-1" title="${esc(t)}">${esc(t)}</button>`).join('');
     c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const t=$('#'+c.dataset.for), sep=c.dataset.sep||' ';
       if(sep==='replace')t.value='';
       const start=t.value?t.value.length+sep.length:0;
-      t.value=t.value&&sep!=="replace"?t.value+sep+b.textContent:b.textContent;
+      const chu=mauUnit(b.textContent,t.id);t.value=t.value&&sep!=="replace"?t.value+sep+chu:chu;
       const i=t.value.indexOf('…',start); t.focus();
       if(i>=0)t.setSelectionRange(i,i+1); else t.setSelectionRange(t.value.length,t.value.length);
       updatePreview();});
-    if(list.length>4){const m=document.createElement('button');m.type='button';m.className='cm-mo';c.classList.add('gon');const ve=()=>{m.textContent=c.classList.contains('gon')?'Thêm '+(list.length-3)+' câu mẫu':'Thu gọn';};
+    if(list.length>4){const m=document.createElement('button');m.type='button';m.tabIndex=-1;m.className='cm-mo';c.classList.add('gon');const ve=()=>{m.textContent=c.classList.contains('gon')?'Thêm '+(list.length-3)+' câu mẫu':'Thu gọn';};
       m.onclick=()=>{c.classList.toggle('gon');ve();};ve();c.appendChild(m);}else c.classList.remove('gon');
   });
 }
@@ -582,16 +584,21 @@ function saveCurrent(){
   if(i>=0){rec=db.sessions[i]={...db.sessions[i],...r};}
   else{rec={id:uid(),created:String(Date.now()),...r};db.sessions.push(rec);setEditing(rec.id);}
   if(window.TG_MODE&&!coRec){rec.tg=TG_MODE.ten||TG_MODE.user;rec.tgUser=TG_MODE.user;} // phiếu do trợ giảng ghi
-  SYNC.touch('sessions',rec); persist();ltSaved();planAfterSave(rec,pf);ltSync();renderPlanTag();lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved+'. '+khenLuu());ocrHide();return r;
+  chepTu=rec.id;SYNC.touch('sessions',rec); persist();ltSaved();planAfterSave(rec,pf);ltSync();renderPlanTag();lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved+'. '+khenLuu());ocrHide();return r;
 }
 $('#bSave').onclick=saveCurrent;
 $('#bSaveNext').onclick=()=>{
   const r=saveCurrent(); if(!r)return; clearFind();
+  // có lịch học ngày này → sang em kế CHƯA có phiếu; khác lớp thì không chép nội dung của em trước
+  const ke=hqKe(r.studentId,r.fDate);
+  if(ke){if(!ke.n){keepShared=false;hqVe();toast('Đã ghi đủ phiếu cho các em học ngày này. Giỏi quá!');return;}
+    if((ke.n.cls||'')!==(stu(r.studentId).cls||'')){keepShared=false;ghiPhieu(ke.n.id,r.fDate);return;}
+    keepShared=true;prefillFor(ke.n.id,true);window.scrollTo({top:0});nbDau();return;}
   const list=$$('#fStudent option').map(o=>o.value); const i=list.indexOf(r.studentId);
   const cls=(stu(r.studentId).cls||'');
   // ưu tiên HS cùng lớp tiếp theo
   let nxt=list.slice(i+1).find(id=>(stu(id).cls||'')===cls)||list[(i+1)%list.length];
-  keepShared=true; prefillFor(nxt,true); window.scrollTo({top:0,behavior:'smooth'});
+  keepShared=true; prefillFor(nxt,true); window.scrollTo({top:0});nbDau();
 };
 $('#bNew').onclick=()=>{keepShared=false;prefillFor($('#fStudent').value,false);};
 
@@ -669,7 +676,7 @@ function sheetHTML(r){
     </div>
     <div class="sh-h green n4">BTVN BUỔI KẾ TIẾP</div>
     <div class="sh-2 nx">
-      <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${esc(r.fNext)}</div></div></div></div>
+      <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${esc(r.fNext).replace(/(Ex|tr) (?=[A-H\d])/g,"$1&nbsp;")}</div></div></div></div>
       <div class="sw g"><div class="sh-sbox green" data-ocr="prep"><div class="t">LÝ THUYẾT VÀ BÀI TẬP CẦN CHUẨN BỊ</div><div class="fit" data-max="15" data-force="1">${prep}</div></div></div>
     </div>
     ${(()=>{const v=r.studentId&&r.vpOn?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* ô đếm chỉ hiện khi cô tích (cô đổi 2026-12-08) */
@@ -895,7 +902,7 @@ function renderVp(){
   $('#vpList').innerHTML=`<b>❗ Cần cảnh cáo${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +`<div class="hint">Muốn ghi lên ảnh phiếu thì tích ô dưới đây${on?' (có thêm câu lưu ý vì buổi này con phạm thêm)':''}.</div>`;
 }
-function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -2075,10 +2082,10 @@ function ghiPhieu(sid,day,id){
   const p=sessOf(sid).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop();
   let no=p?noMax(p.fNo)+1:1; if(no>(+s.total||12))no=1;
   $('nav.tabs button[data-v=nhap]').click();ocrHide();$('#fFind').value='';fillStudentSelects();$('#fStudent').value=sid;prefillFor(sid,false);
-  $('#fDate').value=day;if(day!==today())$('#fNo').value=no;
+  $('#fDate').value=day;if(day!==today()){$('#fNo').value=no;if(ltCur)ltPanel();}
   // nội dung cô ghi trước ở Lịch học cho ngày này → điền vào ô Ngữ pháp
   const bai=baiGet(sid,day);if(bai.g)$('#fGram').value=bai.g;if(bai.n)$('#fNext').value=bai.n;if(bai.p)$('#fPrep').value=bai.p;
-  updatePreview();window.scrollTo({top:0});
+  updatePreview();window.scrollTo({top:0});nbDau();
   document.title='✍️ '+s.name+' – Phiếu Học Tập';
 }
 if(lich.on&&(lich.alerts||[]).length)$('#navPlan').textContent='🧭 Lộ trình ('+lich.alerts.length+')';
