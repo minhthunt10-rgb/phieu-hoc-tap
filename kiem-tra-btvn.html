@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kiểm tra bài về nhà – Ms. Minh Thư</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico?v=202611021041"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1F4D1A">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2C6424;--g2:#1F4D1A;--cam:#B9480F;--nen:#F4F6F3;--chu:#17251A;--mo:#55645A;--vien:#CBD8C5;--do:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 'Be Vietnam Pro',system-ui,'Segoe UI',Roboto,sans-serif}
+header{background:var(--g2);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:50%;background:#fff}
+header h1{font-size:18px;margin:0;line-height:1.25}header small{display:block;font-size:13px;opacity:.9}
+header button{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+main{width:min(640px,100%);margin:0 auto;padding:18px 16px 40px}
+label.t,.t{display:block;font-weight:600;margin:0 0 6px}
+input[type=text],input[type=number],textarea{font:inherit;color:inherit;width:100%;padding:11px 13px;border:1.5px solid var(--vien);border-radius:10px;background:#fff}
+:is(input,textarea,button):focus-visible{outline:3px solid #8DBB7E;outline-offset:1px}
+.tim{display:flex;gap:8px}.tim input{flex:1;min-width:0}
+button.c{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;background:var(--g);color:#fff;cursor:pointer}
+button.c:disabled{opacity:.6;cursor:wait}
+#msg{margin:10px 0 0;color:var(--mo)}#msg.no{color:var(--do)}#msg.ok{color:var(--g);font-weight:600}
+#chon{display:grid;gap:8px;margin-top:12px}#chon button{font:inherit;text-align:left;background:#fff;border:1.5px solid var(--vien);border-radius:10px;padding:12px 14px;cursor:pointer}#chon b{display:block}
+#the{margin-top:18px;background:#fff;border:1px solid var(--vien);border-radius:14px;padding:18px 16px}
+#the h2{margin:0;font-size:21px;line-height:1.3}#the h2 small{font-weight:500;font-size:15px;color:var(--mo)}
+.buoi{margin:4px 0 14px;color:var(--mo)}
+.nhom{margin:0 0 14px}.nhom>b{display:block;margin-bottom:6px}
+.o{display:flex;flex-wrap:wrap;gap:8px}
+.o label{display:flex;align-items:center;gap:9px;border:1.5px solid var(--vien);border-radius:10px;padding:9px 13px;cursor:pointer;background:#fff}
+.o label:has(:checked){border-color:var(--g);background:#EAF4E5}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--g);margin:0;flex:none}
+.het{font:inherit;font-weight:600;background:none;border:0;padding:4px 0;color:var(--g);text-decoration:underline;cursor:pointer}
+.phu{border-top:1px solid #E3EADF;padding-top:14px;margin-top:14px}
+.pc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pc input{width:92px;font-weight:700;font-size:18px}
+.m{font:inherit;font-size:15px;background:#fff;border:1.5px solid var(--vien);border-radius:9px;padding:8px 12px;cursor:pointer;color:inherit;text-align:left}
+.tt{margin-top:12px}.mau{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+textarea{min-height:78px;resize:vertical}
+#luu{width:100%;margin-top:18px;padding:14px;font-size:17px;background:var(--cam)}
+.viec{margin:0;padding-left:20px}
+#xong{margin-top:22px}#xong ul{list-style:none;margin:0;padding:0}#xong li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #DDE5D9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt=""><h1>Kiểm tra bài về nhà<small id="ai"></small></h1><button type="button" id="ra">Đăng xuất</button></header>
+<main>
+ <form id="f"><label class="t" for="q">Tên học sinh</label>
+  <div class="tim"><input type="text" id="q" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ví dụ: Quỳnh Anh"><button class="c" id="bTim">Tìm</button></div></form>
+ <p id="msg" role="status"></p>
+ <div id="chon"></div>
+ <section id="the" hidden></section>
+ <section id="xong" hidden><b class="t">Đã gửi hôm nay</b><ul></ul></section>
+</main>
+<script src="sync.js?v=202612281800"></script>
+<script src="kiem-tra-btvn.js?v=202612282000"></script>
+</body>
+</html>

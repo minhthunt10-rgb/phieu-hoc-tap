@@ -776,3 +776,6 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 #v-nhap .gn-d input.gn-un{width:70px}#v-nhap .gn-d .gn-ten{width:138px}.gn-m[data-g=KH] .gn-d{gap:7px 8px;flex-wrap:nowrap}.gn-m[data-g=KH] .gn-d>b{white-space:nowrap}.gn-m{margin-bottom:10px;padding:9px 12px 11px}
 #gnChep{margin:0 0 10px}.gn-them{padding:0}.tu{margin-top:10px}
 @media(max-width:700px){.att-h{flex-direction:column;align-items:stretch}#v-nhap .att-h input[type=text]{flex:none}.gn-m[data-g=KH] .gn-d{flex-wrap:wrap}.gn-m .gn-k{margin-left:0}}
+/* kết quả trợ giảng kiểm tra bài về nhà */
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#fff;border:1.5px solid #8DBB7E;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14.5px;line-height:1.45}.tb b{flex-basis:100%}.tb span{flex:1 1 auto}
+.hq-l small{font-weight:600}

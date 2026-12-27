@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612281400">
+<link rel="stylesheet" href="style.css?v=202612282000">
 </head>
 <body>
 <header class="app">
@@ -104,6 +104,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
    <!-- 4 phần liền một trang (2026-12-27); danh sách dài nằm trong ngăn có mũi tên, đóng sẵn -->
    <div class="nb" data-nbp="1"><div class="card sec1">
     <h3><i>1</i><span>Kiểm tra bài tập về nhà </span><em></em></h3>
+    <div id="tbBox" class="tb" style="display:none"></div>
     <div id="ltA" class="lt-box"></div>
     <div class="seg">
       <label><input type="radio" name="fHw" value="done" checked>Hoàn thành</label>
@@ -364,6 +365,9 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
   <p class="hint">Mọi máy vào Phiếu học tập qua link dưới bằng tài khoản cô tạo ở đây. <b>Trợ giảng</b>: chỉ 3 mục Nhập phiếu · Học sinh · Phiếu đã lưu. <b>Cô (quản lý)</b>: đầy đủ – cô dùng cho máy/điện thoại của cô.
    <br>⚠️ Ngay khi có tài khoản <b>Cô (quản lý)</b> đầu tiên, mã nhóm không còn dùng để vào nữa: mọi máy đang mở (kể cả trợ giảng cũ) bị đẩy ra trang đăng nhập. Đổi mật khẩu / tắt / xoá tài khoản thì máy đó tự bị đăng xuất.</p>
   <div class="btns" style="align-items:center"><input type="text" id="tgLink" readonly style="flex:1 1 300px;width:auto"><button class="btn g" id="tgCopyLink">📋 Sao chép link</button></div>
+  <label class="f" for="tbLink">Link kiểm tra bài về nhà cho trợ giảng</label>
+  <div class="btns" style="align-items:center;margin-top:0"><input type="text" id="tbLink" readonly style="flex:1 1 300px;width:auto"><button class="btn g" id="tbCopy">Sao chép link</button></div>
+  <p class="hint">Trợ giảng đăng nhập, gõ tên một em, tích bài em đã làm rồi lưu. Kết quả tự vào phần 1 của phiếu trên máy Ms trong khoảng một phút.</p>
   <div class="row" style="margin-top:10px">
    <div><label class="f">Tên trợ giảng (hiện trên web)</label><input type="text" id="tgTen" placeholder="VD: Cô Lan"></div>
    <div><label class="f">Tên đăng nhập (không dấu)</label><input type="text" id="tgUser" placeholder="VD: lan" autocomplete="off"></div>
@@ -402,13 +406,13 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="kho-link.js?v=202612281400"></script>
-<script src="lo-trinh-khoa.js?v=202612281400"></script>
+<script src="kho-link.js?v=202612282000"></script>
+<script src="lo-trinh-khoa.js?v=202612282000"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612281400"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612282000"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612281400"></script>
-<script src="nhap-nhanh.js?v=202612281400"></script>
+<script src="lo-trinh-tien-do.js?v=202612282000"></script>
+<script src="nhap-nhanh.js?v=202612282000"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -676,7 +680,7 @@ function sheetHTML(r){
     </div>
     <div class="sh-h green n4">BTVN BUỔI KẾ TIẾP</div>
     <div class="sh-2 nx">
-      <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${esc(r.fNext).replace(/(Ex|tr) (?=[A-H\d])/g,"$1&nbsp;")}</div></div></div></div>
+      <div class="sw g"><div class="sh-sbox green" data-ocr="next"><div class="t">NỘI DUNG VÀ VỊ TRÍ TRANG TÀI LIỆU</div><div class="fit" data-max="15" data-force="1"><div class="hw">${danhSo(r.fNext).map(esc).join("\n").replace(/(Ex|tr) (?=[A-H\d])/g,"$1&nbsp;").replace(/^(\d+\.) /gm,"$1&nbsp;")}</div></div></div></div>
       <div class="sw g"><div class="sh-sbox green" data-ocr="prep"><div class="t">LÝ THUYẾT VÀ BÀI TẬP CẦN CHUẨN BỊ</div><div class="fit" data-max="15" data-force="1">${prep}</div></div></div>
     </div>
     ${(()=>{const v=r.studentId&&r.vpOn?viPham(r,editingId):null;if(!v)return '';const w=vpOnSheet(r); /* ô đếm chỉ hiện khi cô tích (cô đổi 2026-12-08) */
@@ -701,6 +705,9 @@ const scLine=x=>hasSc(x)?`<span class="sc-hl">${esc(scText(x))}</span>`:'';
 $('#fScOn').onchange=()=>{const on=$('#fScOn').checked;$('#scBox').style.display=on?'block':'none';if(on)$('#fScName').focus();updatePreview();};
 $$('#scChips button').forEach(b=>b.onclick=()=>{$('#fScName').value=b.textContent;updatePreview();$('#fScVal').focus();});
 const ktKind=s=>/cuối/i.test(s||'')?'cuối':'giữa';
+// bài về nhà nhiều dòng → 1. 2. 3. (Ms chốt 2026-12-28); số Ms tự gõ sẵn thì bỏ để không bị lặp
+const boSo=l=>l.trim().replace(/^\d{1,2}[.)] +/,'');
+const danhSo=t=>{const a=String(t||'').split('\n').map(boSo).filter(Boolean);return a.length>1?a.map((l,i)=>(i+1)+'. '+l):a;};
 // dòng giao ôn nằm ở ô "Lý thuyết và bài tập cần chuẩn bị" (fPrep); phiếu cũ có thể ở ô BTVN (fNext)
 const ktTxt=x=>(x?(x.fPrep||'')+'\n'+(x.fNext||''):'');
 function khoaSess(sid,no,date,skip=editingId){ // các buổi trước của khóa đang học (buổi số giảm dần liên tục)
@@ -837,7 +844,7 @@ function ocrToForm({T,ck}){
   const a=[['tot',ck.tot],['kha',ck.kha],['cct',ck.cct]].sort((x,y)=>y[1]-x[1]);r.att=a[0][1]>0.01?a[0][0]:'tot';
   r.fAttCmt=/nhận xét \(nếu có\)/i.test(T.attcmt||'')?'':(T.attcmt||'').replace(/\n/g,' ');
   // BTVN buổi kế tiếp
-  r.fNext=T.next||'';
+  r.fNext=(T.next||'').split('\n').map(boSo).join('\n');
   const pl=(T.prep||'').split('\n'),pm2=(pl[0]||'').match(/Khảo\s*(\d+)\s*từ\s*vựng\s*bài\s*(.*)/i);
   if(pm2){r.fNVNum=pm2[1];r.fNVUnit=pm2[2].replace(/^U\S{1,4}\s*(\d)/i,'Unit $1').trim();pl.shift();}else{r.fNVNum='';r.fNVUnit='';}
   r.fPrep=pl.join('\n');
@@ -902,7 +909,7 @@ function renderVp(){
   $('#vpList').innerHTML=`<b>❗ Cần cảnh cáo${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +`<div class="hint">Muốn ghi lên ảnh phiếu thì tích ô dưới đây${on?' (có thêm câu lưu ý vì buổi này con phạm thêm)':''}.</div>`;
 }
-function updatePreview(){ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){tbVe();ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -1224,7 +1231,7 @@ const SYNC=createSync({app:'phieu',cols:['students','sessions','reports'],get:c=
     // máy trợ giảng: kế hoạch cô vừa soạn kéo về thì hiện ngay (máy cô không vẽ lại để khỏi mất ô đang gõ)
     // phiếu trợ giảng vừa lưu kéo về → Lịch học lấy ngay phiếu mới nhất (cô yêu cầu 2026-12-08); máy cô đang gõ kế hoạch thì chờ gõ xong mới vẽ lại
     if(v&&v.v==='lich'){const a=document.activeElement;if(window.TG_MODE||!(a&&$('#lPrep').contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)))renderLich();else lichStale=true;}
-    if(window.renderBaiBox)renderBaiBox();}});
+    if(window.renderBaiBox)renderBaiBox();tbVe(1);hqVe();}});
 document.addEventListener('focusout',e=>{if(lichStale&&e.target.closest&&e.target.closest('#lPrep')){setTimeout(()=>{const a=document.activeElement;if(!(a&&$('#lPrep').contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName))){lichStale=false;renderLich();}},300);}});
 
 /* ---------- Lịch học: chỉ trên máy cô (khoá riêng, KHÔNG nằm trong db nên không đồng bộ) ---------- */
@@ -1723,7 +1730,7 @@ function addAlert(sid,t,it){if(window.TG_MODE)return;(lich.alerts=lich.alerts||[
 // Nhập phiếu: điền bài tiếp theo của lộ trình
 function planFillFor(r){
   planFill=null;const p=planOf(r.studentId);if(!p)return;const it=p.items.find(x=>!isDone(x));if(!it)return;
-  const pv=p.items[p.items.indexOf(it)-1];/* vU = chủ đề từ học ở buổi đó → khảo đầu buổi sau */r.fGram=ltEx(it.gram);r.fVUnit=it.kU?it.kU:it.vNum?((pv&&pv.vU)||it.vU||'Unit '+it.u):'';r.fVNum=it.vNum||'';r.fNext=ltGDien(r.studentId,it,(ltTam()[r.studentId+'@'+it.id]||{}).g,(ltTam()[r.studentId+'@'+it.id]||{}).gk);
+  const pv=p.items[p.items.indexOf(it)-1];/* vU = chủ đề từ học ở buổi đó → khảo đầu buổi sau */r.fGram=ltGramGon(it,r.studentId);r.fVUnit=it.kU?it.kU:it.vNum?((pv&&pv.vU)||it.vU||'Unit '+it.u):'';r.fVNum=it.vNum||'';r.fNext=ltGDien(r.studentId,it,(ltTam()[r.studentId+'@'+it.id]||{}).g,(ltTam()[r.studentId+'@'+it.id]||{}).gk);
   r.fNVUnit=it.nvNum||it.kU?(it.vU||'Unit '+it.u):'';r.fNVNum=it.nvNum||'';r.fPrep=it.prep;
   planFill={sid:r.studentId,id:it.id};
 }
@@ -1736,7 +1743,7 @@ function planAfterSave(rec,pf){
   const s=stu(rec.studentId);
   if(rec.abs){addAlert(pf.sid,`${s.name} nghỉ ${dm(rec.fDate)} → lộ trình lùi 1 buổi, bài "${it.k}" (${uL(it.u)}) dời sang buổi sau.`+(nextTest(pf.sid)?` Kiểm tra tiếp theo: ${nextTest(pf.sid)}.`:''));}
   else{it.ses=rec.id;it.date=rec.fDate;
-    if(!rec.ltg&&(normT(rec.fGram)!==normT(ltEx(it.gram))||normT(rec.fNext)!==normT(ltGon(it.next,rec.studentId))||normT(rec.fPrep)!==normT(it.prep)))
+    if(!rec.ltg&&(normT(rec.fGram)!==normT(ltGramGon(it,rec.studentId))||normT(rec.fNext)!==normT(ltGon(it.next,rec.studentId))||normT(rec.fPrep)!==normT(it.prep)))
       addAlert(pf.sid,`Phiếu ${dm(rec.fDate)} của ${s.name} khác lộ trình (${uL(it.u)} · ${it.k}).`,it.id);}
   planFill=null;saveLich();
 }
@@ -2130,6 +2137,7 @@ window.tgLoad=async()=>{if(window.TG_MODE)return;
   }catch(e){msg.textContent='⚠️ Chưa nối được máy chủ (mất mạng?)';}};
 const tgGenPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(x=>s+=a[x%a.length]);return s;};
 $('#tgGen').onclick=()=>{$('#tgPw').value=tgGenPw();};
+{const L=new URL('kiem-tra-btvn.html',TG_LINK).href;$('#tbLink').value=L;$('#tbCopy').onclick=()=>{navigator.clipboard.writeText(L).then(()=>toast('Đã sao chép link kiểm tra bài về nhà'),()=>{$('#tbLink').select();});};}
 $('#tgCopyLink').onclick=()=>{navigator.clipboard.writeText(TG_LINK).then(()=>toast('Đã sao chép link trợ giảng'),()=>{$('#tgLink').select();});};
 const tgDo=async(d,ok)=>{try{const r=await syncCall(d);if(!r.ok){toast(r.error||'Chưa lưu được');return false;}toast(ok);tgLoad();return true;}catch(e){toast('Chưa nối được máy chủ (mất mạng?)');return false;}};
 $('#tgSave').onclick=async()=>{const ten=$('#tgTen').value.trim(),user=$('#tgUser').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('#tgPw').value.trim(),role=$('#tgRole').value;
