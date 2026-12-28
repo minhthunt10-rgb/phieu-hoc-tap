@@ -850,3 +850,14 @@ header.app :is(.tg-who button,.sync-btn){padding-top:4px;padding-bottom:4px}
 @media(max-width:520px){.co-menu header.app>img{display:none}}
 @media(min-width:901px){.co-menu body:has(#v-nhap.on) main{padding-bottom:4px}.co-menu #v-nhap .nb-luu{margin-bottom:0}}
 .gn-m.an .gn-l,.gn-m.an .gn-k{opacity:.5}.gn-m.an .gn-d::after{content:"Không hiện trên phiếu. Ghi lại số Unit để hiện.";flex:0 0 100%;font-size:13.5px;font-weight:600;color:#8A4310}
+/* thanh menu dọc bên trái trên máy tính (2026-12-28) */
+.mn-ray{display:none}
+@media(min-width:1100px){.co-menu body{padding-left:86px}.co-menu header.app{margin-left:-86px}.co-menu .mn{display:none}
+.mn-ray{display:flex;flex-direction:column;position:fixed;left:0;top:var(--mnt,48px);bottom:0;width:86px;padding:6px;background:#fff;border-right:1px solid #DCE3D6;overflow-y:auto;scrollbar-width:none;z-index:15}
+.mn-ray>div+div{border-top:1px solid #E8EDE4;margin-top:5px;padding-top:5px}.mn-ray>div:last-child:not(:first-child){margin-top:auto}
+.mn-ray button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;font:inherit;font-size:12px;line-height:1.2;font-weight:600;color:#3A4636;background:none;border:0;border-radius:10px;padding:7px 1px;cursor:pointer;text-align:center}
+.mn-ray svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mn-ray button:hover{background:#F1F6ED}.mn-ray button.on{background:#2C5E27;color:#fff}.mn-ray button:focus-visible{outline:2px solid #1F5FA0;outline-offset:-2px}
+.mn-ray em{position:absolute;top:3px;left:calc(50% + 7px);font-style:normal;font-size:11px;line-height:16px;font-weight:700;min-width:17px;padding:0 4px;color:#fff;background:#C0521A;border-radius:999px}}
+@media(min-width:1100px) and (max-height:640px){.mn-ray button{padding:4px 1px;gap:1px}}
+@media print{.mn-ray{display:none!important}.co-menu body{padding-left:0!important}}

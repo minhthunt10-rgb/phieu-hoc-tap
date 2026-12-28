@@ -1,4 +1,4 @@
-/* Menu trên đầu trang thay cho hàng tab (Ms yêu cầu 2026-12-28).
+/* Menu thay cho hàng tab (Ms yêu cầu 2026-12-28): máy tính là thanh dọc luôn hiện bên trái, màn hình hẹp / điện thoại là nút Menu trên đầu trang.
    Các nút tab cũ vẫn nằm trong nav.tabs (đã ẩn) và vẫn là nơi chuyển trang; menu chỉ đọc tên, số nhắc việc rồi bấm hộ,
    nên nút nào đang ẩn (VD tài khoản trợ giảng) thì menu cũng không hiện. */
 (function(){
@@ -10,12 +10,21 @@
   const hinh=k=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${VE[k]||''}"/></svg>`;
   const w=document.createElement('div');w.className='mn';
   w.innerHTML='<button type="button" class="mn-b" id="mnMo" aria-haspopup="true" aria-expanded="false" aria-controls="mnDs"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.500h14M3 10h14M3 14.500h14"/></svg><span></span><i hidden></i></button><div class="mn-ds" id="mnDs" hidden></div>';
+  const ray=document.createElement('nav');ray.className='mn-ray';ray.setAttribute('aria-label','Menu');document.body.appendChild(ray);
+  const cao=()=>document.documentElement.style.setProperty('--mnt',hd.offsetHeight+'px');new ResizeObserver(cao).observe(hd);
   hd.insertBefore(w,hd.firstChild);document.documentElement.classList.add('co-menu');
   const b=w.querySelector('.mn-b'),ds=w.querySelector('.mn-ds');
-  const ten=()=>{const a=muc(),c=a.find(x=>x.on)||a[0],n=a.some(x=>x.so&&!x.on);b.querySelector('span').textContent=c?c.ten:'Menu';b.setAttribute('aria-label','Menu, đang ở '+(c?c.ten:'')+(n?', có việc cần xem':''));b.querySelector('i').hidden=!n;};
+  const xepNhom=a=>{const x=NHOM.map(([t,k])=>[t,k.map(y=>a.find(z=>z.k===y)).filter(Boolean)]),con=a.filter(z=>!NHOM.some(n=>n[1].includes(z.k)));if(con.length)x[x.length-1][1].push(...con);return x.filter(n=>n[1].length);};
+  let rayCu='';
+  function veRay(a){const s=JSON.stringify(a.map(z=>[z.k,z.ten,z.so,z.on]));if(s===rayCu)return;rayCu=s;const f=ray.contains(document.activeElement)&&document.activeElement.dataset.ray;ray.innerHTML='';
+    xepNhom(a).forEach(([t,k])=>{const g=document.createElement('div');g.setAttribute('role','group');g.setAttribute('aria-label',t);
+      k.forEach(z=>{const e=document.createElement('button');e.type='button';e.dataset.ray=z.k;e.innerHTML=hinh(z.k)+'<span></span>'+(z.so?`<em>${z.so}</em>`:'');e.querySelector('span').textContent=z.ten;if(z.on){e.className='on';e.setAttribute('aria-current','page');}
+        e.onclick=()=>{z.x.click();if(z.x.tagName!=='A')scrollTo({top:0});};g.appendChild(e);});ray.appendChild(g);});
+    if(f){const e=ray.querySelector(`[data-ray=${f}]`);if(e)e.focus({preventScroll:true});}}
+  const ten=()=>{const a=muc(),c=a.find(x=>x.on)||a[0],n=a.some(x=>x.so&&!x.on);b.querySelector('span').textContent=c?c.ten:'Menu';b.setAttribute('aria-label','Menu, đang ở '+(c?c.ten:'')+(n?', có việc cần xem':''));b.querySelector('i').hidden=!n;veRay(a);};
   const dong=ve=>{if(ds.hidden)return;ds.hidden=true;b.setAttribute('aria-expanded','false');if(ve)b.focus();};
-  const mo=()=>{const a=muc(),xep=NHOM.map(([t,k])=>[t,k.map(y=>a.find(z=>z.k===y)).filter(Boolean)]),con=a.filter(z=>!NHOM.some(n=>n[1].includes(z.k)));if(con.length)xep[xep.length-1][1].push(...con);
-    ds.innerHTML='';xep.filter(n=>n[1].length).forEach(([t,k])=>{const g=document.createElement('div');g.className='mn-n';g.innerHTML='<b></b>';g.firstChild.textContent=t;
+  const mo=()=>{const xep=xepNhom(muc());
+    ds.innerHTML='';xep.forEach(([t,k])=>{const g=document.createElement('div');g.className='mn-n';g.innerHTML='<b></b>';g.firstChild.textContent=t;
       k.forEach(z=>{const e=document.createElement('button');e.type='button';e.dataset.mn=z.k;e.innerHTML=hinh(z.k)+'<span></span>'+(z.so?`<em>${z.so}</em>`:'');e.querySelector('span').textContent=z.ten;if(z.on){e.className='on';e.setAttribute('aria-current','page');}
         e.onclick=()=>{dong();z.x.click();if(z.x.tagName!=='A')scrollTo({top:0});};g.appendChild(e);});ds.appendChild(g);});
     ds.hidden=false;b.setAttribute('aria-expanded','true');};
