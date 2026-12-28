@@ -307,13 +307,16 @@ let ltK4='NP',ltAuto='';
 const ltHom=it=>{const b=ltCur.ed?editingId:'',D0=mlDa(ltCur.sid,b);return new Set([...mlDa(ltCur.sid,b,ltCur,it)].filter(c=>!D0.has(c)));};
 const ltGCon=(it,hom)=>(ltCur.g||ltGMac(ltCur.sid,it).ma).filter(c=>!hom.has(c)); // mã thực sự giao về nhà
 function ltGVe(it,ml,hom,cx=[]){ // viết lại các dòng bài tập trong ô bài về nhà, giữ nguyên dòng Ms tự gõ
-  const f=$('#fNext'),du=ltGMac(ltCur.sid,it).du.flatMap(l=>l.split('\n')),cu=f.value.split('\n').filter(l=>l.trim()&&!cx.includes(l)&&(du.includes(l)||!ltGDong(ltGonDong(l.trim(),ltCur.sid,it),it.u)));
-  f.value=[...ltGTxt(ml,ltGCon(it,hom),it.u,ltCur.gk),...cu].join('\n');}
+  const f=$('#fNext'),du=ltGMac(ltCur.sid,it).du.flatMap(l=>l.split('\n')),cu=f.value.split('\n').filter(l=>l.trim()&&!cx.includes(l)&&(du.includes(l)||!ltGDong(ltGonDong(l.trim(),ltCur.sid,it),it.u))),ra=ltGTxt(ml,ltGCon(it,hom),it.u,ltCur.gk);
+  f.value=[...ra,...cu.filter(l=>!/^Làm BT (ngữ pháp|từ vựng) [^:(–]+$/.test(l.trim())||!ra.some(x=>x.startsWith(l.trim()+' (')))].join('\n');}
 const ltGMo=it=>ltGVe(it,mlOf(khoi(stu(ltCur.sid)),it.u),ltHom(it)); // mở lại phiếu đang tích dở
 let ltCuHien=false;
 function ltGiao(C,it,ml,DA){ // danh sách tích ở bước 4
   const hom=ltHom(it),gx=ltGTxt(ml,ltGCon(it,hom),it.u,ltCur.gk).join('\n');
-  if(ltCur.gx!==undefined&&ltCur.gx!==gx&&(!ltCur.ed||ltCur.g))ltGVe(it,ml,hom,ltCur.gx.split('\n'));ltCur.gx=gx;
+  if(ltCur.gx!==undefined&&ltCur.gx!==gx&&(!ltCur.ed||ltCur.g))ltGVe(it,ml,hom,ltCur.gx.split('\n'));
+  // vừa mở phiếu mới mà ô chữ trống trong khi có bài đang giao (VD bản ghi dở cũ) → ghi các bài đó ra phiếu
+  else if(ltCur.gx===undefined&&!ltCur.ed&&gx&&!$('#fNext').value.trim()&&!/^[ck]p$/.test(($('input[name=fAbs]:checked')||{}).value||'')){ltGVe(it,ml,hom);setTimeout(updatePreview,0);}
+  ltCur.gx=gx;
   const g=new Set(ltCur.g||ltGMac(ltCur.sid,it).ma),ds0=ml.map(x=>({...x,o:x.o.filter(o=>ltGOk(o[0])&&!hom.has(o[0]))})).filter(x=>x.o.length),cu=c=>DA.has(c)&&!g.has(c),nCu=ds0.flatMap(x=>x.o).filter(o=>cu(o[0])).length,ds=ltCuHien?ds0:ds0.map(x=>({...x,o:x.o.filter(o=>!cu(o[0]))})).filter(x=>x.o.length),dem=k=>ds.filter(x=>x.g===k).flatMap(x=>x.o).filter(o=>g.has(o[0])).length;
   const cac=['NP','TV'].filter(k=>ml.some(x=>x.g===k)),k=cac.includes(ltK4)?ltK4:cac[0],a=ds.filter(x=>x.g===k),lkDa=ltLkDa(ltCur.sid,it),tiep=(ds.flatMap(x=>x.o).find(o=>/\|LK/.test(o[0])&&!DA.has(o[0])&&!lkDa.has(o[0]))||[])[0];
   const o=(c,l)=>`<label class="${DA.has(c)?'da':''}${c===tiep?' nay':''}${l.length>22?' dai':''}"><input type="checkbox" data-gi="${esc(c)}"${g.has(c)?' checked':''}><span>${ltTr(esc(l))}${DA.has(c)?' <em>đã làm</em>':c===tiep?' <em>tiếp theo</em>':''}</span></label>`;

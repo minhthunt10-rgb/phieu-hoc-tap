@@ -32,14 +32,17 @@ const gnCau=c=>/\|NP\|[A-H]2$/.test(c)?'câu 1–5, 11–15':/\|NP\|[A-H]3$/.tes
 const gnTach=s=>{const a=s.split(/;\s*|, (?=Ex )/).filter(x=>x.trim()).map(x=>/^(?:Ex )?([^\/();]+?)(?:\/(?:tr ?)?([\d–-]+)|\/tr ([^\/();]+))?$/.exec(x.trim()));return a.length&&a.every(Boolean)?a.map(x=>({b:x[1],p:x[2]||x[3]||''})):null;};
 // các dòng bài tập trong ô chữ → ô số (đọc được cả phiếu cũ "Ngữ pháp Unit 6: Ex 4/10, Ex 5/11")
 function gnDocChu(t){
-  const o={NP:[],TV:[],uNP:null,uTV:null,lk:'',ulk:null,kh:[],dong:[],dKh:[],ch:'',dCh:[]};
+  const o={NP:[],TV:[],uNP:null,uTV:null,lk:'',ulk:null,kh:[],dong:[],dKh:[],ch:'',dCh:[],tr:{}},tr=[];
   String(t||'').split('\n').forEach(l=>{const s=gnCu(l.trim());let m;
+    // chỉ có Unit, chưa có số bài: "Làm BT ngữ pháp Unit 6"
+    if(m=/^Làm BT (ngữ pháp|từ vựng) ([^:(…–]+)$/i.exec(l.trim())){const g=/^n/i.test(m[1])?'NP':'TV',u=gnU1(m[2]);tr.push([g,u,l]);return;}
     // ô ghi chữ của BT từ vựng: "Làm BT từ vựng Unit 22 – chép 3 lần (Ex 4/tr 17)"
     if(m=/^Làm BT từ vựng(?: (?!–)(.+?))? – (.+?)(?: \(((?:Ex |[^()]*\/tr ).*)\))?$/i.exec(l.trim())){if(o.ch)return;const a=m[3]?gnTach(m[3]):[];if(!a)return;o.ch=m[2];if(a.length&&o.uTV===null)o.TV=a;if(o.uTV===null)o.uTV=gnU1(m[1]);o.dong.push(l);o.dCh.push(l);return;}
     if(m=/^(?:Làm )?link từ vựng(?: ([^:]+))?: Link ([\d, ]+)$/i.exec(s)){if(o.ulk===null){o.ulk=gnU1(m[1]);o.lk=m[2];o.dong.push(l);}return;}
     if(m=/^(?:Làm BT )?(ngữ pháp|từ vựng)(?: ([^:]+?))?: (.+)$/i.exec(s)){const g=/^n/i.test(m[1])?'NP':'TV',a=gnTach(m[3]);if(!a||o['u'+g]!==null)return;o['u'+g]=gnU1(m[2]);o[g]=a;o.dong.push(l);return;}
     if((m=/^Làm BT ([^:(]+): (.+)$/.exec(s))&&!/^(ngữ pháp|từ vựng)/i.test(m[1])){const a=gnTach(m[2]);if(a){o.kh.push({t:m[1],a});o.dKh.push(l);}return;}
     if((m=/^Làm BT ([^:(…]+)$/.exec(s))&&!/^(ngữ pháp|từ vựng)/i.test(m[1])){o.kh.push({t:m[1],a:[]});o.dKh.push(l);}});
+  tr.forEach(([g,u,l])=>{if(o['u'+g]===null){o['u'+g]=u;o.tr[g]=u;}else if(o['u'+g]!==u)return;o.dong.push(l);o.dCh.push(l);});
   return o;}
 // Unit / tên bài ở các phiếu trước của em → điền sẵn cho Ms khỏi gõ lại
 let gnNhoC={};
@@ -50,6 +53,8 @@ function gnNho(sid){if(gnNhoC.sid===sid)return gnNhoC;const o={sid,u:'',t:''};
 const gnO=(x={})=>`<div class="gn-o${x.b?' co':''}"${x.c?` data-c="${esc(x.c)}"`:''}${x.u?` data-u="${esc(x.u)}"`:''}><label><span>Ex</span><input class="gn-b" value="${esc(x.b||'')}" autocomplete="off" aria-label="Số bài"></label><label><span>tr</span><input class="gn-p" value="${esc(x.p||'')}" autocomplete="off" inputmode="numeric" aria-label="Số trang"></label><small>${x.c?gnCau(x.c):x.u?'Unit '+esc(x.u):''}</small></div>`;
 const gnLuoi=(a,it)=>`<div class="gn-l">${Array.from({length:Math.max(it,Math.ceil((a.length+1)/3)*3)},(_,i)=>gnO(a[i])).join('')}</div>`;
 let gnRa=[]; // các dòng ô số vừa ghi ra: lần gõ sau bỏ đúng các dòng này rồi mới ghi lại, dù nội dung lạ cũng không nhân thêm dòng (Ms báo lỗi 2026-12-28)
+// Luật Ms chốt 2026-12-28: ô Unit trống → không có dòng BT đó trên phiếu; ô Unit Ms ghi chữ hay số → có dòng, dù chưa có số bài.
+let gnAn={}; // mục đang trống Unit: giữ bài trong ô số để ghi lại Unit là có
 let gnUn={},gnTk=[]; // Unit Ms vừa gõ (chưa có bài nào), các mục tự ghi đang mở
 function gnVe(ep){ // vẽ lại các ô từ dữ liệu; đang gõ trong ô thì để yên
   const box=$('#gn');if(!box||!ep&&box.contains(document.activeElement)&&document.activeElement!==document.body)return;
@@ -59,9 +64,10 @@ function gnVe(ep){ // vẽ lại các ô từ dữ liệu; đang gõ trong ô th
     GN_T.forEach(([g])=>{const k=(ltCur.gk||[]).filter(x=>x.g===g),us=[...new Set(k.map(x=>x.u||n.u))];U[g]=!d[g].length&&us.length===1?us[0]:!d[g].length&&!k.length&&gnUn[g]!=null?gnUn[g]:n.u;
       k.forEach(x=>d[g].push({b:x.b,p:x.p,u:(x.u||n.u)!==U[g]?x.u||n.u:''}));});d.lk=lk.join(', ');}
   else{d.NP=c.NP;d.TV=c.TV;d.lk=c.lk;U.NP=c.uNP!==null?c.uNP:gnUn.NP!=null?gnUn.NP:c.uTV!==null?c.uTV:nho.u;U.TV=c.uTV!==null?c.uTV:gnUn.TV!=null?gnUn.TV:c.ulk?c.ulk:U.NP;}
+  GN_T.forEach(([g])=>{if(!d[g].length&&c.tr[g]){gnUn[g]=U[g]=c.tr[g];}const a=gnAn[g];if(!a)return;if(d[g].length||c.tr[g]||g==='TV'&&(d.lk||c.ch)){delete gnAn[g];return;}d[g]=a.a;U[g]='';if(g==='TV'){d.lk=a.lk;c.ch=a.ch;}});
   const kh=c.kh.map(x=>({...x}));gnTk.forEach((t,i)=>{if(!kh[i])kh[i]={t,a:[]};});if(!kh.length)kh.push({t:nho.t,a:[],nho:1});
   const lkO=`<div class="gn-k"><label>Link số <input id="gnLk" value="${esc(d.lk)}" autocomplete="off" inputmode="numeric" placeholder="1, 2"></label><span id="gnLkT">${gnLkChu(n,d.lk)}</span></div>`;
-  const h=GN_T.map(([g,t,lam])=>`<div class="gn-m" data-g="${g}"><div class="gn-d"><b>${lam}</b><label>Unit <input class="gn-un" value="${esc(U[g])}" autocomplete="off" aria-label="Unit ${t}"></label>${g==='NP'?'<span class="gn-us">'+[6,7,8,9,10,11,12].map(x=>`<button type="button" data-un="${x}" tabindex="-1" aria-label="Chọn Unit ${x}">${x}</button>`).join('')+'</span>':''}${g==='TV'?`<input id="gnCh" value="${esc(c.ch)}" autocomplete="off" placeholder="ghi thêm" aria-label="Ghi thêm cho BT từ vựng">`+lkO:''}</div>${g==='TV'?'<div id="lkBox" class="lk" style="display:none"></div>':''}${gnLuoi(d[g],3)}</div>`).join('')
+  const h=GN_T.map(([g,t,lam])=>`<div class="gn-m${gnCoAn(g)?' an':''}" data-g="${g}"><div class="gn-d"><b>${lam}</b><label>Unit <input class="gn-un" value="${esc(U[g])}" autocomplete="off" aria-label="Unit ${t}"></label>${g==='NP'?'<span class="gn-us">'+[6,7,8,9,10,11,12].map(x=>`<button type="button" data-un="${x}" tabindex="-1" aria-label="Chọn Unit ${x}">${x}</button>`).join('')+'</span>':''}${g==='TV'?`<input id="gnCh" value="${esc(c.ch)}" autocomplete="off" placeholder="ghi thêm" aria-label="Ghi thêm cho BT từ vựng">`+lkO:''}</div>${g==='TV'?'<div id="lkBox" class="lk" style="display:none"></div>':''}${gnLuoi(d[g],3)}</div>`).join('')
     +kh.map((x,i)=>`<div class="gn-m" data-g="KH"><div class="gn-d"><b>Làm BT</b><input class="gn-ten" value="${esc(x.t)}"${x.nho?' data-nho="1"':''} autocomplete="off" placeholder="tự ghi: Reading…" aria-label="Tên bài tự ghi"><span class="gn-g">${GN_K.map(k=>`<button type="button" data-ten="${k}" tabindex="-1">${k}</button>`).join('')}</span></div>${gnLuoi(x.a,3)}</div>`).join('')
     +`<button type="button" class="gn-them" id="gnThem" tabindex="-1">Thêm một mục tự ghi</button>`
     +(d.kem.length?`<div class="gn-c"><span>Kèm theo</span>${d.kem.map(([c,t])=>`<button type="button" data-kem="${esc(c)}" title="Bỏ bài này" tabindex="-1">${ltTr(esc(t))}<i aria-hidden="true">×</i></button>`).join('')}</div>`:'');
@@ -72,37 +78,43 @@ function gnLkChu(n,v){const so=gnSo(v);if(!n.ml)return '';const L=n.ml.filter(x=
   const sai=so.filter(s=>!L.some(x=>x.o[0][0].endsWith('LK'+s)));if(sai.length)return `<em>Unit ${esc(n.u)} không có link ${sai.join(', ')}</em>`;
   return so.length?so.map(s=>esc(L.find(x=>x.o[0][0].endsWith('LK'+s)).t.replace(/^Link \d+: /,''))).join('; '):'có '+L.length+' link';}
 const gnUo=g=>{const e=$(`#gn [data-g=${g}] .gn-un`);return e?gnU1(e.value):'';};
+const gnCoAn=g=>{const a=gnAn[g];return !!(a&&(a.a.length||a.lk||a.ch));};
 function gnGhi(){ // đọc các ô → ghi vào phiếu
-  const box=$('#gn'),n=gnNguon(),ds=[],dung=new Set(),f=$('#fNext'),hom=n.ml?ltHom(n.it):new Set(),doc=o=>[o.querySelector('.gn-b').value.trim().replace(/^ex\s*/i,'').replace(/^[a-h]$/,z=>z.toUpperCase()),o.querySelector('.gn-p').value.trim()];
-  GN_T.forEach(([g])=>{const U=gnUo(g);box.querySelectorAll(`[data-g=${g}] .gn-o`).forEach(o=>{const [b,p]=doc(o),u=o.dataset.u||U,sm=o.querySelector('small');
+  let ds=[];const box=$('#gn'),n=gnNguon(),dung=new Set(),f=$('#fNext'),hom=n.ml?ltHom(n.it):new Set(),doc=o=>[o.querySelector('.gn-b').value.trim().replace(/^ex\s*/i,'').replace(/^[a-h]$/,z=>z.toUpperCase()),o.querySelector('.gn-p').value.trim()];
+  GN_T.forEach(([g])=>{const U=gnUo(g);if(U)delete gnAn[g];else gnAn[g]=gnAn[g]||{a:[]};box.querySelectorAll(`[data-g=${g}] .gn-o`).forEach(o=>{const [b,p]=doc(o),u=o.dataset.u||U,sm=o.querySelector('small');
     o.classList.toggle('co',!!b);if(!b){delete o.dataset.c;delete o.dataset.u;sm.textContent='';return;}
-    let c='';const x=n.ml&&u===n.u?gnTim(n.ml,g,b):null;
+    let c=gnAn[g]&&o.dataset.c||'';const x=n.ml&&u===n.u?gnTim(n.ml,g,b):null;
     if(x&&p===gnTrang(x)){const cu=o.dataset.c,m=x.o.map(y=>y[0]).filter(y=>ltGOk(y)&&!hom.has(y)&&!dung.has(y));c=m.includes(cu)?cu:m[m.length-1]||'';}
-    if(c){o.dataset.c=c;dung.add(c);}else delete o.dataset.c;sm.textContent=c?gnCau(c):o.dataset.u?'Unit '+o.dataset.u:'';ds.push({g,b,p,c,u});});});
+    if(c){o.dataset.c=c;dung.add(c);}else delete o.dataset.c;sm.textContent=c?gnCau(c):o.dataset.u?'Unit '+o.dataset.u:'';ds.push({g,b,p,c,u});});
+    const m=box.querySelector(`[data-g=${g}]`);if(gnAn[g]){gnAn[g]={a:[...m.querySelectorAll('.gn-o')].map(o=>{const [b,p]=doc(o);return {b,p,c:o.dataset.c||'',u:o.dataset.u||''};}).filter(x=>x.b),lk:$('#gnLk').value,ch:$('#gnCh').value.trim()};ds=ds.filter(x=>x.g!==g);}m.classList.toggle('an',gnCoAn(g));});
   // mục tự ghi: có số bài, hoặc Ms vừa ghi / chọn tên thì mới lên phiếu
   gnTk=[];const kh=[...box.querySelectorAll('[data-g=KH]')].map(m=>{const e=m.querySelector('.gn-ten'),t=e.value.trim().replace(/^làm bt\s*/i,''),a=[...m.querySelectorAll('.gn-o')].map(o=>{const [b,p]=doc(o);o.classList.toggle('co',!!b);return b?gnTen(b,p):'';}).filter(Boolean);
     gnTk.push(e.dataset.nho?'':t);return a.length?gnNg(`Làm BT ${t||'thêm'}: ${a.join('; ')}`):t&&!e.dataset.nho?'Làm BT '+t:'';}).filter(Boolean);if(!gnTk.some(Boolean)&&gnTk.length<2)gnTk=[];
-  const lk=$('#gnLk').value,ch=$('#gnCh').value.trim(),cu=gnDocChu(f.value);$('#gnLkT').innerHTML=gnLkChu(n,lk);
+  const lk=gnAn.TV?'':$('#gnLk').value,ch=gnAn.TV?'':$('#gnCh').value.trim(),cu=gnDocChu(f.value);$('#gnLkT').innerHTML=gnLkChu(n,lk);
+  const tron=g=>gnUn[g]&&gnUo(g)&&!ds.some(x=>x.g===g)&&!(g==='TV'&&(ch||gnSo(lk).length))?GN_T.find(x=>x[0]===g)[2]+gnUt(gnUo(g)):''; // Ms ghi Unit mà chưa có số bài
   if(n.ml){const la=c=>/\|LK\d/.test(c)||n.ml.some(x=>gnLaEx(x)&&x.o.some(o=>o[0]===c)),so=gnSo(lk);
     // giữ bài không nằm trong ô số (BTVN, bài đọc, học thuộc…) và bài hôm nay đã làm (đang được ẩn)
     const giu=(ltCur.g||ltGMac(ltCur.sid,n.it).ma).filter(c=>!la(c)||hom.has(c));
     const link=n.ml.flatMap(x=>x.o.map(o=>o[0])).filter(c=>/\|LK\d/.test(c)&&so.includes(c.split('LK')[1]));
     ltCur.g=[...new Set([...giu,...ds.filter(x=>x.c).map(x=>x.c),...link])];ltCur.gk=ds.filter(x=>!x.c).map(({g,b,p,u})=>u&&u!==n.u?{g,b,p,u}:{g,b,p});ltKeep();ltPanel();
-    const con=f.value.split('\n').filter(l=>l.trim()&&!gnRa.includes(l)&&!cu.dKh.includes(l)&&!cu.dCh.includes(l));let i=con.length;while(i&&!ltGDong(con[i-1],'[^:]+'))i--;gnRa=[...(ch?['Làm BT từ vựng'+gnUt(gnUo('TV'))+' – '+ch]:[]),...kh];con.splice(i,0,...gnRa);f.value=con.join('\n');}
-  else{const moi=GN_T.map(([g,,lam])=>{const a=ds.filter(x=>x.g===g).map(x=>gnTen(x.b,x.p));const dau=lam+gnUt(gnUo(g)),z=a.length?gnNg(dau+': '+a.join('; ')):'';return g==='TV'&&ch?dau+' – '+ch+z.slice(dau.length):z;});if(gnSo(lk).length)moi.push(gnNg('Link từ vựng'+gnUt(gnUo('TV'))+': Link '+gnSo(lk).join(', ')));
+    const con=f.value.split('\n').filter(l=>l.trim()&&!gnRa.includes(l)&&!cu.dKh.includes(l)&&!cu.dCh.includes(l));let i=con.length;while(i&&!ltGDong(con[i-1],'[^:]+'))i--;const tr=[tron('NP'),tron('TV')].filter(Boolean);gnRa=[...(ch?['Làm BT từ vựng'+gnUt(gnUo('TV'))+' – '+ch]:[]),...kh];con.splice(i,0,...gnRa);con.unshift(...tr);gnRa.push(...tr);f.value=con.join('\n');}
+  else{const moi=GN_T.map(([g,,lam])=>{const a=ds.filter(x=>x.g===g).map(x=>gnTen(x.b,x.p));const dau=lam+gnUt(gnUo(g)),z=a.length?gnNg(dau+': '+a.join('; ')):'';return g==='TV'&&ch?dau+' – '+ch+z.slice(dau.length):z||tron(g);});if(gnSo(lk).length)moi.push(gnNg('Link từ vựng'+gnUt(gnUo('TV'))+': Link '+gnSo(lk).join(', ')));
     const cu0=gnRa;gnRa=[...moi.filter(Boolean),...kh];f.value=[...gnRa,...f.value.split('\n').filter(l=>l.trim()&&!cu0.includes(l)&&!cu.dong.includes(l)&&!cu.dKh.includes(l))].join('\n');}
   tuUnit(ds.some(x=>x.g==='TV')||ch||gnSo(lk).length?gnUo('TV'):ds.length?gnUo('NP'):'');tuVe();updatePreview();}
+// xóa hết ô chữ → các ô số bài cũng trống theo, không để phiếu trống mà ô số vẫn còn bài
+document.querySelector('#fNext').addEventListener('change',e=>{if(e.target.value.trim())return;const n=gnNguon();gnTk=[];gnAn={};gnUn={};if(n.ml){ltCur.g=[];ltCur.gk=[];ltKeep();ltPanel();}gnVe(1);updatePreview();});
 {const box=document.querySelector('#gn');
  const trang=o=>{const b=o.querySelector('.gn-b'),p=o.querySelector('.gn-p'),g=o.closest('.gn-m').dataset.g;if(g==='KH'||p.value&&!p.dataset.tu&&!o.dataset.c)return;const x=gnTim(gnMl(gnNguon(),o.dataset.u||gnUo(g)),g,b.value.trim());p.value=x?gnTrang(x):'';p.dataset.tu=1;};
  box.addEventListener('input',e=>{const t=e.target,o=t.closest('.gn-o');
   if(o){if(t.classList.contains('gn-p'))delete t.dataset.tu;else trang(o);
    const l=o.parentNode;if(o===l.lastElementChild&&o.querySelector('.gn-b').value)l.insertAdjacentHTML('beforeend',gnO()+gnO()+gnO());}
   else if(t.classList.contains('gn-ten'))delete t.dataset.nho;
-  else if(t.classList.contains('gn-un')){const g=t.closest('.gn-m').dataset.g,n=gnNguon(),v=gnU1(t.value);gnUn[g]=v;
+  else if(t.classList.contains('gn-un')){const g=t.closest('.gn-m').dataset.g,n=gnNguon(),v=gnU1(t.value);gnUn[g]=v;if(!v){gnGhi();return;}delete gnAn[g];
    if(!n.ml&&g==='NP'&&gnUn.TV==null&&!box.querySelector('[data-g=TV] .gn-o.co'))box.querySelector('[data-g=TV] .gn-un').value=t.value; // từ vựng thường cùng Unit
-   if(n.ml&&v===n.u&&!box.querySelector(`[data-g=${g}] .gn-o.co`)){ // gõ lại đúng Unit của buổi → trả lại bài theo lộ trình
-    ltCur.g=[...new Set([...(ltCur.g||[]),...ltGMac(ltCur.sid,n.it).ma.filter(c=>c.split('|')[1]===g&&!/\|LK/.test(c))])];ltKeep();gnUn[g]=null;ltPanel();gnVe(1);const z=box.querySelector(`[data-g=${g}] .gn-un`);z.focus();z.setSelectionRange(9,9);updatePreview();return;}
-   box.querySelectorAll(g==='NP'&&!n.ml?'[data-g=NP] .gn-o,[data-g=TV] .gn-o':`[data-g=${g}] .gn-o`).forEach(o=>{if(n.ml&&o.dataset.c){o.outerHTML=gnO();return;}if(o.querySelector('.gn-b').value&&!o.dataset.u)trang(o);});}
+   if(n.ml&&v===n.u&&!box.querySelector(`[data-g=${g}] .gn-o.co`)&&ltGMac(ltCur.sid,n.it).ma.some(c=>c.split('|')[1]===g&&!/\|LK/.test(c)&&!ltHom(n.it).has(c))){ // gõ lại đúng Unit của buổi → trả lại bài theo lộ trình
+    ltCur.g=[...new Set([...(ltCur.g||[]),...ltGMac(ltCur.sid,n.it).ma.filter(c=>c.split('|')[1]===g&&!/\|LK/.test(c))])];ltKeep();gnUn[g]=null;
+    {const f=$('#fNext'),cu=gnRa;f.value=f.value.split('\n').filter(l=>!(cu.includes(l)||gnDocChu(l).tr[g])||!l.trim().startsWith(GN_T.find(x=>x[0]===g)[2])||/ – |\(/.test(l)).join('\n');}ltPanel();gnVe(1);const z=box.querySelector(`[data-g=${g}] .gn-un`);z.focus();z.setSelectionRange(9,9);updatePreview();return;}
+   box.querySelectorAll(g==='NP'&&!n.ml?'[data-g=NP] .gn-o,[data-g=TV] .gn-o':`[data-g=${g}] .gn-o`).forEach(o=>{if(n.ml&&o.dataset.c&&v===n.u)return;if(n.ml&&o.dataset.c){o.outerHTML=gnO();return;}if(o.querySelector('.gn-b').value&&!o.dataset.u)trang(o);});}
   gnGhi();});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-ten]'),m=b&&b.closest('.gn-m');
   if(b){const t=m.querySelector('.gn-ten');t.value=b.dataset.ten;delete t.dataset.nho;gnGhi();m.querySelector('.gn-b').focus();}
@@ -181,7 +193,7 @@ const KHEN_X=['Tuyệt vời, đủ 4 phần rồi! Bấm Lưu phiếu thôi.','
 const KHEN_L=['Giỏi quá!','Làm tốt lắm!','Tuyệt vời!','Xuất sắc!'];
 const khenBoc=a=>a[Math.floor(Math.random()*a.length)];
 let nbCham=new Set(),nbRoi=new Set(),nbKhen={};
-function nbGo(){nbCham=new Set();nbRoi=new Set();nbKhen={};muiMo.clear();gnUn={};gnTk=[];tuToi=null;tuGoc='';gnNhoC={};if(ltCur)ltPanel();const b=$('#gn');if(b)b._h='';nbTom(readForm());gnVe();napDoi(1);} // phiếu mới / mở phiếu khác
+function nbGo(){nbCham=new Set();nbRoi=new Set();nbKhen={};muiMo.clear();gnUn={};gnAn={};gnTk=[];tuToi=null;tuGoc='';gnNhoC={};if(ltCur)ltPanel();const b=$('#gn');if(b)b._h='';nbTom(readForm());gnVe();napDoi(1);} // phiếu mới / mở phiếu khác
 function nbMo(el){for(let d=el&&el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return el;} // mở ngăn chứa ô này rồi mới cuộn / gõ
 function nbXong(n){for(const x of nbCham)if(x!==n)nbRoi.add(x);}
 function nbTom(r){ // góc phải mỗi phần: đã ghi gì, còn thiếu gì, hoặc câu khen khi xong
@@ -231,8 +243,13 @@ function pvToi(o){if(!o)return;nbMo(o);const em=matchMedia('(prefers-reduced-mot
   o.scrollIntoView({behavior:em?'auto':'smooth',block:'center'});o.focus({preventScroll:true});
   if(/^(fPct|fNo|fVScore|fScVal)$/.test(o.id))o.select();else if(o.tagName==='TEXTAREA'||o.type==='text')try{o.setSelectionRange(o.value.length,o.value.length);}catch(e){}
   const v=o.type==='radio'||o.type==='checkbox'?o.closest('.seg,label')||o:o;document.querySelectorAll('.pv-toi').forEach(x=>x.classList.remove('pv-toi'));void v.offsetWidth;v.classList.add('pv-toi');setTimeout(()=>v.classList.remove('pv-toi'),1800);}
-document.querySelector('#preview').title='Bấm vào ô nào để nhập ô đó';
-document.querySelector('#preview').addEventListener('click',e=>{const s=getSelection();if(s&&!s.isCollapsed&&s.toString()&&e.currentTarget.contains(s.anchorNode))return; // đang bôi đen chữ trên phiếu thì thôi
+// riêng ô "Nội dung và vị trí trang tài liệu": bấm 1 lần → ô số bài, bấm 2 lần liên tiếp → ô chữ "Phiếu sẽ ghi" để sửa tay (Ms yêu cầu 2026-12-28)
+let pvHen=0;
+function pvSua(){const f=$('#fNext');clearTimeout(pvHen);pvHen=0;getSelection().removeAllRanges();f.style.height='';if(f.scrollHeight>f.clientHeight)f.style.height=f.scrollHeight+6+'px';pvToi(f);}
+document.querySelector('#preview').addEventListener('mouseover',e=>{e.currentTarget.title=e.target.closest('[data-ocr=next]')?'Bấm 1 lần: nhập số bài. Bấm 2 lần: sửa chữ trực tiếp':'Bấm vào ô nào để nhập ô đó';});
+document.querySelector('#preview').addEventListener('click',e=>{const s=getSelection(),nx=e.target.closest('[data-ocr=next]');
+  if(nx&&(e.detail>1||pvHen)){pvSua();return;}clearTimeout(pvHen);pvHen=0;if(s&&!s.isCollapsed&&s.toString()&&e.currentTarget.contains(s.anchorNode))return; // đang bôi đen chữ trên phiếu thì thôi
+  if(nx){pvHen=setTimeout(()=>{pvHen=0;pvToi(pvO($('#preview [data-ocr=next]')));},300);return;} // đợi xem có lần bấm thứ hai không
   pvToi(pvO(e.target)||pvO(document.elementFromPoint(e.clientX,e.clientY)));});
 
 /* ---------- Tự giữ phiếu đang ghi dở (Ms yêu cầu 2026-12-28) ----------
