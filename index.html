@@ -2185,6 +2185,6 @@ $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)retu
   if(b.dataset.tg==='on')tgDo({action:'tgSave',user:a.user,ten:a.ten,on:!a.on},a.on?'Đã tắt – máy trợ giảng sẽ bị đăng xuất':'Đã bật lại tài khoản');
   if(b.dataset.tg==='del'&&confirm(`Xoá tài khoản "${a.user}" (${a.ten})? Máy trợ giảng sẽ bị đăng xuất. Phiếu đã ghi vẫn giữ nguyên.`))tgDo({action:'tgDel',user:a.user},'Đã xoá tài khoản');};
 </script>
-<script src="tao-tk.js?v=202612290500"></script>
+<script src="tao-tk.js?v=202612290600"></script>
 </body>
 </html>
