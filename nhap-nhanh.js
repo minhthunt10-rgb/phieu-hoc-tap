@@ -32,8 +32,10 @@ const gnCau=c=>/\|NP\|[A-H]2$/.test(c)?'câu 1–5, 11–15':/\|NP\|[A-H]3$/.tes
 const gnTach=s=>{const a=s.split(/;\s*|, (?=Ex )/).filter(x=>x.trim()).map(x=>/^(?:Ex )?([^\/();]+?)(?:\/(?:tr ?)?([\d–-]+))?$/.exec(x.trim()));return a.length&&a.every(Boolean)?a.map(x=>({b:x[1],p:x[2]||''})):null;};
 // các dòng bài tập trong ô chữ → ô số (đọc được cả phiếu cũ "Ngữ pháp Unit 6: Ex 4/10, Ex 5/11")
 function gnDocChu(t){
-  const o={NP:[],TV:[],uNP:null,uTV:null,lk:'',ulk:null,kh:[],dong:[],dKh:[]};
+  const o={NP:[],TV:[],uNP:null,uTV:null,lk:'',ulk:null,kh:[],dong:[],dKh:[],ch:'',dCh:[]};
   String(t||'').split('\n').forEach(l=>{const s=gnCu(l.trim());let m;
+    // ô ghi chữ của BT từ vựng: "Làm BT từ vựng Unit 22 – chép 3 lần (Ex 4/tr 17)"
+    if(m=/^Làm BT từ vựng(?: (?!–)(.+?))? – (.+?)(?: \(((?:Ex |[^()]*\/tr ).*)\))?$/i.exec(l.trim())){if(o.ch)return;const a=m[3]?gnTach(m[3]):[];if(!a)return;o.ch=m[2];if(a.length&&o.uTV===null)o.TV=a;if(o.uTV===null)o.uTV=gnU1(m[1]);o.dong.push(l);o.dCh.push(l);return;}
     if(m=/^(?:Làm )?link từ vựng(?: ([^:]+))?: Link ([\d, ]+)$/i.exec(s)){if(o.ulk===null){o.ulk=gnU1(m[1]);o.lk=m[2];o.dong.push(l);}return;}
     if(m=/^(?:Làm BT )?(ngữ pháp|từ vựng)(?: ([^:]+?))?: (.+)$/i.exec(s)){const g=/^n/i.test(m[1])?'NP':'TV',a=gnTach(m[3]);if(!a||o['u'+g]!==null)return;o['u'+g]=gnU1(m[2]);o[g]=a;o.dong.push(l);return;}
     if((m=/^Làm BT ([^:(]+): (.+)$/.exec(s))&&!/^(ngữ pháp|từ vựng)/i.test(m[1])){const a=gnTach(m[2]);if(a){o.kh.push({t:m[1],a});o.dKh.push(l);}return;}
@@ -58,7 +60,7 @@ function gnVe(ep){ // vẽ lại các ô từ dữ liệu; đang gõ trong ô th
   else{d.NP=c.NP;d.TV=c.TV;d.lk=c.lk;U.NP=c.uNP!==null?c.uNP:gnUn.NP!=null?gnUn.NP:c.uTV!==null?c.uTV:nho.u;U.TV=c.uTV!==null?c.uTV:gnUn.TV!=null?gnUn.TV:c.ulk?c.ulk:U.NP;}
   const kh=c.kh.map(x=>({...x}));gnTk.forEach((t,i)=>{if(!kh[i])kh[i]={t,a:[]};});if(!kh.length)kh.push({t:nho.t,a:[],nho:1});
   const lkO=`<div class="gn-k"><label>Link số <input id="gnLk" value="${esc(d.lk)}" autocomplete="off" inputmode="numeric" placeholder="1, 2"></label><span id="gnLkT">${gnLkChu(n,d.lk)}</span></div>`;
-  const h=GN_T.map(([g,t,lam])=>`<div class="gn-m" data-g="${g}"><div class="gn-d"><b>${lam}</b><label>Unit <input class="gn-un" value="${esc(U[g])}" autocomplete="off" aria-label="Unit ${t}"></label>${g==='TV'?lkO:''}</div>${gnLuoi(d[g],3)}</div>`).join('')
+  const h=GN_T.map(([g,t,lam])=>`<div class="gn-m" data-g="${g}"><div class="gn-d"><b>${lam}</b><label>Unit <input class="gn-un" value="${esc(U[g])}" autocomplete="off" aria-label="Unit ${t}"></label>${g==='TV'?`<input id="gnCh" value="${esc(c.ch)}" autocomplete="off" placeholder="ghi thêm" aria-label="Ghi thêm cho BT từ vựng">`+lkO:''}</div>${gnLuoi(d[g],3)}</div>`).join('')
     +kh.map((x,i)=>`<div class="gn-m" data-g="KH"><div class="gn-d"><b>Làm BT</b><input class="gn-ten" value="${esc(x.t)}"${x.nho?' data-nho="1"':''} autocomplete="off" placeholder="tự ghi: Reading…" aria-label="Tên bài tự ghi"><span class="gn-g">${GN_K.map(k=>`<button type="button" data-ten="${k}" tabindex="-1">${k}</button>`).join('')}</span></div>${gnLuoi(x.a,3)}</div>`).join('')
     +`<button type="button" class="gn-them" id="gnThem" tabindex="-1">Thêm một mục tự ghi</button>`
     +(d.kem.length?`<div class="gn-c"><span>Kèm theo</span>${d.kem.map(([c,t])=>`<button type="button" data-kem="${esc(c)}" title="Bỏ bài này" tabindex="-1">${ltTr(esc(t))}<i aria-hidden="true">×</i></button>`).join('')}</div>`:'');
@@ -79,16 +81,16 @@ function gnGhi(){ // đọc các ô → ghi vào phiếu
   // mục tự ghi: có số bài, hoặc Ms vừa ghi / chọn tên thì mới lên phiếu
   gnTk=[];const kh=[...box.querySelectorAll('[data-g=KH]')].map(m=>{const e=m.querySelector('.gn-ten'),t=e.value.trim().replace(/^làm bt\s*/i,''),a=[...m.querySelectorAll('.gn-o')].map(o=>{const [b,p]=doc(o);o.classList.toggle('co',!!b);return b?gnTen(b,p):'';}).filter(Boolean);
     gnTk.push(e.dataset.nho?'':t);return a.length?gnNg(`Làm BT ${t||'thêm'}: ${a.join('; ')}`):t&&!e.dataset.nho?'Làm BT '+t:'';}).filter(Boolean);if(!gnTk.some(Boolean)&&gnTk.length<2)gnTk=[];
-  const lk=$('#gnLk').value,cu=gnDocChu(f.value);$('#gnLkT').innerHTML=gnLkChu(n,lk);
+  const lk=$('#gnLk').value,ch=$('#gnCh').value.trim(),cu=gnDocChu(f.value);$('#gnLkT').innerHTML=gnLkChu(n,lk);
   if(n.ml){const la=c=>/\|LK\d/.test(c)||n.ml.some(x=>gnLaEx(x)&&x.o.some(o=>o[0]===c)),so=gnSo(lk);
     // giữ bài không nằm trong ô số (BTVN, bài đọc, học thuộc…) và bài hôm nay đã làm (đang được ẩn)
     const giu=(ltCur.g||ltGMac(ltCur.sid,n.it).ma).filter(c=>!la(c)||hom.has(c));
     const link=n.ml.flatMap(x=>x.o.map(o=>o[0])).filter(c=>/\|LK\d/.test(c)&&so.includes(c.split('LK')[1]));
     ltCur.g=[...new Set([...giu,...ds.filter(x=>x.c).map(x=>x.c),...link])];ltCur.gk=ds.filter(x=>!x.c).map(({g,b,p,u})=>u&&u!==n.u?{g,b,p,u}:{g,b,p});ltKeep();ltPanel();
-    const con=f.value.split('\n').filter(l=>l.trim()&&!cu.dKh.includes(l));let i=con.length;while(i&&!ltGDong(con[i-1],'[^:]+'))i--;con.splice(i,0,...kh);f.value=con.join('\n');}
-  else{const moi=GN_T.map(([g,,lam])=>{const a=ds.filter(x=>x.g===g).map(x=>gnTen(x.b,x.p));return a.length?gnNg(lam+gnUt(gnUo(g))+': '+a.join('; ')):'';});if(gnSo(lk).length)moi.push(gnNg('Link từ vựng'+gnUt(gnUo('TV'))+': Link '+gnSo(lk).join(', ')));
+    const con=f.value.split('\n').filter(l=>l.trim()&&!cu.dKh.includes(l)&&!cu.dCh.includes(l));let i=con.length;while(i&&!ltGDong(con[i-1],'[^:]+'))i--;con.splice(i,0,...(ch?['Làm BT từ vựng'+gnUt(gnUo('TV'))+' – '+ch]:[]),...kh);f.value=con.join('\n');}
+  else{const moi=GN_T.map(([g,,lam])=>{const a=ds.filter(x=>x.g===g).map(x=>gnTen(x.b,x.p));const dau=lam+gnUt(gnUo(g)),z=a.length?gnNg(dau+': '+a.join('; ')):'';return g==='TV'&&ch?dau+' – '+ch+z.slice(dau.length):z;});if(gnSo(lk).length)moi.push(gnNg('Link từ vựng'+gnUt(gnUo('TV'))+': Link '+gnSo(lk).join(', ')));
     f.value=[...moi.filter(Boolean),...kh,...f.value.split('\n').filter(l=>l.trim()&&!cu.dong.includes(l)&&!cu.dKh.includes(l))].join('\n');}
-  tuUnit(ds.some(x=>x.g==='TV')||gnSo(lk).length?gnUo('TV'):ds.length?gnUo('NP'):'');tuVe();updatePreview();}
+  tuUnit(ds.some(x=>x.g==='TV')||ch||gnSo(lk).length?gnUo('TV'):ds.length?gnUo('NP'):'');tuVe();updatePreview();}
 {const box=document.querySelector('#gn');
  const trang=o=>{const b=o.querySelector('.gn-b'),p=o.querySelector('.gn-p'),g=o.closest('.gn-m').dataset.g;if(g==='KH'||p.value&&!p.dataset.tu&&!o.dataset.c)return;const x=gnTim(gnMl(gnNguon(),o.dataset.u||gnUo(g)),g,b.value.trim());p.value=x?gnTrang(x):'';p.dataset.tu=1;};
  box.addEventListener('input',e=>{const t=e.target,o=t.closest('.gn-o');
@@ -107,7 +109,7 @@ function gnGhi(){ // đọc các ô → ghi vào phiếu
  box.addEventListener('focusin',e=>{if(e.target.select)e.target.select();});
  box.addEventListener('focusout',()=>setTimeout(()=>{if(!box.contains(document.activeElement))gnVe();},0));
  box.addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT'||e.shiftKey||e.ctrlKey||e.metaKey||(e.key!=='Enter'&&e.key!=='Tab'))return;
-  const a=[...box.querySelectorAll('input')].filter(x=>x.id!=='gnLk'),i=a.indexOf(t),m=t.closest('.gn-m');let k=a[i+1];if(t.id==='gnLk')k=m.nextElementSibling.querySelector('.gn-ten');
+  const a=[...box.querySelectorAll('input')].filter(x=>x.id!=='gnLk'),i=a.indexOf(t),m=t.closest('.gn-m');let k=a[i+1];if(k&&k.id==='gnCh'&&e.key==='Enter')k=a[i+2];if(t.id==='gnLk')k=m.nextElementSibling.querySelector('.gn-ten');
   if(t.classList.contains('gn-b')&&!t.value.trim()){k=m.querySelector('#gnLk')||(m.nextElementSibling&&m.nextElementSibling.matches('.gn-m')?m.nextElementSibling.querySelector('input'):null);} // hết bài của mục này
   else if(e.key==='Enter'&&t.classList.contains('gn-b')&&a[i+1]&&a[i+1].value)k=a[i+2]; // trang đã tự hiện → qua bài kế
   if(e.key==='Enter'&&k&&k.classList.contains('gn-ten')&&!k.value)k=null; // Enter: không có mục tự ghi thì qua luôn phần khảo từ

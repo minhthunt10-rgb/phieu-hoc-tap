@@ -269,7 +269,7 @@ function ltForm(r){
   if(!ltCur||ltCur.sid!==r.studentId)return {};const p=planOf(ltCur.sid),it=ltIt();
   const o={lt:ltCur.id,ltb:r.abs?[]:ltCur.b.slice(),lth:r.abs?[]:ltCur.h.slice()};if(!it)return o;
   // bài Ms tích giao về nhà → buổi sau phần Sửa bài về nhà hiện đúng các bài này
-  const ml=mlOf(khoi(stu(r.studentId)),it.u);if(ml.length&&!r.abs&&(!ltCur.ed||ltCur.g)){const m=ltGMac(ltCur.sid,it);o.ltg=ltCur.gl=ltGCon(it,ltHom(it));o.ltgk=ltCur.gk||[];o.ltgd=[...m.du.filter(x=>String(r.fNext||'').includes(x)),...o.ltgk.map(x=>(x.g==='NP'?'Ngữ pháp ':'Từ vựng ')+(x.u?'Unit '+x.u+' ':'')+gnTen(x.b,x.p)),...gnDocChu(r.fNext).dKh.map(x=>x.trim())];}
+  const ml=mlOf(khoi(stu(r.studentId)),it.u);if(ml.length&&!r.abs&&(!ltCur.ed||ltCur.g)){const m=ltGMac(ltCur.sid,it);o.ltg=ltCur.gl=ltGCon(it,ltHom(it));o.ltgk=ltCur.gk||[];o.ltgd=[...m.du.filter(x=>String(r.fNext||'').includes(x)),...o.ltgk.map(x=>(x.g==='NP'?'Ngữ pháp ':'Từ vựng ')+(x.u?'Unit '+x.u+' ':'')+gnTen(x.b,x.p)),...(z=>[...z.dCh,...z.dKh])(gnDocChu(r.fNext)).map(x=>x.trim())];}
   const tg=tgOf(ltCur.sid,it)||[];o.ltk=!r.abs&&ltCur.k.some(Boolean)?tg.map((x,i)=>ltCur.k[i]?1:0).join(''):'';
   // ghi luôn mã mục đã học vào phiếu: đổi lộ trình hay xem ở máy trợ giảng vẫn đúng phần trăm
   if(!r.abs)mlDa(r.studentId,'*',ltCur,it).forEach(c=>{if(!o.lth.includes('M:'+c))o.lth.push('M:'+c);});
