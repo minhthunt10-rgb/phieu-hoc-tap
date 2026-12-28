@@ -818,8 +818,8 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 @media(max-width:700px){.nb-tt{flex:0 0 100%}.nap-k button{min-height:40px}}
 /* phiếu xem trước hiện trọn, đứng yên, to nhất có thể: đầu trang gọn lại, 3 nút phụ nằm cạnh phiếu (2026-12-28) */
 @media(min-width:901px){
-body:has(#v-nhap.on) header.app{padding:4px 16px}body:has(#v-nhap.on) header.app img{width:36px;height:36px}body:has(#v-nhap.on) header.app h1{font-size:17px;line-height:1.15}body:has(#v-nhap.on) header.app small{font-size:11px;line-height:1.2}body:has(#v-nhap.on) header.app button{padding-top:3px;padding-bottom:3px}
-body:has(#v-nhap.on) nav.tabs{padding-top:6px;padding-bottom:6px;gap:6px}body:has(#v-nhap.on) nav.tabs :is(button,a){padding:4px 11px;font-size:13.5px}
+header.app :is(.tg-who button,.sync-btn){padding-top:4px;padding-bottom:4px}
+
 .grid2>.sticky{top:var(--pvt,120px)}
 #v-nhap .card.pv-c{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);padding:5px 8px 6px;column-gap:8px}
 #v-nhap .pv-c #previewWrap{grid-column:2;grid-row:1}
@@ -831,3 +831,20 @@ body:has(#v-nhap.on) nav.tabs{padding-top:6px;padding-bottom:6px;gap:6px}body:ha
 .gn-us{display:inline-flex;flex-wrap:wrap;gap:4px}.gn-us button{font:inherit;font-size:14px;font-weight:700;min-width:29px;padding:4px 3px;border:1px solid #A9C8E6;border-radius:8px;background:#fff;color:#1B5E9C;cursor:pointer}.gn-us button:hover{background:#EAF3FC}.gn-us button.on{background:#1B5E9C;border-color:#1B5E9C;color:#fff}.gn-us button:focus-visible{outline:2px solid #1F5FA0;outline-offset:1px}
 @media(min-width:901px) and (max-width:1120px){#v-nhap .pv-c .btns .btn{padding-left:9px;padding-right:9px;font-size:13px}}
 @media(max-width:700px){.gn-us button{min-width:38px;min-height:38px}}
+/* menu đầu trang thay hàng tab (2026-12-28) */
+.co-menu nav.tabs{display:none}
+.co-menu header.app{padding:4px 16px;border-bottom-width:2px;box-shadow:0 2px 14px rgba(40,60,35,.07);z-index:20}
+.co-menu header.app>img{width:38px;height:38px}.co-menu header.app h1{font-size:17px;line-height:1.15}.co-menu header.app small{font-size:11.5px;line-height:1.2}
+.co-menu main{padding-top:8px}
+.mn{position:relative;flex:none}
+.mn-b{display:flex;align-items:center;gap:9px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:#2C5E27;border:0;border-radius:10px;padding:6px 15px 7px 12px;cursor:pointer;position:relative;white-space:nowrap}
+.mn-b:hover{background:#234C1F}.mn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mn-b i{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#D9641E;border:2px solid #fff}
+.mn-ds{position:absolute;top:calc(100% + 9px);left:0;width:272px;max-height:calc(100dvh - 80px);overflow:auto;background:#fff;border:1px solid #DCE3D6;border-radius:14px;box-shadow:0 14px 40px rgba(30,50,25,.18);padding:8px}
+.mn-n+.mn-n{border-top:1px solid #E8EDE4;margin-top:7px;padding-top:7px}.mn-n>b{display:block;font-size:12.5px;font-weight:600;color:#66715F;padding:4px 10px}
+.mn-n button{display:flex;align-items:center;gap:11px;width:100%;font:inherit;font-size:15px;font-weight:600;color:#2B3528;background:none;border:0;border-radius:9px;padding:8px 10px;text-align:left;cursor:pointer}
+.mn-n button svg{color:#55704E}.mn-n button:hover{background:#F1F6ED}.mn-n button.on{background:#E4F0DD;color:#234C1F}.mn-n em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:#A3480F;background:#FCEBDD;border-radius:999px;padding:1px 9px}
+.mn button:focus-visible{outline:2px solid #1F5FA0;outline-offset:2px}.mn-n button:focus-visible{outline-offset:-2px}
+@media(max-width:700px){.co-menu header.app{gap:8px;padding:6px 10px}.mn-b{padding:9px 11px}.mn-b span{display:none}.mn-n button{min-height:44px}.mn-ds{width:min(300px,calc(100vw - 20px))}}
+@media(max-width:520px){.co-menu header.app>img{display:none}}
+@media(min-width:901px){.co-menu body:has(#v-nhap.on) main{padding-bottom:4px}.co-menu #v-nhap .nb-luu{margin-bottom:0}}
