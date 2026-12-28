@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612282000">
+<link rel="stylesheet" href="style.css?v=202612282300">
 </head>
 <body>
 <header class="app">
@@ -406,13 +406,13 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="kho-link.js?v=202612282000"></script>
-<script src="lo-trinh-khoa.js?v=202612282000"></script>
+<script src="kho-link.js?v=202612282300"></script>
+<script src="lo-trinh-khoa.js?v=202612282300"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612282000"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612282300"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612282000"></script>
-<script src="nhap-nhanh.js?v=202612282000"></script>
+<script src="lo-trinh-tien-do.js?v=202612282300"></script>
+<script src="nhap-nhanh.js?v=202612282300"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -717,6 +717,7 @@ function khoaSess(sid,no,date,skip=editingId){ // các buổi trước của kh�
   for(const x of ss){const n=noMax(x.fNo);if(!n||n>lim)break;if(n===lim&&noMin(x.fNo)===lim)continue;if(n===lim)break;out.unshift(x);lim=noMin(x.fNo);}
   return {prev:out,before:ss[0]};
 }
+let ktMo=false; // khung nhắc giao ôn: mặc định thu gọn 1 dòng, bấm mới mở (Ms yêu cầu 2026-12-28)
 function ktCheck(){
   const r=readForm(),box=$('#ktRemind');
   const N=noMax(r.fNo),T=+r.fTotal;
@@ -752,12 +753,14 @@ function ktCheck(){
     const v=String(x.fVUnit||'').trim();return `<li><b>Buổi ${esc(x.fNo)}</b> (${d}/${m}): ${esc(g)||'<i>chưa ghi nội dung</i>'}${v&&v!=='Unit'?` · từ vựng ${esc(v)}`:''}</li>`;}).join('');
   const late=noMin(r.fNo)>=tg.at, nxt=N+1>T?'buổi 1 khóa sau':'buổi '+(N+1), rg=`${from}–${N}`;
   box.className='kt-remind'+(late?' late':'');
-  box.innerHTML=`${late?`⚠️ <b>Chưa giao ôn kiểm tra ${tg.k} khóa!</b>`:`🔔 <b>Sắp kiểm tra ${tg.k} khóa</b> (khóa ${T} buổi).`}
+  const kf=!!(document.activeElement&&document.activeElement.closest('#ktRemind summary'));
+  box.innerHTML=`<details class="kt-gap"${ktMo?' open':''}><summary>${late?`⚠️ <b>Chưa giao ôn kiểm tra ${tg.k} khóa!</b>`:`🔔 <b>Sắp kiểm tra ${tg.k} khóa</b> (khóa ${T} buổi).`}</summary>
     Giao HS ôn tập để <b>${nxt}</b> kiểm tra nội dung buổi ${rg}:
     <ul>${items}${all.length<N-from+1?`<li class="hint">Các buổi khác chưa có phiếu trên web.</li>`:''}</ul>
     <button type="button" class="btn" id="ktAdd">➕ Ghi BTVN ôn tập + buổi sau kiểm tra</button>
-    ${N>=T?`<p class="hint" style="margin:8px 0 0">Nếu hôm nay đã cho con kiểm tra cuối khóa luôn thì bấm: ${fillBtn(`Kiểm tra cuối khóa (buổi ${rg})`)}</p>`:''}`;
+    ${N>=T?`<p class="hint" style="margin:8px 0 0">Nếu hôm nay đã cho con kiểm tra cuối khóa luôn thì bấm: ${fillBtn(`Kiểm tra cuối khóa (buổi ${rg})`)}</p>`:''}</details>`;
   box.style.display='block';bindFill();
+  {const g=box.querySelector('.kt-gap');g.addEventListener('toggle',()=>{ktMo=g.open;});if(kf)g.firstElementChild.focus({preventScroll:true});}
   // buổi này: BTVN = ôn tập; buổi sau (ô Lý thuyết cần chuẩn bị) = kiểm tra (cô chốt 2026-11-13)
   $('#ktAdd').onclick=()=>{const add=(id,line)=>{const t=$('#'+id);t.value=t.value.trim()?t.value.trim()+'\n'+line:line;};
     add('fNext',`Ôn tập nội dung buổi ${rg} để kiểm tra ${tg.k} khóa`);

@@ -779,3 +779,19 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 /* kết quả trợ giảng kiểm tra bài về nhà */
 .tb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#fff;border:1.5px solid #8DBB7E;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14.5px;line-height:1.45}.tb b{flex-basis:100%}.tb span{flex:1 1 auto}
 .hq-l small{font-weight:600}
+/* học sinh hôm nay: đóng mở được, chia theo ca */
+#hqBox .hq-t,#hqBox .hq-h{font:inherit;font-size:14px;color:inherit;background:none;border:0;cursor:pointer;display:flex;align-items:center;gap:4px 10px;width:100%;text-align:left;padding:4px 0;margin:0;border-radius:6px}
+#hqBox .hq-t{flex-wrap:nowrap}#hqBox .hq-t b{white-space:nowrap}#hqBox .hq-t span{margin-left:auto;text-align:right}
+#hqBox .hq-t::after,#hqBox .hq-h::before{content:"";flex:none;width:7px;height:7px;border:solid #55604F;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 4px}
+#hqBox [aria-expanded=false].hq-t::after,#hqBox [aria-expanded=false].hq-h::before{transform:rotate(-45deg)}
+#hqBox .hq-c{border-top:1px solid #E3DED2;margin-top:6px;padding-top:6px}
+#hqBox .hq-h span{color:#5B6455}
+#hqBox .hq-l{padding:4px 0 3px}
+#hqBox .hq-t:focus-visible,#hqBox .hq-h:focus-visible{outline:2px solid #1F5FA0;outline-offset:1px}
+@media(max-width:700px){#hqBox .hq-t,#hqBox .hq-h{min-height:40px}}
+/* khung nhắc giao ôn kiểm tra: thu gọn 1 dòng */
+.kt-gap summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:6px}.kt-gap summary::-webkit-details-marker{display:none}
+.kt-gap summary::after{content:"";flex:none;width:7px;height:7px;border:solid #55604F;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px 0 auto}
+.kt-gap[open] summary{margin-bottom:6px}.kt-gap[open] summary::after{transform:translateY(-2px) rotate(45deg)}
+.kt-gap summary:focus-visible{outline:2px solid #1F5FA0;outline-offset:2px}
+@media(max-width:700px){.kt-gap summary{min-height:32px}}

@@ -146,11 +146,25 @@ function chepVe(){const b=$('#gnChep');if(!b)return;const x=chepTu&&db.sessions.
 document.querySelector('#gnChep').addEventListener('click',()=>{const x=db.sessions.find(y=>y.id===chepTu);if(!x)return;['fNext','fNVNum','fNVUnit','fPrep'].forEach(k=>$('#'+k).value=x[k]||'');tuToi=null;gnVe(1);updatePreview();toast('Đã chép bài giao, Ms xem lại rồi lưu nhé');});
 
 /* ---------- Danh sách em học hôm nay: bấm tên là ghi phiếu, web nhớ em nào xong ---------- */
-const hqDs=ngay=>{const d=dowOf(ngay);return db.students.filter(s=>d in (ltDays(s.id)||{})||window.TG_MODE&&baiRec(s.id,ngay)).sort((a,b)=>String((ltDays(a.id)||{})[d]||'').localeCompare(String((ltDays(b.id)||{})[d]||''))||byKhoi(a,b));};
+// ca học lấy từ Lịch học: 1 = ca 1, 2 = học cả hai ca, 3 = ca 2, 4 = chưa xếp ca
+const HQ_CA={1:'Ca 1',2:'Cả 2 ca',3:'Ca 2',4:'Chưa xếp ca'};
+const hqCa=(sid,ngay)=>{const v=String((ltDays(sid)||{})[dowOf(ngay)]||''),a=/ca\s*1/i.test(v),b=/ca\s*2|ca\s*1\s*\+\s*2/i.test(v);return a&&b?2:a?1:b?3:4;};
+const hqDs=ngay=>{const d=dowOf(ngay);return db.students.filter(s=>d in (ltDays(s.id)||{})||window.TG_MODE&&baiRec(s.id,ngay)).sort((a,b)=>hqCa(a.id,ngay)-hqCa(b.id,ngay)||String((ltDays(a.id)||{})[d]||'').localeCompare(String((ltDays(b.id)||{})[d]||''))||byKhoi(a,b));};
 const hqCo=(sid,ngay)=>db.sessions.filter(x=>x.studentId===sid&&x.fDate===ngay&&!x.deleted).sort((a,b)=>String(a.created).localeCompare(String(b.created))).pop();
-function hqVe(){const b=$('#hqBox'),ngay=$('#fDate').value;if(!b||!ngay)return;const ds=hqDs(ngay),me=$('#fStudent').value,x=ds.filter(s=>hqCo(s.id,ngay)).length;b.style.display=ds.length?'':'none';if(!ds.length)return;
-  b.innerHTML=`<div class="hq-t"><b>${ngay===today()?'Hôm nay':'Ngày '+dmy(ngay).slice(0,2).join('/')} có ${ds.length} em</b><span>${x===ds.length?'Đã ghi đủ phiếu, giỏi quá!':x?`Xong ${x}, còn ${ds.length-x} em`:'Bấm tên để ghi phiếu'}</span></div><div class="hq-l">${ds.map(s=>`<button type="button" data-hq="${esc(s.id)}" class="${hqCo(s.id,ngay)?'ok':''}${s.id===me?' on':''}">${esc(s.name)}${!hqCo(s.id,ngay)&&tbRec(s.id,ngay)?' <small title="Trợ giảng đã kiểm tra bài về nhà">'+(tbRec(s.id,ngay).kt.hw==='none'?'đã xem bài':esc(tbRec(s.id,ngay).kt.pct)+'%')+'</small>':''}</button>`).join('')}</div>`;}
-document.querySelector('#hqBox').addEventListener('click',e=>{const t=e.target.closest('[data-hq]');if(!t)return;const ngay=$('#fDate').value,co=hqCo(t.dataset.hq,ngay);keepShared=false;ghiPhieu(t.dataset.hq,ngay,co&&co.id);});
+// đóng mở: cả khung nhớ trên máy, từng ca chỉ nhớ trong ngày đang ghi (Ms yêu cầu 2026-12-28)
+let hqDong=false,hqCaDong=new Set();try{hqDong=localStorage.getItem('gwe-hq-dong')==='1';}catch(e){}
+const hqNut=(s,ngay,me)=>{const co=hqCo(s.id,ngay),tb=!co&&tbRec(s.id,ngay);return `<button type="button" data-hq="${esc(s.id)}" class="${co?'ok':''}${s.id===me?' on':''}">${esc(s.name)}${tb?' <small title="Trợ giảng đã kiểm tra bài về nhà">'+(tb.kt.hw==='none'?'đã xem bài':esc(tb.kt.pct)+'%')+'</small>':''}</button>`;};
+function hqVe(){const b=$('#hqBox'),ngay=$('#fDate').value;if(!b||!ngay)return;const ds=hqDs(ngay),me=$('#fStudent').value,xong=a=>a.filter(s=>hqCo(s.id,ngay)).length,x=xong(ds);b.style.display=ds.length?'':'none';if(!ds.length)return;
+  const nhom=[1,2,3,4].map(c=>[c,ds.filter(s=>hqCa(s.id,ngay)===c)]).filter(g=>g[1].length);
+  const f=document.activeElement,giu=f&&b.contains(f)?(f.id==='hqMo'?'#hqMo':f.dataset.hqca?`[data-hqca="${f.dataset.hqca}"]`:''):'';
+  b.classList.toggle('dong',hqDong);
+  b.innerHTML=`<button type="button" class="hq-t" id="hqMo" aria-expanded="${!hqDong}"><b>${ngay===today()?'Hôm nay':'Ngày '+dmy(ngay).slice(0,2).join('/')} có ${ds.length} em</b><span>${x===ds.length?'Đã ghi đủ phiếu, giỏi quá!':x?`Xong ${x}, còn ${ds.length-x} em`:hqDong?'Chưa ghi phiếu nào':'Bấm tên để ghi'}</span></button>${hqDong?'':
+    nhom.map(([c,a])=>{const k=ngay+'|'+c,d=hqCaDong.has(k),n=xong(a);return `<div class="hq-c"><button type="button" class="hq-h" data-hqca="${k}" aria-expanded="${!d}"><b>${HQ_CA[c]}</b><span>${a.length} em${n===a.length?', đã xong':n?', xong '+n:''}</span></button>${d?'':`<div class="hq-l">${a.map(s=>hqNut(s,ngay,me)).join('')}</div>`}</div>`;}).join('')}`;
+  if(giu){const e=b.querySelector(giu);if(e)e.focus({preventScroll:true});}}
+document.querySelector('#hqBox').addEventListener('click',e=>{
+  if(e.target.closest('#hqMo')){hqDong=!hqDong;try{localStorage.setItem('gwe-hq-dong',hqDong?'1':'0');}catch(z){}hqVe();return;}
+  const h=e.target.closest('[data-hqca]');if(h){const k=h.dataset.hqca;hqCaDong.has(k)?hqCaDong.delete(k):hqCaDong.add(k);hqVe();return;}
+  const t=e.target.closest('[data-hq]');if(!t)return;const ngay=$('#fDate').value,co=hqCo(t.dataset.hq,ngay);keepShared=false;ghiPhieu(t.dataset.hq,ngay,co&&co.id);});
 const hqKe=(sid,ngay)=>{const ds=hqDs(ngay),i=ds.findIndex(s=>s.id===sid);if(i<0)return null;return {n:[...ds.slice(i+1),...ds.slice(0,i)].find(s=>!hqCo(s.id,ngay))||null};}; // em kế chưa có phiếu
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!document.querySelector('#v-nhap.on'))return;
   if(e.key==='Enter'){e.preventDefault();$('#bSaveNext').click();}else if(e.key.toLowerCase()==='s'){e.preventDefault();$('#bSave').click();}});
