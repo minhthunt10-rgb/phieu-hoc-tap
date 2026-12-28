@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612290300">
+<link rel="stylesheet" href="style.css?v=202612290400">
 </head>
 <body>
 <header class="app">
@@ -46,7 +46,8 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
   <div>
    <div class="card">
     <h3>Học sinh &amp; buổi học <span id="editTag" class="pill" style="display:none">Đang sửa phiếu cũ</span></h3>
-    <div id="hqBox" class="hq" style="display:none"></div>
+    <div id="napBox" class="nap" style="display:none"></div>
+     <div id="hqBox" class="hq" style="display:none"></div>
     <div class="hs-top">
      <div><label class="f">Học sinh</label>
       <input type="search" id="fFind" placeholder="Gõ tên để tìm học sinh…" autocomplete="off" aria-label="Tìm tên">
@@ -203,24 +204,26 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     </div>
     </details>
    </div>
-   <div class="nb-luu"><div id="nbTd" class="nb-td" aria-live="polite"></div>
+   <div class="nb-luu"><div class="nb-tt"><div id="nbTd" class="nb-td" aria-live="polite"></div><small id="napLuc"></small><small id="saveNote" style="display:none"></small></div>
     <button class="btn g" id="bNew">Phiếu mới</button>
     <button class="btn o" id="bSaveNext" title="Ctrl + Enter: lưu rồi mở em kế tiếp chưa có phiếu">Lưu, sang em tiếp</button>
     <button class="btn" id="bSave" title="Ctrl + S">Lưu phiếu</button></div>
   </div>
 
   <div class="sticky">
-   <div class="card">
+   <div class="card pv-c">
     <h3>Xem trước phiếu</h3>
     <div id="previewWrap"><div id="preview"></div></div>
     <div class="btns">
       <button class="btn n" id="bShare">Gửi Zalo (điện thoại)</button>
       <button class="btn" id="bCopy">Sao chép ảnh + mở nhóm Zalo</button>
+    </div>
+    <div class="btns pv-p">
       <button class="btn g" id="bZalo">Mở nhóm Zalo</button>
       <button class="btn g" id="bDown">Tải ảnh</button>
       <button class="btn g" id="bMsg">Sao chép lời nhắn</button>
     </div>
-    <p class="hint" id="saveNote" style="color:#2f7a26;font-weight:600;display:none"></p>    <p class="hint">Trên điện thoại: bấm <b>Gửi Zalo</b> → chọn Zalo → chọn phụ huynh. Trên máy tính: bấm <b>Sao chép ảnh</b> rồi Ctrl+V vào khung chat Zalo.</p>
+    <p class="hint">Trên điện thoại: bấm <b>Gửi Zalo</b> → chọn Zalo → chọn phụ huynh. Trên máy tính: bấm <b>Sao chép ảnh</b> rồi Ctrl+V vào khung chat Zalo.</p>
    </div>
   </div>
  </div>
@@ -406,13 +409,14 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <div class="toast" id="toast"></div>
 
 <script src="ngu-phap-unit.js?v=202611171400"></script>
-<script src="kho-link.js?v=202612290300"></script>
-<script src="lo-trinh-khoa.js?v=202612290300"></script>
+<script src="kho-link.js?v=202612290400"></script>
+<script src="link-phieu.js?v=202612290400"></script>
+<script src="lo-trinh-khoa.js?v=202612290400"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="lo-trinh-tuy-chinh.js?v=202612290300"></script>
+<script src="lo-trinh-tuy-chinh.js?v=202612290400"></script>
 <script src="sync.js?v=202611281600"></script>
-<script src="lo-trinh-tien-do.js?v=202612290300"></script>
-<script src="nhap-nhanh.js?v=202612290300"></script>
+<script src="lo-trinh-tien-do.js?v=202612290400"></script>
+<script src="nhap-nhanh.js?v=202612290400"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='gwe-phieu-hoc-tap-v1';
@@ -496,7 +500,7 @@ function prefillFor(id,keepShared){
   if(!keepShared)planFillFor(r); else ltShare(id);
   {const pf=planFill;writeForm(r); setEditing(null); planFill=pf;} renderPlanTag();if(!keepShared&&ltCur&&ltIt()&&(ltCur.k.some(Boolean)||ltCur.h.length)){ltTuGhi(ltIt());ltGMo(ltIt());} updatePreview();nbGo();
 }
-function setEditing(id){editingId=id;$('#editTag').style.display=id?'inline-block':'none';if(id)planFill=null;renderPlanTag();}
+function setEditing(id){editingId=id;$('#editTag').style.display=id?'inline-block':'none';if(id)planFill=null;renderPlanTag();napDoi();}
 // góc phải thẻ HS: BTVN đã giao ở buổi trước (phiếu gần nhất trước ngày đang nhập) để cô kiểm tra bài
 function renderPrevHw(){
   const box=$('#prevHw'), id=$('#fStudent').value, d=$('#fDate').value;
@@ -588,7 +592,7 @@ function saveCurrent(){
   if(i>=0){rec=db.sessions[i]={...db.sessions[i],...r};}
   else{rec={id:uid(),created:String(Date.now()),...r};db.sessions.push(rec);setEditing(rec.id);}
   if(window.TG_MODE&&!coRec){rec.tg=TG_MODE.ten||TG_MODE.user;rec.tgUser=TG_MODE.user;} // phiếu do trợ giảng ghi
-  chepTu=rec.id;SYNC.touch('sessions',rec); persist();ltSaved();planAfterSave(rec,pf);ltSync();renderPlanTag();lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved+'. '+khenLuu());ocrHide();return r;
+  chepTu=rec.id;SYNC.touch('sessions',rec); persist();napXong(r,rec.id);ltSaved();planAfterSave(rec,pf);ltSync();renderPlanTag();lastSaved=stu(r.studentId).name;const[sd,sm]=dmy(r.fDate);const n=$('#saveNote');n.textContent='✓ Đã lưu phiếu ngày '+sd+'/'+sm+' của '+lastSaved+' lúc '+new Date().toTimeString().slice(0,5);n.style.display='block';toast('Đã lưu phiếu của '+lastSaved+'. '+khenLuu());ocrHide();return r;
 }
 $('#bSave').onclick=saveCurrent;
 $('#bSaveNext').onclick=()=>{
@@ -604,7 +608,7 @@ $('#bSaveNext').onclick=()=>{
   let nxt=list.slice(i+1).find(id=>(stu(id).cls||'')===cls)||list[(i+1)%list.length];
   keepShared=true; prefillFor(nxt,true); window.scrollTo({top:0});nbDau();
 };
-$('#bNew').onclick=()=>{keepShared=false;prefillFor($('#fStudent').value,false);};
+$('#bNew').onclick=()=>{keepShared=false;napBo($('#fStudent').value+'|'+today()+'|');prefillFor($('#fStudent').value,false);};
 
 /* ---------- Sheet ---------- */
 /* ---------- ⚠️ Vi phạm quy định trong 1 khóa (cô chốt 2026-12-07) ----------
@@ -851,7 +855,7 @@ function ocrToForm({T,ck}){
   const pl=(T.prep||'').split('\n'),pm2=(pl[0]||'').match(/Khảo\s*(\d+)\s*từ\s*vựng\s*bài\s*(.*)/i);
   if(pm2){r.fNVNum=pm2[1];r.fNVUnit=pm2[2].replace(/^U\S{1,4}\s*(\d)/i,'Unit $1').trim();pl.shift();}else{r.fNVNum='';r.fNVUnit='';}
   r.fPrep=pl.join('\n');
-  writeForm(r);setEditing(null);updatePreview();
+  writeForm(r);setEditing(null);updatePreview();napGoc='';napCham=true;napGhi(); // phiếu đọc từ ảnh cũng được giữ nếu lỡ tắt
   return warn;
 }
 let ocrBusy=false;
@@ -952,12 +956,13 @@ function fitOne(el){{
 function fitPreview(){
   const wrap=$('#previewWrap'), el=$('#preview'); wrap.style.width='';
   const w=wrap.clientWidth; if(!w)return;
+  document.documentElement.style.setProperty('--dau',$('header.app').offsetHeight+'px');
   const sh=el.firstElementChild?el.firstElementChild.offsetHeight:0;
   let k=w/630;
   // máy tính (2 cột): thu phiếu vừa 1 màn hình, khung đứng yên – chỉ kéo cột nhập bên trái
   if(innerWidth>900&&sh){
     const card=wrap.closest('.card'), other=card.offsetHeight-wrap.offsetHeight; // tiêu đề + nút + lời dặn
-    k=Math.max(.4,Math.min(k,(innerHeight-76-12-other)/sh));
+    k=Math.max(.4,Math.min(k,(innerHeight-$('header.app').offsetHeight-16-other)/sh));
     wrap.style.width=630*k+'px';
   }
   el.style.transform=`scale(${k})`;
@@ -1074,7 +1079,7 @@ function renderStudents(){
     if(b.dataset.a==='miss'){startFill(s.id,b.dataset.no);return;}
     if(b.dataset.a==='nuoc'){nuocUndo(s);return;}
     if(b.dataset.a==='kt'){const x=db.sessions.find(y=>y.id===b.dataset.ses);if(!x)return; // mở lại phiếu buổi kiểm tra để nhập điểm
-      $('#fFind').value='';fillStudentSelects();$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();
+      $('#fFind').value='';fillStudentSelects();$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();nbGo();
       setTimeout(()=>{const f=$('#ktFill');if(f)f.click();else{nbMo($('#scBox')).scrollIntoView({behavior:'smooth',block:'center'});$('#fScVal').focus();}},150);}
     if(b.dataset.a==='go'){$('#fFind').value='';fillStudentSelects();$('#fStudent').value=s.id;prefillFor(s.id,false);$('nav.tabs button[data-v=nhap]').click();}
     if(b.dataset.a==='ed'){editingS=s.id;$('#sName').value=s.name;$('#sClass').value=s.cls||'';$('#sTotal').value=s.total;$('#sDone').value=s.done||0;$('#sParent').value=s.parent||'';$('#sNote').value=s.note||'';
@@ -1171,7 +1176,7 @@ function renderSaved(){
     :'<tr><td colspan="7" class="hint">Chưa có phiếu nào.</td></tr>');
   $$('#lTable button').forEach(b=>b.onclick=()=>{
     const x=db.sessions.find(y=>y.id===b.dataset.id);
-    if(b.dataset.a==='op'){$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();window.scrollTo({top:0});if(!tgCanEdit(x))toast('Phiếu cô ghi – chỉ xem, không sửa được');else if(!tgOwn(x))toast('Phiếu cô ghi hôm nay – bạn sửa được, bấm Lưu như bình thường');}
+    if(b.dataset.a==='op'){$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();nbGo();window.scrollTo({top:0});if(!tgCanEdit(x))toast('Phiếu cô ghi – chỉ xem, không sửa được');else if(!tgOwn(x))toast('Phiếu cô ghi hôm nay – bạn sửa được, bấm Lưu như bình thường');}
     if(b.dataset.a==='del'&&tgOwn(x)&&confirm('Xóa phiếu này?')){SYNC.remove('sessions',x.id);db.sessions=db.sessions.filter(y=>y.id!==x.id);persist();if(editingId===x.id)setEditing(null);renderSaved();}
   });
 }
@@ -2086,6 +2091,7 @@ const goLich=()=>{if(!lich.on)return;
   const g=/^#ghi=([^@]+)@(\d{4}-\d{2}-\d{2})$/.exec(location.hash), m=/^#mo=(.+)$/.exec(location.hash);
   if(g||m){history.replaceState(null,'',location.pathname);ghiPhieu(g?decodeURIComponent(g[1]):'',g?g[2]:'',m?decodeURIComponent(m[1]):'');}};
 function ghiPhieu(sid,day,id){
+  napDau=false; // mở đúng em được bấm, không tự mở phiếu dở của em khác
   if(id){const x=db.sessions.find(y=>y.id===id);if(x){$('nav.tabs button[data-v=nhap]').click();ocrHide();writeForm(x);setEditing(x.id);updatePreview();nbGo();window.scrollTo({top:0});document.title='✍️ '+((stu(x.studentId)||{}).name||'')+' – Phiếu Học Tập';return;}
     toast('Không tìm thấy phiếu này');return;}
   const s=stu(sid);if(!s){toast('Không tìm thấy học sinh');return;}

@@ -804,3 +804,15 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 @media(hover:hover){#preview :is(.sh-box,.sh-rbox,.sh-sbox,.sh-note):hover{outline:3px solid #C65F1B;outline-offset:2px}}
 @keyframes pvToi{0%,60%{outline-color:#C65F1B}100%{outline-color:transparent}}
 #v-nhap .pv-toi.pv-toi{outline:3px solid transparent;outline-offset:3px;border-radius:9px;animation:pvToi 1.8s ease-out}
+/* phiếu ghi dở tự giữ trên máy (2026-12-28) */
+.nap{border:1.5px solid #E0A668;background:#FFF6EA;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14.5px;line-height:1.45}
+.nap-d{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.nap-d span{flex:1 1 260px}.nap-d b{display:block;color:#8A3F0E}
+.nap-k{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.nap-d+.nap-k{margin-top:9px;padding-top:9px;border-top:1px solid #EFD3B0}.nap-k>b{color:#8A3F0E;margin-right:4px}
+.nap-k span{display:inline-flex;border:1px solid #DDB182;border-radius:9px;background:#fff;overflow:hidden}.nap-k button{font:inherit;border:0;background:none;color:#5A3312;padding:6px 10px;cursor:pointer}.nap-k button:hover{background:#FCE8CF}.nap-k small{color:#7A5A3C}
+.nap-k .nap-x{border-left:1px solid #EAD0B0;padding:6px 11px}.nap button:focus-visible{outline:2px solid #1F5FA0;outline-offset:-2px}
+/* phiếu xem trước to hết khung bên phải (Ms khoanh đỏ 2026-12-28) */
+@media(min-width:901px){.grid2>.sticky{top:calc(var(--dau,68px) + 8px)}#v-nhap .card.pv-c{padding:8px 10px;margin:0}#v-nhap .pv-c h3{margin:0;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#v-nhap .pv-c .btns{justify-content:center;margin:8px 0 0}#v-nhap .pv-c .btns .btn{padding-top:7px;padding-bottom:7px}#v-nhap .pv-c .pv-p{margin-top:5px}#v-nhap .pv-c .pv-p .btn{padding:3px 12px;font-size:13px}}
+.lk{border:1px solid #CDB9E6;background:#F8F4FD;border-radius:10px;padding:8px 11px;margin:2px 0 10px;font-size:14px;line-height:1.45}.lk-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.lk-h b{color:#5B3296}.lk-d{display:flex;flex-wrap:wrap;gap:1px 10px;padding:3px 0}.lk-d span{font-weight:600}.lk-d a{color:#1F5FA0;overflow-wrap:anywhere;min-width:0}.lk em{display:block;font-style:normal;font-weight:600;color:#A3380C}
+#saveNote{color:#2F6B27;font-weight:600;font-size:13px;line-height:1.35}
+.nb-tt{flex:1;min-width:0}#napLuc{display:block;color:#2F6B27;font-size:13px;line-height:1.35}#napLuc:empty{display:none}
+@media(max-width:700px){.nb-tt{flex:0 0 100%}.nap-k button{min-height:40px}}

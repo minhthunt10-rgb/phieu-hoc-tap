@@ -61,7 +61,7 @@ function gnVe(ep){ // vẽ lại các ô từ dữ liệu; đang gõ trong ô th
   else{d.NP=c.NP;d.TV=c.TV;d.lk=c.lk;U.NP=c.uNP!==null?c.uNP:gnUn.NP!=null?gnUn.NP:c.uTV!==null?c.uTV:nho.u;U.TV=c.uTV!==null?c.uTV:gnUn.TV!=null?gnUn.TV:c.ulk?c.ulk:U.NP;}
   const kh=c.kh.map(x=>({...x}));gnTk.forEach((t,i)=>{if(!kh[i])kh[i]={t,a:[]};});if(!kh.length)kh.push({t:nho.t,a:[],nho:1});
   const lkO=`<div class="gn-k"><label>Link số <input id="gnLk" value="${esc(d.lk)}" autocomplete="off" inputmode="numeric" placeholder="1, 2"></label><span id="gnLkT">${gnLkChu(n,d.lk)}</span></div>`;
-  const h=GN_T.map(([g,t,lam])=>`<div class="gn-m" data-g="${g}"><div class="gn-d"><b>${lam}</b><label>Unit <input class="gn-un" value="${esc(U[g])}" autocomplete="off" aria-label="Unit ${t}"></label>${g==='TV'?`<input id="gnCh" value="${esc(c.ch)}" autocomplete="off" placeholder="ghi thêm" aria-label="Ghi thêm cho BT từ vựng">`+lkO:''}</div>${gnLuoi(d[g],3)}</div>`).join('')
+  const h=GN_T.map(([g,t,lam])=>`<div class="gn-m" data-g="${g}"><div class="gn-d"><b>${lam}</b><label>Unit <input class="gn-un" value="${esc(U[g])}" autocomplete="off" aria-label="Unit ${t}"></label>${g==='TV'?`<input id="gnCh" value="${esc(c.ch)}" autocomplete="off" placeholder="ghi thêm" aria-label="Ghi thêm cho BT từ vựng">`+lkO:''}</div>${g==='TV'?'<div id="lkBox" class="lk" style="display:none"></div>':''}${gnLuoi(d[g],3)}</div>`).join('')
     +kh.map((x,i)=>`<div class="gn-m" data-g="KH"><div class="gn-d"><b>Làm BT</b><input class="gn-ten" value="${esc(x.t)}"${x.nho?' data-nho="1"':''} autocomplete="off" placeholder="tự ghi: Reading…" aria-label="Tên bài tự ghi"><span class="gn-g">${GN_K.map(k=>`<button type="button" data-ten="${k}" tabindex="-1">${k}</button>`).join('')}</span></div>${gnLuoi(x.a,3)}</div>`).join('')
     +`<button type="button" class="gn-them" id="gnThem" tabindex="-1">Thêm một mục tự ghi</button>`
     +(d.kem.length?`<div class="gn-c"><span>Kèm theo</span>${d.kem.map(([c,t])=>`<button type="button" data-kem="${esc(c)}" title="Bỏ bài này" tabindex="-1">${ltTr(esc(t))}<i aria-hidden="true">×</i></button>`).join('')}</div>`:'');
@@ -122,7 +122,7 @@ function gnGhi(){ // đọc các ô → ghi vào phiếu
 let tuToi=null,tuGoc=''; // số từ đã học tới (Ms bấm); chữ web tự điền ở ô Unit khảo
 const tuDoan=s=>{const m=/từ (\d+) ?[–-] ?(\d+)/.exec(s||'');return m?[+m[1],+m[2]]:null;};
 function tuUnit(u){const e=$('#fNVUnit'),v=e.value.trim();if(u&&/^\d/.test(u)&&(!v||v==='Unit'||v===tuGoc)&&v!=='Unit '+u)e.value=tuGoc='Unit '+u;}
-function tuVe(){const b=$('#tuBox');if(!b)return;const co=tuDoan($('#fNVUnit').value),uK=/Unit (\d+)/.exec($('#fVUnit').value),uG=gnUo('TV')||gnUo('NP'),cu=!uK||!uG||uK[1]===uG?tuDoan($('#fVUnit').value):null, // sang Unit mới thì đếm lại từ đầu
+function tuVe(){lkVe();const b=$('#tuBox');if(!b)return;const co=tuDoan($('#fNVUnit').value),uK=/Unit (\d+)/.exec($('#fVUnit').value),uG=gnUo('TV')||gnUo('NP'),cu=!uK||!uG||uK[1]===uG?tuDoan($('#fVUnit').value):null, // sang Unit mới thì đếm lại từ đầu
    toi=tuToi!=null?tuToi:co?co[0]-1:cu?cu[1]:0;
   const m=[...new Set([0,5,10,15,20,25,30,40,50,toi])].sort((a,b)=>a-b),dn=[5,10,15,20,30].map(x=>[toi+1,toi+x]);
   const h=`<div class="tu-d"><span>Đã học tới từ</span>${m.map(x=>`<button type="button" data-toi="${x}" tabindex="-1"${x===toi?' class="on"':''}>${x}</button>`).join('')}</div><div class="tu-d"><span>Buổi sau khảo từ</span>${dn.map(([a,z])=>`<button type="button" data-doan="${a}-${z}" tabindex="${(co&&co[0]===a?co[1]===z:z-a+1===(+$('#fVNum').value||10))?0:-1}"${co&&co[0]===a&&co[1]===z?' class="on"':''}>${a}–${z}</button>`).join('')}</div>`;
@@ -181,7 +181,7 @@ const KHEN_X=['Tuyệt vời, đủ 4 phần rồi! Bấm Lưu phiếu thôi.','
 const KHEN_L=['Giỏi quá!','Làm tốt lắm!','Tuyệt vời!','Xuất sắc!'];
 const khenBoc=a=>a[Math.floor(Math.random()*a.length)];
 let nbCham=new Set(),nbRoi=new Set(),nbKhen={};
-function nbGo(){nbCham=new Set();nbRoi=new Set();nbKhen={};muiMo.clear();gnUn={};gnTk=[];tuToi=null;tuGoc='';gnNhoC={};if(ltCur)ltPanel();const b=$('#gn');if(b)b._h='';nbTom(readForm());gnVe();} // phiếu mới / mở phiếu khác
+function nbGo(){nbCham=new Set();nbRoi=new Set();nbKhen={};muiMo.clear();gnUn={};gnTk=[];tuToi=null;tuGoc='';gnNhoC={};if(ltCur)ltPanel();const b=$('#gn');if(b)b._h='';nbTom(readForm());gnVe();napDoi(1);} // phiếu mới / mở phiếu khác
 function nbMo(el){for(let d=el&&el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return el;} // mở ngăn chứa ô này rồi mới cuộn / gõ
 function nbXong(n){for(const x of nbCham)if(x!==n)nbRoi.add(x);}
 function nbTom(r){ // góc phải mỗi phần: đã ghi gì, còn thiếu gì, hoặc câu khen khi xong
@@ -234,3 +234,69 @@ function pvToi(o){if(!o)return;nbMo(o);const em=matchMedia('(prefers-reduced-mot
 document.querySelector('#preview').title='Bấm vào ô nào để nhập ô đó';
 document.querySelector('#preview').addEventListener('click',e=>{const s=getSelection();if(s&&!s.isCollapsed&&s.toString()&&e.currentTarget.contains(s.anchorNode))return; // đang bôi đen chữ trên phiếu thì thôi
   pvToi(pvO(e.target)||pvO(document.elementFromPoint(e.clientX,e.clientY)));});
+
+/* ---------- Tự giữ phiếu đang ghi dở (Ms yêu cầu 2026-12-28) ----------
+   Mỗi lần gõ / bấm là giữ ngay trên máy này (không đợi 5 phút), tải lại hay lỡ tắt thì mở lại đúng phiếu đó.
+   Bản ghi dở CHƯA phải phiếu đã lưu: không tính buổi, không gửi lên bảng chung, chỉ khi bấm Lưu phiếu mới thành phiếu.
+   Khóa: <hs>|<ngày>|<id phiếu đang sửa, trống nếu phiếu mới>. */
+const NAPK='gwe-phieu-do',NAPT='gwe-phieu-do-mo';
+const napDoc=()=>{try{return JSON.parse(localStorage.getItem(NAPK)||'{}')||{};}catch(e){return {};}};
+let nap=napDoc(),napGoc=null,napKhoa='',napMoLai='',napDau=true,napCham=false,napLoi=false;
+const napAi=()=>window.ACC?String(ACC.user||''):'';
+const napK=r=>r.studentId+'|'+r.fDate+'|'+(editingId||'');
+const napNgay=iso=>iso?['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dowOf(iso)]+' '+dmy(iso).slice(0,2).join('/'):'chưa có ngày';
+const napGio=t=>new Date(t).toTimeString().slice(0,5);
+const napPhieu=d=>d.ed?db.sessions.find(x=>x.id===d.ed&&!x.deleted):null;
+const napDung=d=>d&&d.r&&stu(d.r.studentId)&&d.ai===napAi()&&(!d.ed||napPhieu(d)); // còn dùng được với tài khoản đang mở
+const napCu=d=>d.ed?(napPhieu(d)||{}).updated!==d.up:!!hqCo(d.r.studentId,d.r.fDate); // sau đó đã có phiếu lưu / phiếu đã được sửa ở nơi khác → không tự mở
+function napViet(f){nap=napDoc();f(nap);const a=Object.keys(nap).sort((x,y)=>nap[y].at-nap[x].at);a.forEach((k,i)=>{if(i>39||Date.now()-nap[k].at>14*864e5)delete nap[k];});
+  try{localStorage.setItem(NAPK,JSON.stringify(nap));napLoi=false;return true;}catch(e){if(!napLoi)toast('Bộ nhớ trình duyệt đầy, chưa tự giữ được phiếu. Ms bấm Lưu phiếu nhé');napLoi=true;return false;}}
+const napNhoTab=k=>{try{k?sessionStorage.setItem(NAPT,k):sessionStorage.removeItem(NAPT);}catch(e){}};
+function napGhi(){ // giữ lại phiếu đang ghi nếu khác lúc mới mở
+  if(napGoc===null)return;const r=readForm();if(!r.studentId)return;
+  if(editingId&&!tgCanEdit(db.sessions.find(x=>x.id===editingId)))return;
+  const k=napK(r),cu=napKhoa,s=JSON.stringify(r);
+  if(s===napGoc){if(cu){napViet(o=>{delete o[cu];});napKhoa='';napNhoTab('');napVe();}return;}
+  const x=editingId&&db.sessions.find(y=>y.id===editingId),{gx,gl,...lt}=ltCur||{};
+  if(!napViet(o=>{if(cu&&cu!==k)delete o[cu];o[k]={r,ed:editingId||'',up:x?x.updated:undefined,pf:editingId?null:planFill,lt:ltCur?lt:null,auto:ltAuto,kc:keepShared?1:0,ai:napAi(),at:Date.now()};}))return;
+  if(napMoLai&&napMoLai===cu)napMoLai=k;napKhoa=k;napNhoTab(k);napVe();}
+function napBo(k){if(!k)return;napViet(o=>{delete o[k];});if(napKhoa===k){napKhoa='';napNhoTab('');}if(napMoLai===k)napMoLai='';}
+function napXong(r,id){ // đã bấm Lưu phiếu
+  [napKhoa,r.studentId+'|'+r.fDate+'|',r.studentId+'|'+r.fDate+'|'+id].forEach(napBo);napMoLai='';napDoi();}
+function napMo(k){ // đưa bản ghi dở trở lại form
+  const d=nap[k];if(!napDung(d))return false;ocrHide();$('#fFind').value='';fillStudentSelects();
+  writeForm(d.r);keepShared=!!d.kc;setEditing(d.ed||null);planFill=d.pf||null;renderPlanTag();
+  if(ltCur&&d.lt&&d.lt.id===ltCur.id)Object.assign(ltCur,d.lt);ltAuto=d.auto||'';ltCham=true; // mở khóa lộ trình xong cũng không điền đè
+  updatePreview();nbGo();napGoc='';napKhoa=napMoLai=k;napCham=true;napNhoTab(k);napVe();return true;}
+let napHen=0,napTim=false;
+function napDoi(tim){ // form vừa đổi sang phiếu khác: ghi nhớ trạng thái đầu, rồi xem phiếu này có bản ghi dở không
+  napGoc=null;napKhoa='';napMoLai='';napCham=false;if(tim)napTim=true;clearTimeout(napHen);
+  napHen=setTimeout(()=>{const tm=napTim;napTim=false;if(napGoc!==null)return;const r=readForm();napGoc=JSON.stringify(r);
+    if(!r.studentId){napVe();return;}
+    nap=napDoc();
+    if(napDau){napDau=false;let t='';try{t=sessionStorage.getItem(NAPT)||'';}catch(e){} // mở trang: phiếu đang ghi ở thẻ này, không có thì phiếu ghi dở mới nhất
+      const k=[t,...Object.keys(nap).sort((a,b)=>nap[b].at-nap[a].at)].find(k=>nap[k]&&napDung(nap[k])&&!napCu(nap[k]));if(k&&napMo(k))return;}
+    const k=napK(r);if(tm&&nap[k]&&napDung(nap[k])&&!napCu(nap[k])&&napMo(k))return;
+    napNhoTab('');napVe();},0);}
+function napVe(){const b=$('#napBox');if(!b)return;const d=napMoLai&&nap[napMoLai],t=x=>esc((stu(x.r.studentId)||{}).name||'')+', '+napNgay(x.r.fDate);
+  const kh=Object.keys(nap).filter(k=>k!==napKhoa&&napDung(nap[k])).sort((x,y)=>nap[y].at-nap[x].at);
+  const h=(d?`<div class="nap-d"><span><b>Đang ghi tiếp phiếu dở của ${t(d)}</b> Phiếu này chưa lưu, ghi xong nhớ bấm Lưu phiếu.</span><button type="button" class="btn sm g" data-napbo="${esc(napMoLai)}" tabindex="-1">Bỏ, ghi lại từ đầu</button></div>`:'')
+    +(kh.length?`<div class="nap-k"><b>${d?'Phiếu dở khác':'Phiếu ghi dở, chưa lưu'}</b>${kh.map(k=>`<span><button type="button" data-napmo="${esc(k)}" tabindex="-1" title="Giữ lúc ${napGio(nap[k].at)}">${t(nap[k])}${napCu(nap[k])?' <small>đã có bản lưu</small>':''}</button><button type="button" class="nap-x" data-napbo="${esc(k)}" tabindex="-1" aria-label="Bỏ phiếu dở của ${t(nap[k])}">×</button></span>`).join('')}</div>`:'');
+  if(b._h!==h){b.innerHTML=b._h=h;b.style.display=h?'':'none';}
+  const l=$('#napLuc'),x=napKhoa&&nap[napKhoa];if(l)l.textContent=x?'Đã tự giữ lúc '+napGio(x.at)+', chưa lưu phiếu':'';if(x)$('#saveNote').style.display='none';}
+document.querySelector('#napBox').addEventListener('click',e=>{const m=e.target.closest('[data-napmo]'),b=e.target.closest('[data-napbo]');
+  if(m){napMo(m.dataset.napmo);return;}if(!b)return;const k=b.dataset.napbo,d=nap[k];if(!d)return;
+  if(!confirm('Bỏ phiếu ghi dở của '+((stu(d.r.studentId)||{}).name||'em này')+', '+napNgay(d.r.fDate)+'? Phần đã ghi dở sẽ mất.'))return;
+  const dang=k===napKhoa;napBo(k);if(dang){keepShared=false;ghiPhieu(d.r.studentId,d.r.fDate,d.ed||undefined);}else napVe();});
+{const v=document.querySelector('#v-nhap'),f=()=>{napCham=true;setTimeout(napGhi,0);};['input','change','click'].forEach(t=>v.addEventListener(t,f));
+ const cuoi=()=>{if(napCham)napGhi();};addEventListener('pagehide',cuoi);document.addEventListener('visibilitychange',()=>{if(document.hidden)cuoi();});
+ addEventListener('storage',e=>{if(e.key===NAPK){nap=napDoc();napVe();}});}
+
+/* ---------- Link Kho từ vựng để gửi học sinh (Ms yêu cầu 2026-12-28): ghi Link số mấy thì hiện đúng link bài đó, Link 1 = Bài 1 ---------- */
+function lkVe(){const b=$('#lkBox');if(!b)return;const s=stu($('#fStudent').value),k=s?khoi(s):0,u=gnUo('TV'),so=gnSo(($('#gnLk')||{}).value||''),co=((window.KHO_LINK||{})[k]||{})[u];
+  const ds=s&&window.linkPhieu?linkPhieu($('#fNext').value,k):[],thieu=so.length&&/^\d+$/.test(u)?(co?so.filter(x=>!co.l.some(y=>y[0]===+x)):so):[];
+  const ten=x=>'Unit '+x.u+(x.so?', Link '+x.so:'')+' ('+x.ten+')';
+  const h=(ds.length?`<div class="lk-h"><b>Link gửi học sinh</b><button type="button" class="btn sm" id="lkCopy" tabindex="-1">${ds.length>1?'Sao chép '+ds.length+' link':'Sao chép link'}</button></div>`+ds.map(x=>`<div class="lk-d"><span>${esc(ten(x))}</span><a href="${esc(x.url)}" target="_blank" rel="noopener" tabindex="-1">${esc(x.url.replace('https://',''))}</a></div>`).join(''):'')
+    +(thieu.length?`<em>${co?`Unit ${esc(u)} trên Kho không có Link ${thieu.join(', ')}`:`Lớp ${esc(k)} chưa có link Unit ${esc(u)} trên Kho`}</em>`:'');
+  if(b._h===h)return;b.innerHTML=b._h=h;b.style.display=h?'':'none';
+  const c=b.querySelector('#lkCopy');if(c)c.onclick=()=>{const t=ds.map(x=>'Link từ vựng '+ten(x)+':\n'+x.url).join('\n\n');navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép, Ms dán vào Zalo gửi học sinh nhé'),()=>toast('Chưa sao chép được, Ms bấm mở link rồi chép trên thanh địa chỉ'));};}
