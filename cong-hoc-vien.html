@@ -6,9 +6,9 @@
 <title>Cổng học viên – Ms. Minh Thư</title>
 <meta name="description" content="Phụ huynh và học sinh xem phiếu học tập, điểm và nhận xét của Tiếng Anh Ms. Minh Thư.">
 <link rel="icon" href="/favicon.ico?v=202611021041"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#1F4D1A">
+<meta name="theme-color" content="#06262D">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
 <!-- style.css: dùng chung khung PHIẾU MẪU C (.sheet.c2) với trang Phiếu học tập -->
 <link rel="stylesheet" href="style.css?v=202611221000">
 <style>
@@ -142,6 +142,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .next-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .next-list li{display:flex;gap:10px;font-size:14.5px;white-space:pre-line}
+.kho-l{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.kho-l a{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border-radius:12px;background:var(--brand-soft);color:var(--brand);text-decoration:none;font-weight:700;font-size:15px}
+.kho-l a small{display:block;font-weight:500;font-size:13.5px;opacity:.85}
 .next-list .dot{width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none;margin-top:1px}
 .muted{color:var(--muted)}
 .empty{text-align:center;color:var(--muted);font-size:14px;padding:22px 10px}
@@ -213,6 +216,7 @@ button.li:hover{background:#FAFBF9}
 @media (prefers-reduced-motion:no-preference){.card,.kpi,.list,.hero{animation:rise .25s ease-out both}}
 @keyframes rise{from{transform:translateY(6px)}to{transform:none}}
 </style>
+<link rel="stylesheet" href="cong-sao.css?v=202612290310">
 </head>
 <body>
 
@@ -287,6 +291,9 @@ button.li:hover{background:#FAFBF9}
 <div class="toast" id="toast" hidden></div>
 
 <script src="sync.js?v=202611281600"></script>
+<script src="kho-link.js?v=202612282000"></script>
+<script src="link-phieu.js?v=202612290200"></script>
+<script src="cong-sao.js?v=202612290310"></script>
 <script>
 /* =====================================================================
    CỔNG HỌC VIÊN – Grow with English (Ms. Minh Thư)
@@ -351,6 +358,7 @@ async function login(kind,user,pin,quiet){
     data=r;data.sessions.sort((a,b)=>((a.fDate||'')+(a.created||'')).localeCompare((b.fDate||'')+(b.created||'')));
     cur=data.students[0].id;tab='tong';
     $('#login').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);
+    if(!quiet&&window.mungSao)mungSao();
     return true;
   }catch(e){if(!quiet)$('#err').textContent='Chưa kết nối được. Kiểm tra mạng rồi bấm Đăng nhập lại.';console.warn(e);return false;}
   finally{btn.disabled=false;}
@@ -429,11 +437,14 @@ function vTong(s,st){
   if(last.fNext)nextItems.push(last.fNext);
   if(last.fNVNum)nextItems.push(`Khảo ${last.fNVNum} từ vựng bài ${last.fNVUnit||''}`);
   if(last.fPrep)nextItems.push(last.fPrep);
+  // dòng "Link từ vựng Unit 6 (Link 1, 2)" trên phiếu → nút mở thẳng flashcard + bài tập trên Kho
+  const kho=window.linkPhieu?linkPhieu((last.fNext||'')+'\n'+(last.fPrep||''),(String(s.cls||'').match(/\d+/)||[])[0]):[];
   return `
   <section class="hero">
     <div class="top"><span class="av">${esc(initials(s.name))}</span>
       <div style="min-width:0"><div class="sub">${role_}</div><h1>${esc(s.name)}</h1><div class="sub">${s.cls?'Lớp '+esc(s.cls)+' · ':''}Buổi gần nhất: ${wdf(last.fDate)}, ${dmyS(last.fDate)}</div></div></div>
     ${tot?`<div class="prog"><div class="lbl"><span>Tiến độ khóa học</span><b class="num">Buổi ${esc(two(last.fNo))} / ${tot}</b></div><div class="bar"><i style="width:${Math.min(100,Math.round(no/tot*100))}%"></i></div></div>`:''}
+    ${window.chomSao?chomSao(st.ss,tot):''}
   </section>
   <div class="kpis">
     <div class="kpi"><span class="k-ico">${ic('cal')}</span><span class="v">${goRate}%</span><span class="l">Chuyên cần · ${st.went}/${st.n} buổi</span></div>
@@ -450,7 +461,8 @@ function vTong(s,st){
     </div>
     <div class="grid">
       <div class="card"><div class="card-h"><h2>Bài tập buổi kế tiếp</h2><span class="meta">Sau buổi ${esc(two(last.fNo))}</span></div>
-        ${nextItems.length?`<ul class="next-list">${nextItems.map(t=>`<li><span class="dot">${ic('check','width:14px;height:14px')}</span><span>${esc(t)}</span></li>`).join('')}</ul>`:'<div class="empty">Cô chưa giao bài.</div>'}</div>
+        ${nextItems.length?`<ul class="next-list">${nextItems.map(t=>`<li><span class="dot">${ic('check','width:14px;height:14px')}</span><span>${esc(t)}</span></li>`).join('')}</ul>`:'<div class="empty">Cô chưa giao bài.</div>'}
+        ${kho.length?`<div class="kho-l">${kho.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${ic('abc')}<span>Unit ${esc(k.u)}${k.so?', Link '+k.so:''}: ${esc(k.ten)}<small>Flashcard và bài tập từ vựng, bấm để làm</small></span>${ic('chev','margin-left:auto')}</a>`).join('')}</div>`:''}</div>
       <button type="button" class="cta" data-open="${lastI}"><span class="ci">${ic('doc')}</span><span><b>Xem phiếu buổi ${esc(two(last.fNo))}</b><span>${wdf(last.fDate)}, ${dmyS(last.fDate)}</span></span>${ic('chev','margin-left:auto')}</button>
     </div>
   </div>`;
@@ -606,7 +618,7 @@ function demoPortal(kind,user,pin){
     mk('d1',4,'2026-11-07',{fNo:4,abs:'cp',fMakeup:'09/11',hw:'none',fPct:''}),
     mk('d1',5,'2026-11-10',{fNo:5,fPct:95,fHwCmt:'Con làm bài cẩn thận, đúng gần hết. Cô khen!',fGram:'Câu bị động thì hiện tại đơn\nLuyện 20 câu chuyển đổi',fVUnit:'Unit 5',fVNum:30,fVScore:27,fAttCmt:'Hăng hái phát biểu',fNext:'Bài 1–3 trang 24\nViết lại 10 câu bị động',fNVNum:30,fNVUnit:'Unit 6',fPrep:'Ôn bị động thì quá khứ'}),
     mk('d1',6,'2026-11-14',{fNo:6,fPct:90,fHwCmt:'Con hoàn thành đầy đủ BTVN. Tiếp tục phát huy!',fGram:'Câu bị động thì quá khứ đơn',scOn:true,fScName:'Kiểm tra giữa khóa',fScVal:'8.5',fScMax:10,fScCmt:'Con nắm chắc câu bị động, cần luyện thêm đọc hiểu.',fVUnit:'Unit 6',fVNum:30,fVScore:28,fNext:'Bài 4–6 trang 26'}),
-    mk('d1',7,'2026-11-21',{fNo:7,fPct:100,fHwCmt:'Bài làm rất tốt, không sai câu nào!',fGram:'Câu tường thuật – câu kể',fVUnit:'Unit 6',fVNum:30,fVScore:29,fAttCmt:'Chủ động hỏi bài',fNext:'Bài 1–5 trang 30\nHọc thuộc bảng lùi thì',fNVNum:30,fNVUnit:'Unit 7',fPrep:'Ôn câu tường thuật – câu hỏi'})
+    mk('d1',7,'2026-11-21',{fNo:7,fPct:100,fHwCmt:'Bài làm rất tốt, không sai câu nào!',fGram:'Câu tường thuật – câu kể',fVUnit:'Unit 6',fVNum:30,fVScore:29,fAttCmt:'Chủ động hỏi bài',fNext:'Bài 1–5 trang 30\nLink từ vựng Unit 7 (Link 1, 2)',fNVNum:30,fNVUnit:'Unit 7',fPrep:'Ôn câu tường thuật – câu hỏi'})
   ];
   const sb=[
     mk('d2',1,'2026-11-04',{fNo:1,fPct:100,fHwCmt:'Con làm đầy đủ, rất chăm!',fGram:'Thì hiện tại đơn',fVUnit:'Unit 3',fVNum:20,fVScore:18,fNext:'Bài 1–2 trang 12'}),
