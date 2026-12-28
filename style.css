@@ -816,3 +816,18 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 #saveNote{color:#2F6B27;font-weight:600;font-size:13px;line-height:1.35}
 .nb-tt{flex:1;min-width:0}#napLuc{display:block;color:#2F6B27;font-size:13px;line-height:1.35}#napLuc:empty{display:none}
 @media(max-width:700px){.nb-tt{flex:0 0 100%}.nap-k button{min-height:40px}}
+/* phiếu xem trước hiện trọn, đứng yên, to nhất có thể: đầu trang gọn lại, 3 nút phụ nằm cạnh phiếu (2026-12-28) */
+@media(min-width:901px){
+body:has(#v-nhap.on) header.app{padding:4px 16px}body:has(#v-nhap.on) header.app img{width:36px;height:36px}body:has(#v-nhap.on) header.app h1{font-size:17px;line-height:1.15}body:has(#v-nhap.on) header.app small{font-size:11px;line-height:1.2}body:has(#v-nhap.on) header.app button{padding-top:3px;padding-bottom:3px}
+body:has(#v-nhap.on) nav.tabs{padding-top:6px;padding-bottom:6px;gap:6px}body:has(#v-nhap.on) nav.tabs :is(button,a){padding:4px 11px;font-size:13.5px}
+.grid2>.sticky{top:var(--pvt,120px)}
+#v-nhap .card.pv-c{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);padding:5px 8px 6px;column-gap:8px}
+#v-nhap .pv-c #previewWrap{grid-column:2;grid-row:1}
+#v-nhap .pv-c .btns{grid-column:1/-1;grid-row:2;margin:6px 0 0}
+#v-nhap .pv-c .btns.pv-p{grid-column:3;grid-row:1;align-self:end;justify-self:start;flex-direction:column;align-items:stretch;margin:0;gap:6px}
+#v-nhap .pv-c .pv-p .btn{padding:6px 8px;font-size:13px}
+#v-nhap .hs-top .row{grid-template-columns:minmax(0,146px) minmax(0,1fr) minmax(0,.85fr)}#v-nhap .hs-top .row label.f{white-space:nowrap}
+}
+.gn-us{display:inline-flex;flex-wrap:wrap;gap:4px}.gn-us button{font:inherit;font-size:14px;font-weight:700;min-width:29px;padding:4px 3px;border:1px solid #A9C8E6;border-radius:8px;background:#fff;color:#1B5E9C;cursor:pointer}.gn-us button:hover{background:#EAF3FC}.gn-us button.on{background:#1B5E9C;border-color:#1B5E9C;color:#fff}.gn-us button:focus-visible{outline:2px solid #1F5FA0;outline-offset:1px}
+@media(min-width:901px) and (max-width:1120px){#v-nhap .pv-c .btns .btn{padding-left:9px;padding-right:9px;font-size:13px}}
+@media(max-width:700px){.gn-us button{min-width:38px;min-height:38px}}
