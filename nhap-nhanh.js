@@ -29,7 +29,7 @@ const gnMl=(n,u)=>{const s=stu($('#fStudent').value);return n.ml&&u===n.u?n.ml:s
 const gnTim=(ml,g,b)=>(ml||[]).find(x=>x.g===g&&gnLaEx(x)&&x.s.startsWith('Ex '+b.toUpperCase()+'/'));
 const gnTrang=x=>x.s.split('/')[1];
 const gnCau=c=>/\|NP\|[A-H]2$/.test(c)?'câu 1–5, 11–15':/\|NP\|[A-H]3$/.test(c)?'câu 6–10, 16–20':'';
-const gnTach=s=>{const a=s.split(/;\s*|, (?=Ex )/).filter(x=>x.trim()).map(x=>/^(?:Ex )?([^\/();]+?)(?:\/(?:tr ?)?([\d–-]+))?$/.exec(x.trim()));return a.length&&a.every(Boolean)?a.map(x=>({b:x[1],p:x[2]||''})):null;};
+const gnTach=s=>{const a=s.split(/;\s*|, (?=Ex )/).filter(x=>x.trim()).map(x=>/^(?:Ex )?([^\/();]+?)(?:\/(?:tr ?)?([\d–-]+)|\/tr ([^\/();]+))?$/.exec(x.trim()));return a.length&&a.every(Boolean)?a.map(x=>({b:x[1],p:x[2]||x[3]||''})):null;};
 // các dòng bài tập trong ô chữ → ô số (đọc được cả phiếu cũ "Ngữ pháp Unit 6: Ex 4/10, Ex 5/11")
 function gnDocChu(t){
   const o={NP:[],TV:[],uNP:null,uTV:null,lk:'',ulk:null,kh:[],dong:[],dKh:[],ch:'',dCh:[]};
@@ -49,6 +49,7 @@ function gnNho(sid){if(gnNhoC.sid===sid)return gnNhoC;const o={sid,u:'',t:''};
   return gnNhoC=o;}
 const gnO=(x={})=>`<div class="gn-o${x.b?' co':''}"${x.c?` data-c="${esc(x.c)}"`:''}${x.u?` data-u="${esc(x.u)}"`:''}><label><span>Ex</span><input class="gn-b" value="${esc(x.b||'')}" autocomplete="off" aria-label="Số bài"></label><label><span>tr</span><input class="gn-p" value="${esc(x.p||'')}" autocomplete="off" inputmode="numeric" aria-label="Số trang"></label><small>${x.c?gnCau(x.c):x.u?'Unit '+esc(x.u):''}</small></div>`;
 const gnLuoi=(a,it)=>`<div class="gn-l">${Array.from({length:Math.max(it,Math.ceil((a.length+1)/3)*3)},(_,i)=>gnO(a[i])).join('')}</div>`;
+let gnRa=[]; // các dòng ô số vừa ghi ra: lần gõ sau bỏ đúng các dòng này rồi mới ghi lại, dù nội dung lạ cũng không nhân thêm dòng (Ms báo lỗi 2026-12-28)
 let gnUn={},gnTk=[]; // Unit Ms vừa gõ (chưa có bài nào), các mục tự ghi đang mở
 function gnVe(ep){ // vẽ lại các ô từ dữ liệu; đang gõ trong ô thì để yên
   const box=$('#gn');if(!box||!ep&&box.contains(document.activeElement)&&document.activeElement!==document.body)return;
@@ -64,7 +65,7 @@ function gnVe(ep){ // vẽ lại các ô từ dữ liệu; đang gõ trong ô th
     +kh.map((x,i)=>`<div class="gn-m" data-g="KH"><div class="gn-d"><b>Làm BT</b><input class="gn-ten" value="${esc(x.t)}"${x.nho?' data-nho="1"':''} autocomplete="off" placeholder="tự ghi: Reading…" aria-label="Tên bài tự ghi"><span class="gn-g">${GN_K.map(k=>`<button type="button" data-ten="${k}" tabindex="-1">${k}</button>`).join('')}</span></div>${gnLuoi(x.a,3)}</div>`).join('')
     +`<button type="button" class="gn-them" id="gnThem" tabindex="-1">Thêm một mục tự ghi</button>`
     +(d.kem.length?`<div class="gn-c"><span>Kèm theo</span>${d.kem.map(([c,t])=>`<button type="button" data-kem="${esc(c)}" title="Bỏ bài này" tabindex="-1">${ltTr(esc(t))}<i aria-hidden="true">×</i></button>`).join('')}</div>`:'');
-  if(box._h===h&&box.innerHTML&&!ep){tuVe();return;}box.innerHTML=h;box._h=h;tuVe();
+  if(box._h===h&&box.innerHTML&&!ep){tuVe();return;}box.innerHTML=h;box._h=h;gnRa=[];tuVe();
   box.querySelectorAll('[data-kem]').forEach(b=>b.onclick=()=>{ltCur.g=(ltCur.g||ltGMac(ltCur.sid,n.it).ma).filter(c=>c!==b.dataset.kem);ltKeep();b.blur();box._h='';ltPanel();updatePreview();});}
 const gnSo=t=>[...new Set((String(t).match(/\d+/g)||[]))];
 function gnLkChu(n,v){const so=gnSo(v);if(!n.ml)return '';const L=n.ml.filter(x=>x.g==='TV'&&/\|LK\d/.test(x.o[0][0]));if(!L.length)return '';
@@ -87,9 +88,9 @@ function gnGhi(){ // đọc các ô → ghi vào phiếu
     const giu=(ltCur.g||ltGMac(ltCur.sid,n.it).ma).filter(c=>!la(c)||hom.has(c));
     const link=n.ml.flatMap(x=>x.o.map(o=>o[0])).filter(c=>/\|LK\d/.test(c)&&so.includes(c.split('LK')[1]));
     ltCur.g=[...new Set([...giu,...ds.filter(x=>x.c).map(x=>x.c),...link])];ltCur.gk=ds.filter(x=>!x.c).map(({g,b,p,u})=>u&&u!==n.u?{g,b,p,u}:{g,b,p});ltKeep();ltPanel();
-    const con=f.value.split('\n').filter(l=>l.trim()&&!cu.dKh.includes(l)&&!cu.dCh.includes(l));let i=con.length;while(i&&!ltGDong(con[i-1],'[^:]+'))i--;con.splice(i,0,...(ch?['Làm BT từ vựng'+gnUt(gnUo('TV'))+' – '+ch]:[]),...kh);f.value=con.join('\n');}
+    const con=f.value.split('\n').filter(l=>l.trim()&&!gnRa.includes(l)&&!cu.dKh.includes(l)&&!cu.dCh.includes(l));let i=con.length;while(i&&!ltGDong(con[i-1],'[^:]+'))i--;gnRa=[...(ch?['Làm BT từ vựng'+gnUt(gnUo('TV'))+' – '+ch]:[]),...kh];con.splice(i,0,...gnRa);f.value=con.join('\n');}
   else{const moi=GN_T.map(([g,,lam])=>{const a=ds.filter(x=>x.g===g).map(x=>gnTen(x.b,x.p));const dau=lam+gnUt(gnUo(g)),z=a.length?gnNg(dau+': '+a.join('; ')):'';return g==='TV'&&ch?dau+' – '+ch+z.slice(dau.length):z;});if(gnSo(lk).length)moi.push(gnNg('Link từ vựng'+gnUt(gnUo('TV'))+': Link '+gnSo(lk).join(', ')));
-    f.value=[...moi.filter(Boolean),...kh,...f.value.split('\n').filter(l=>l.trim()&&!cu.dong.includes(l)&&!cu.dKh.includes(l))].join('\n');}
+    const cu0=gnRa;gnRa=[...moi.filter(Boolean),...kh];f.value=[...gnRa,...f.value.split('\n').filter(l=>l.trim()&&!cu0.includes(l)&&!cu.dong.includes(l)&&!cu.dKh.includes(l))].join('\n');}
   tuUnit(ds.some(x=>x.g==='TV')||ch||gnSo(lk).length?gnUo('TV'):ds.length?gnUo('NP'):'');tuVe();updatePreview();}
 {const box=document.querySelector('#gn');
  const trang=o=>{const b=o.querySelector('.gn-b'),p=o.querySelector('.gn-p'),g=o.closest('.gn-m').dataset.g;if(g==='KH'||p.value&&!p.dataset.tu&&!o.dataset.c)return;const x=gnTim(gnMl(gnNguon(),o.dataset.u||gnUo(g)),g,b.value.trim());p.value=x?gnTrang(x):'';p.dataset.tu=1;};
