@@ -799,3 +799,8 @@ table.tg{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 /* ô ghi chữ của BT từ vựng (2026-12-28) */
 #v-nhap .gn-d #gnCh{flex:1 1 120px;width:auto;min-width:110px;max-width:260px}
 @media(max-width:700px){#v-nhap .gn-d #gnCh{font-size:16px;max-width:none}}
+/* phiếu xem trước: bấm vào ô nào thì tới ô nhập đó */
+#preview :is(.sh-box,.sh-rbox,.sh-sbox,.sh-note,.sh-opt,.sh-h,.sh-warn){cursor:pointer}
+@media(hover:hover){#preview :is(.sh-box,.sh-rbox,.sh-sbox,.sh-note):hover{outline:3px solid #C65F1B;outline-offset:2px}}
+@keyframes pvToi{0%,60%{outline-color:#C65F1B}100%{outline-color:transparent}}
+#v-nhap .pv-toi.pv-toi{outline:3px solid transparent;outline-offset:3px;border-radius:9px;animation:pvToi 1.8s ease-out}

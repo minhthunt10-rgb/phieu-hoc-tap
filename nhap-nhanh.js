@@ -209,3 +209,27 @@ function tbVe(ve){const b=$('#tbBox'),sid=$('#fStudent').value,ngay=$('#fDate').
   const t=k.luc?new Date(+k.luc).toTimeString().slice(0,5):'',th=(k.thieu||[]).join('; ');
   b.style.display='';b.innerHTML=`<b>${esc(k.tg||'Trợ giảng')} đã kiểm tra${t?' lúc '+t:''}: ${k.hw==='none'?'không có bài':esc(k.pct)+'%'}</b>${th?`<span>Chưa làm: ${esc(th)}</span>`:''}${khop()?'<span>Đã điền vào phiếu.</span>':`${k.nx?`<span>Nhận xét: ${esc(k.nx)}</span>`:''}<button type="button" class="btn sm" tabindex="-1">Lấy kết quả này</button>`}`;
   const n=b.querySelector('button');if(n)n.onclick=()=>{tbDa=ma;tbLay(k);updatePreview();toast('Đã lấy kết quả trợ giảng, bấm lưu phiếu nhé');};}
+
+/* ---------- Bấm vào ô trên phiếu xem trước → kéo tới đúng ô nhập (Ms yêu cầu 2026-12-28) ---------- */
+function pvO(el){ // phần tử trên phiếu → ô nhập tương ứng
+  const pv=document.querySelector('#preview');if(!el||!pv.contains(el))return null;
+  const gn=()=>{const u=$('#gn .gn-un'),b=[...document.querySelectorAll('#gn .gn-b')];return u&&!u.value?u:b.find(x=>!x.value)||b[0]||$('#fNext');},att=()=>$('input[name=fAtt]:checked')||$('input[name=fAtt]');
+  const prep=()=>unitOk($('#fNVUnit').value)?$('#fPrep'):$('#fNVUnit');
+  if(el.closest('.sc-hl'))return $('#fScVal');
+  const h=el.closest('.sh-h');if(h)return h.classList.contains('n1')?$('#fPct'):h.classList.contains('n2')?$('#fGram'):h.classList.contains('n3')?att():gn();
+  if(el.closest('.sh-opt'))return att();
+  if(el.closest('.sh-warn'))return $('#vpShow');
+  const z=(el.closest('[data-ocr]')||{dataset:{}}).dataset.ocr;
+  if(z==='vocab'){const s=el.closest('div.hw');return $(s?'#fVScore':'#fVUnit');}
+  if(z==='prep')return el.closest('div.hw')?$('#fPrep'):el.closest('span.hw')?$('#fNVUnit'):prep();
+  if(z==='next')return gn();
+  const m={name:'fFind',date:'fDate',no:'fNo',hwcmt:'fHwCmt',gram:'fGram',attcmt:'fAttCmt'}[z];if(m)return $('#'+m);
+  if(el.closest('.sh-rbox'))return $('#fPct');
+  const cot=el.closest('.sh-info>div,.sh-2>div');return cot?pvO(cot.querySelector('.sh-box,.sh-rbox,.sh-sbox')):null;}
+function pvToi(o){if(!o)return;nbMo(o);const em=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  o.scrollIntoView({behavior:em?'auto':'smooth',block:'center'});o.focus({preventScroll:true});
+  if(/^(fPct|fNo|fVScore|fScVal)$/.test(o.id))o.select();else if(o.tagName==='TEXTAREA'||o.type==='text')try{o.setSelectionRange(o.value.length,o.value.length);}catch(e){}
+  const v=o.type==='radio'||o.type==='checkbox'?o.closest('.seg,label')||o:o;document.querySelectorAll('.pv-toi').forEach(x=>x.classList.remove('pv-toi'));void v.offsetWidth;v.classList.add('pv-toi');setTimeout(()=>v.classList.remove('pv-toi'),1800);}
+document.querySelector('#preview').title='Bấm vào ô nào để nhập ô đó';
+document.querySelector('#preview').addEventListener('click',e=>{const s=getSelection();if(s&&!s.isCollapsed&&s.toString()&&e.currentTarget.contains(s.anchorNode))return; // đang bôi đen chữ trên phiếu thì thôi
+  pvToi(pvO(e.target)||pvO(document.elementFromPoint(e.clientX,e.clientY)));});
