@@ -2146,5 +2146,7 @@ $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)retu
 <script src="gop-hs.js?v=202612292300"></script>
 <script src="tao-tk.js?v=202612290600"></script>
 <script src="tg-mk.js?v=202612292330"></script>
+<script>/* Menu ở trang Báo cáo tháng mở thẳng một mục: index.html#tab=hs, #tab=luu… */
+{const mo=()=>{const m=/^#tab=(\w+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname);const b=document.querySelector('nav.tabs button[data-v='+m[1]+']');if(b&&getComputedStyle(b).display!=='none'){b.click();scrollTo({top:0});}};mo();addEventListener('hashchange',mo);}</script>
 </body>
 </html>

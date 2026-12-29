@@ -8,27 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
 <script src="logo.js?v=202611111700"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611181000">
+<link rel="stylesheet" href="style.css?v=202612292300">
 <style>
-.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
-.topbar>div{min-width:150px}
-table.gs td.num,table.gs th.num{text-align:center;white-space:nowrap}
-table.gs tr.st{cursor:pointer}
-table.gs tr.st:hover td{background:#FFFAF4}
-.flag{display:inline-block;background:#FFE9D6;color:#B5531A;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;margin:2px 3px 0 0;white-space:nowrap}
-.warn{color:#C2410C;font-weight:800}
-.good{color:#3E8E3F;font-weight:700}
-.kt-row{display:grid;grid-template-columns:minmax(0,1.6fr) 80px minmax(0,1.4fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.kt-row input{padding:6px 8px}
-.kt-row b{font-weight:600}
-.ks{display:flex;gap:6px}.ks select{flex:1;min-width:0}.ks .btn{padding:8px 10px;white-space:nowrap}
 #bcPrevWrap{width:100%;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#fff}
 #bcPrev{transform-origin:top left}
 #bcExport,#bwExport{position:fixed;left:-10000px;top:0}
 #bwPrevWrap{width:100%;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#fff}
 #bwPrev{transform-origin:top left}
 .wc-row{display:grid;grid-template-columns:minmax(0,1.7fr) 70px 46px minmax(0,1.2fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
-.wc-row input{padding:6px 8px}.wc-row .mx{font-size:13px;color:#666}
+.wc-row .mx{font-size:13px;color:#666}
 /* ===== Báo cáo tháng (.rm, đầu XANH BIỂN) + báo cáo tuần (.rw, đầu CAM) – cùng khung phiếu học tập mẫu C (đầu XANH LÁ)
    → 3 loại phiếu cùng một bộ nhưng nhìn màu đầu phiếu là phân biệt được ===== */
 /* báo cáo tuần: VÀNG ĐẬM chuyển màu (ombre), CHỮ TRẮNG có bóng nâu cho rõ (cô chốt 2026-11-19) */
@@ -154,51 +142,156 @@ table.gs tr.st:hover td{background:#FFFAF4}
 .pck-n{width:100%;margin-top:5px;font-size:13px;padding:5px 8px}.pck-src{font-size:11.5px;margin-top:2px}
 .pck-add{background:#F3FAEF;border-color:#CFE6C4}.pck-g{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin-top:5px}
 .pck-g input{width:100%;min-width:0;font-size:13px;padding:5px 8px}
+/* ===== Giao diện trang: cùng kiểu với các mục của Phiếu học tập (2026-12-30) – chỉ phần nhập liệu, không đụng ảnh phiếu .sheet ===== */
+.bc-p{--l:#E3E0D8;--s:#5E5A52;--g:#2C5E27}
+.bc-p [hidden]{display:none!important}
+.bc-p .card{border-color:var(--l);padding:20px;margin-bottom:16px}
+.bc-p .hint{font-size:14px;color:var(--s);line-height:1.5}
+.bc-p .card>h3{font-size:16px}
+.bc-p main :is(input:not([type=checkbox]),select){width:100%;min-width:0;height:44px;border:1px solid #CFCABF;border-radius:10px;padding:8px 12px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+.bc-p main textarea{border:1px solid #CFCABF;padding:10px 12px;font-size:15px;line-height:1.5}
+.bc-p main ::placeholder{color:#79746B}
+.bc-p label.f{font-size:14px;color:var(--ink)}
+.bc-p main .btn{min-height:44px;padding:8px 18px;font-size:15px;font-weight:600;background:#3F7A2A}
+.bc-p main .btn:hover{background:#346822}
+.bc-p main .btn.n{background:var(--navy)}.bc-p main .btn.g{background:#fff}.bc-p main .btn.g:hover{background:#F6F4EF}
+.bc-p main .btn.sm{min-height:36px;padding:5px 14px;font-size:14px}
+.bc-p main .chips button{font-size:13.5px;text-align:left;border:1px solid #B9D6AB;border-radius:9px;padding:6px 11px;color:#2C5A1E}.bc-p main .chips button:hover{background:#E4F0DD}
+.bc-p :is(input,select,textarea,button,a):focus-visible{outline:2px solid #1F5FA0;outline-offset:1px}
+.bc-p .ks{display:flex;gap:8px}.bc-p .ks>:is(select,input){flex:1;width:auto}.bc-p .ks .btn{white-space:nowrap;padding:8px 14px}
+.tg-who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:#2C6424;font-weight:600}.tg-who .rl{font-weight:500;color:#6B6B6B}
+.tg-who button{border:1px solid #d9b9a3;background:#fff;color:#B4501C;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.tg-who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+@media(max-width:640px){.tg-who .nm,.tg-who .rl{display:none}.tg-who button{padding:3px 9px;font-size:12px}}
+/* hàng mục con + bộ lọc chung */
+.bc-dau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 14px;border-bottom:1px solid var(--l)}
+.bc-tab{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;align-self:flex-end;margin-bottom:-1px}
+.bc-tab button{border:0;background:none;padding:12px 14px;font-weight:600;color:var(--s);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.bc-tab .ngan{display:none}.bc-tab button:hover{color:var(--ink)}.bc-tab button.on{color:var(--g);border-color:var(--green)}.bc-tab button:focus-visible{outline-offset:-3px}
+.bc-loc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-left:auto;padding-bottom:8px}
+.bc-loc label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.bc-p main .bc-loc :is(input,select){width:auto;height:40px;font-weight:400}
+.bc-loc a{color:#1F5FA0;font-weight:600;font-size:14px;padding:8px 0}
+/* giám sát */
+.gs-so{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--l);border-radius:12px;margin:0 0 16px}
+.gs-so>div{padding:12px 16px;min-width:0}.gs-so>div+div{border-left:1px solid var(--l)}
+.gs-so span,.gs-so small{display:block;font-size:14px;color:var(--s);line-height:1.4}.gs-so b{display:block;font-size:21px;margin:1px 0;font-variant-numeric:tabular-nums}
+.gs-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}
+.gs-loc{display:flex;flex-wrap:wrap;gap:6px}
+.gs-loc button{font:inherit;font-size:14px;font-weight:600;min-height:38px;padding:6px 10px;border:1px solid #CFCABF;border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.gs-loc button:hover{background:#F6F4EF}.gs-loc button em{font-style:normal;color:var(--s);margin-left:5px}
+.gs-loc button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.gs-loc button[aria-pressed=true] em{color:#fff}
+.bc-p main .gs-bar input{flex:1 1 170px;width:auto;height:40px}
+table.gs{font-size:15px;font-variant-numeric:tabular-nums}
+.bc-p table.list th{font-size:14px;color:var(--s);font-weight:600}
+table.gs th,table.gs td{padding:9px 10px;vertical-align:middle}
+table.gs .num{text-align:right;white-space:nowrap}
+table.gs .num small{font-size:14px;color:var(--s);font-weight:400}
+table.gs .ct{padding-left:26px}
+table.gs td.khoi-h{padding:6px 10px;background:#F6F4EF;color:var(--ink);font-size:14px;font-weight:700}table.gs td.khoi-h span{font-weight:400;color:var(--s);margin-left:6px}
+table.gs tr.st{cursor:pointer}table.gs tr.st:hover td{background:#F7FAF5}
+.gs-ten{font:inherit;font-weight:700;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;text-align:left}tr.st:hover .gs-ten{color:var(--g);text-decoration:underline;text-underline-offset:3px}
+.gs-ten+small{font-size:14px;color:var(--s);margin-left:8px}
+.flag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin:2px 5px 2px 0;white-space:nowrap;background:#FDECEA;color:#A3200F}.flag.viec{background:#FFF4D6;color:#7A4F00}
+.bc-p .warn{color:#B02A0C;font-weight:700}.bc-p .good{color:var(--g);font-weight:600}
+.gs-0{padding:26px 10px!important;text-align:center;color:var(--s)}
+/* điểm kiểm tra */
+.kt-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.kt-row{display:grid;grid-template-columns:minmax(0,1.3fr) 92px minmax(0,1.5fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--l)}
+.kt-row b{font-weight:600}.kt-row b .hint{font-weight:400;margin-left:4px}
+.bc-p main :is(.kt-row,.wc-row) input{height:40px}
+.luu-b{position:sticky;bottom:0;background:#fff;padding:12px 0 4px;margin-top:0!important}
+/* xem trước: máy tính hiện trọn phiếu, tiêu đề ẩn cho rộng chỗ */
+@media(min-width:901px){.bc-p .card.pv-b{padding:10px;margin:0}.pv-b h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pv-b :is(#bcPrevWrap,#bwPrevWrap){margin:0 auto}.pv-b .btns{justify-content:center}.bc-p main .pv-b .btn{min-height:40px;padding:6px 14px;font-size:14px}}
+@media(min-width:901px) and (hover:hover) and (pointer:fine){.bc-p main .pv-b .btn.n{display:none}} /* nút gửi Zalo trực tiếp chỉ dùng trên điện thoại, máy tính bảng */
+@media(max-width:1000px){.kt-2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.bc-p .card{padding:14px}.bc-p main{padding:8px 12px 40px}
+.bc-dau{gap:4px}.bc-tab{width:100%}.bc-tab{gap:0}.bc-tab button{padding:12px 5px;font-size:14px;flex:1 0 auto}.bc-tab .dai{display:none}.bc-tab .ngan{display:inline}.bc-loc{margin:0;width:100%;padding:8px 0 10px}.bc-loc label{flex:1 1 130px}.bc-p main .bc-loc :is(input,select){flex:1;height:44px}
+.gs-so{grid-template-columns:1fr 1fr}.gs-so>div{padding:10px 12px}.gs-so>div:nth-child(3){border-left:0}.gs-so>div:nth-child(n+3){border-top:1px solid var(--l)}
+.gs-loc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:0 -14px;padding:0 14px 4px;max-width:100vw}.gs-loc button{min-height:44px;flex:none}.gs-bar{min-width:0}.gs-bar>*{min-width:0}.gs-loc{width:calc(100% + 28px)}.bc-p main .gs-bar input{height:44px;flex-basis:100%}
+/* bảng thành từng thẻ, đủ số liệu mà không phải kéo ngang */
+table.gs,table.gs tbody{display:block}table.gs tr.h{display:none}table.gs tr:not(.st):not(.h),table.gs td.khoi-h{display:block}
+table.gs tr.st{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:12px 2px;border-bottom:1px solid var(--l)}
+table.gs tr.st td{display:block;border:0;padding:0;text-align:left}table.gs tr.st td:first-child,table.gs tr.st td.ct{grid-column:1/-1}table.gs tr.st td.ct:empty{display:none}
+table.gs .num[data-l]::before{content:attr(data-l) ": ";color:var(--s);font-weight:400}.gs-ten{font-size:16px;min-height:32px}
+.kt-row{grid-template-columns:minmax(0,1fr) 84px;gap:6px 10px;padding:10px 0}.kt-row .nt{grid-column:1/-1}.kt-row.hint{display:none}
+.bc-p .ks{flex-wrap:wrap}.bc-p .ks>:is(select,input){flex:1 1 150px}
+.bc-p .ks.ks-t{flex-wrap:nowrap}.bc-p .ks.ks-t{gap:6px}.bc-p main .ks-t .btn{padding:8px 7px;font-size:13.5px}.bc-p main .ks-t>input{flex:1 1 0;padding:8px 6px;font-size:14px}
+.pv-b .btns .btn{flex:1 1 100%}}
 </style>
 </head>
-<body>
+<body class="bc-p">
 <header class="app">
   <img id="appLogo" alt="">
   <div><h1>Báo Cáo Tháng</h1><small>Grow with English – Tiếng Anh Ms. Minh Thư</small></div>
 </header>
+<!-- menu chung của Phiếu học tập (menu.js vẽ thành thanh dọc bên trái); Lịch học, Lộ trình, Chăm sóc PH chỉ hiện trên máy có lịch, giống index.html -->
 <nav class="tabs">
-  <button data-v="gs" class="on">👀 Giám sát</button>
-  <button data-v="kt">📝 Điểm kiểm tra</button>
-  <button data-v="pt">📄 Báo cáo khóa</button>
-  <button data-v="tw">📅 Báo cáo tuần</button>
-  <a href="index.html">✏️ Phiếu học tập</a>
-  <a href="khao-tu.html">🔤 Khảo từ</a>
+  <a data-v="nhap" href="index.html">Nhập phiếu</a>
+  <a data-v="hs" href="index.html#tab=hs">Học sinh</a>
+  <a data-v="luu" href="index.html#tab=luu">Phiếu đã lưu</a>
+  <a data-v="caidat" href="index.html#tab=caidat">Sao lưu &amp; cài đặt</a>
+  <a data-v="lich" href="index.html#lich" style="display:none">Lịch học</a>
+  <a data-v="lotrinh" href="index.html#lotrinh" style="display:none">Lộ trình</a>
+  <a data-v="cs" href="index.html#tab=cs" style="display:none">Chăm sóc PH</a>
+  <a data-v="bc" href="bao-cao.html" class="on">Báo cáo tháng</a>
 </nav>
+<script>
+{const doc=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{};}catch(e){return {};}},L=doc('gwe-lich-hoc-v1'),A=doc('gwe-tg'),tg=!!(A.role||A.user)&&A.role!=='co',
+ a=v=>document.querySelector('nav.tabs a[data-v='+v+']'),so=(v,n)=>{if(n)a(v).textContent+=' ('+n+')';},d=new Date(),nay=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ if(L.on||tg){a('lich').style.display=a('lotrinh').style.display='';if(!tg)a('cs').style.display='';}
+ const hs=doc('gwe-phieu-hoc-tap-v1').students||[];
+ so('lotrinh',(L.alerts||[]).length);so('cs',hs.filter(s=>{const x=(L.csl||{})[s.id];return x&&x.d<=nay;}).length);
+ a('bc').onclick=e=>{e.preventDefault();document.querySelector('.bc-tab button').click();scrollTo({top:0});};}
+</script>
+<script src="menu.js?v=202612290900"></script>
 <main>
- <div class="topbar">
-  <div><label class="f">Tháng</label><input type="month" id="gMonth"></div>
-  <div><label class="f">Khối / lớp</label><select id="gCls"></select></div>
+ <div class="bc-dau">
+  <nav class="bc-tab" aria-label="Các mục báo cáo">
+   <button type="button" data-v="gs" class="on">Giám sát</button>
+   <button type="button" data-v="kt" aria-label="Điểm kiểm tra">Điểm <span class="dai">kiểm tra</span><span class="ngan">KT</span></button>
+   <button type="button" data-v="pt">Báo cáo khóa</button>
+   <button type="button" data-v="tw">Báo cáo tuần</button>
+  </nav>
+  <div class="bc-loc">
+   <label id="gMonBox">Tháng <input type="month" id="gMonth"></label>
+   <label>Khối / lớp <select id="gCls"></select></label>
+   <a href="khao-tu.html">Khảo từ vựng</a>
+  </div>
  </div>
 
 <!-- ================= GIÁM SÁT ================= -->
 <section class="view on" id="v-gs">
  <div class="card">
-  <h3>Tình hình học tập trong tháng <span class="pill" id="gsCount"></span></h3>
+  <h3 id="gsTit">Tình hình học tập trong tháng</h3>
+  <div class="gs-so" id="gsSo"></div>
+  <div class="gs-bar">
+   <div class="gs-loc" id="gsLoc" role="group" aria-label="Lọc danh sách"></div>
+   <input type="search" id="gsFind" placeholder="Tìm tên học sinh" aria-label="Tìm tên học sinh" autocomplete="off">
+  </div>
   <div class="tbl-wrap"><table class="list gs" id="gsTable"></table></div>
-  <p class="hint">Bấm vào tên học sinh để mở <b>phiếu báo cáo tháng</b>. Ô cam = cần chú ý: BTVN trung bình dưới 80%, khảo từ đúng dưới 70%, chưa có điểm kiểm tra trong tháng, hoặc 10 ngày chưa đi học.</p>
+  <p class="hint">Bấm vào một em để mở báo cáo khóa của em đó. Nhãn đỏ là chuyện cần chú ý: BTVN trung bình dưới 80%, khảo từ đúng dưới 70%, từ 10 ngày chưa đi học hoặc cả tháng chưa có buổi nào. Nhãn vàng là em chưa có điểm kiểm tra trong tháng.</p>
  </div>
 </section>
 
 <!-- ================= ĐIỂM KIỂM TRA ================= -->
 <section class="view" id="v-kt">
+ <div class="kt-2">
  <div class="card">
   <h3>Nhập điểm kiểm tra cả lớp</h3>
   <div class="row">
-   <div><label class="f">Ngày kiểm tra</label><input type="date" id="cDate"></div>
-   <div style="grid-column:span 2"><label class="f">Tên bài kiểm tra</label><input type="text" id="cName" placeholder="Kiểm tra 2 tuần – Unit 3"></div>
-   <div><label class="f">Thang điểm</label><input type="number" id="cMax" value="10" min="1"></div>
+   <div><label class="f" for="cDate">Ngày kiểm tra</label><input type="date" id="cDate"></div>
+   <div style="grid-column:span 2"><label class="f" for="cName">Tên bài kiểm tra</label><input type="text" id="cName" placeholder="Kiểm tra 2 tuần – Unit 3"></div>
+   <div><label class="f" for="cMax">Thang điểm</label><input type="number" id="cMax" value="10" min="1"></div>
   </div>
   <div class="chips" id="cChips"></div>
-  <p class="hint" style="margin-top:10px">Chọn <b>Khối / lớp</b> ở trên. Gõ điểm từng em (để trống = không làm bài). Mở lại cùng ngày + cùng tên bài là sửa được điểm đã nhập.</p>
+  <p class="hint" style="margin-top:12px">Chọn <b>Khối / lớp</b> ở trên rồi gõ điểm từng em, để trống nếu em không làm bài. Mở lại cùng ngày và cùng tên bài là sửa được điểm đã nhập.</p>
   <div id="cList"></div>
-  <div class="btns"><button class="btn" id="cSave">💾 Lưu điểm cả lớp</button></div>
+  <div class="btns luu-b"><button class="btn" id="cSave">Lưu điểm cả lớp</button></div>
  </div>
  <div class="card"><h3>Các bài kiểm tra trong tháng</h3><div class="tbl-wrap"><table class="list" id="cHist"></table></div></div>
+ </div>
 </section>
 
 <!-- ================= PHIẾU THÁNG ================= -->
@@ -207,41 +300,41 @@ table.gs tr.st:hover td{background:#FFFAF4}
   <div>
    <div class="card">
     <h3>Học sinh</h3>
-    <input type="search" id="pFind" placeholder="🔍 Gõ tên để tìm học sinh…" autocomplete="off" style="margin-bottom:6px">
-    <div class="ks"><select id="pStudent"></select><button class="btn g" id="pNext" type="button">HS tiếp ▶</button></div>
+    <input type="search" id="pFind" placeholder="Gõ tên để tìm học sinh…" autocomplete="off" style="margin-bottom:6px">
+    <div class="ks"><select id="pStudent"></select><button class="btn g" id="pNext" type="button">Em kế tiếp</button></div>
     <label class="f" style="margin-top:8px">Khóa học</label><select id="pKhoa"></select>
-    <p class="hint">Khóa tự tách theo phiếu buổi: buổi số quay về 1 là sang khóa mới. Ô Tháng ở trên không áp cho báo cáo khóa.</p>
+    <p class="hint">Khóa tự tách theo phiếu buổi: buổi số quay về 1 là sang khóa mới.</p>
     <div id="pInfo" class="hint" style="margin-top:8px"></div>
    </div>
    <div class="card">
-    <h3>📝 Điểm kiểm tra trong khóa</h3>
+    <h3>Điểm kiểm tra trong khóa</h3>
     <div id="pChecks"></div>
     <div class="pck pck-add">
-     <div class="pck-h" style="font-weight:700">➕ Nhập thêm điểm</div>
+     <div class="pck-h" style="font-weight:700">Nhập thêm điểm</div>
      <div class="pck-g"><input type="date" id="paDate"><input type="text" id="paName" placeholder="Tên bài (VD Writing task 2)" list="paNames"></div>
      <div class="pck-g"><input type="text" inputmode="decimal" id="paScore" placeholder="Điểm"><input type="text" inputmode="decimal" id="paMax" placeholder="Thang (10)"></div>
      <input type="text" class="pck-n" id="paNote" placeholder="Nhận xét (không bắt buộc)">
      <datalist id="paNames"><option>Kiểm tra giữa khóa</option><option>Kiểm tra cuối khóa</option><option>Writing task 1</option><option>Writing task 2</option><option>Speaking</option><option>Listening</option><option>Reading</option></datalist>
      <button type="button" class="btn g" id="paAdd" style="margin-top:6px;width:100%">Lưu điểm</button>
     </div>
-    <p class="hint" style="margin:6px 0 0">Sửa nhận xét xong bấm ra ngoài là tự lưu. 🗑 xóa dòng điểm bị trùng.</p>
+    <p class="hint" style="margin:6px 0 0">Sửa nhận xét xong bấm ra ngoài là tự lưu. Nút Xóa dùng cho dòng điểm bị trùng.</p>
    </div>
    <div class="card sec4">
     <h3>Nhận xét của cô (cả khóa)</h3>
     <textarea id="pCmt" rows="5" placeholder="Khóa này con đi học đều, hoàn thành tốt BTVN…"></textarea>
     <div class="chips" id="pChips"></div>
-    <div class="btns"><button class="btn" id="pSave">💾 Lưu nhận xét</button></div>
+    <div class="btns"><button class="btn" id="pSave">Lưu nhận xét</button></div>
     <p class="hint">Số buổi, ngày học, % BTVN, số từ thuộc, điểm kiểm tra được <b>tự tổng hợp</b> từ phiếu từng buổi, bài khảo từ và điểm kiểm tra – cô chỉ cần viết nhận xét.</p>
    </div>
   </div>
   <div class="sticky">
-   <div class="card">
+   <div class="card pv-b">
     <h3>Xem trước báo cáo khóa</h3>
     <div id="bcPrevWrap"><div id="bcPrev"></div></div>
     <div class="btns">
-      <button class="btn n" id="bShare">📤 Gửi Zalo (điện thoại)</button>
-      <button class="btn" id="bCopy">📋 Sao chép ảnh + mở nhóm Zalo</button>
-      <button class="btn g" id="bDown">⬇️ Tải ảnh</button>
+      <button class="btn n" id="bShare">Gửi Zalo (điện thoại)</button>
+      <button class="btn" id="bCopy">Sao chép ảnh + mở nhóm Zalo</button>
+      <button class="btn g" id="bDown">Tải ảnh</button>
     </div>
     <p class="hint">Trên điện thoại: bấm <b>Gửi Zalo</b> → chọn Zalo → chọn phụ huynh. Trên máy tính: bấm <b>Sao chép ảnh</b> rồi Ctrl+V vào khung chat Zalo.</p>
    </div>
@@ -255,36 +348,36 @@ table.gs tr.st:hover td{background:#FFFAF4}
   <div>
    <div class="card">
     <h3>Học sinh + tuần</h3>
-    <input type="search" id="wFind" placeholder="🔍 Gõ tên để tìm học sinh…" autocomplete="off" style="margin-bottom:6px">
-    <div class="ks"><select id="wStudent"></select><button class="btn g" id="wNext" type="button">HS tiếp ▶</button></div>
+    <input type="search" id="wFind" placeholder="Gõ tên để tìm học sinh…" autocomplete="off" style="margin-bottom:6px">
+    <div class="ks"><select id="wStudent"></select><button class="btn g" id="wNext" type="button">Em kế tiếp</button></div>
     <label class="f" style="margin-top:8px">Gộp chung với hồ sơ (cùng 1 em học 2 lớp)</label>
     <select id="wLink"></select>
     <label class="f" style="margin-top:8px">Tuần (chọn 1 ngày bất kỳ trong tuần)</label>
-    <div class="ks"><button class="btn g" id="wPrev" type="button">◀ Tuần trước</button><input type="date" id="wDay"><button class="btn g" id="wFwd" type="button">Tuần sau ▶</button></div>
+    <div class="ks ks-t"><button class="btn g" id="wPrev" type="button">Tuần trước</button><input type="date" id="wDay"><button class="btn g" id="wFwd" type="button">Tuần sau</button></div>
     <div id="wInfo" class="hint" style="margin-top:8px"></div>
    </div>
    <div class="card">
-    <h3>🎯 Điểm kiểm tra sát trong tuần</h3>
+    <h3>Điểm kiểm tra sát trong tuần</h3>
     <div class="row"><div><label class="f">Ngày làm bài</label><input type="date" id="wcDate"></div></div>
     <div id="wcList"></div>
-    <div class="btns"><button class="btn" id="wcSave">💾 Lưu điểm</button></div>
+    <div class="btns"><button class="btn" id="wcSave">Lưu điểm</button></div>
     <p class="hint">Mỗi tuần cô ghi điểm từng phần em hay sai (để trống = tuần này không làm). Báo cáo tự so với <b>đầu vào</b> và <b>tuần trước</b>. Điểm cũng hiện trên phiếu tháng.</p>
    </div>
    <div class="card sec4">
     <h3>Nhận xét tuần này</h3>
     <textarea id="wCmt" rows="4" placeholder="Tuần này con tiến bộ ở Part 5…"></textarea>
     <div class="chips" id="wChips"></div>
-    <div class="btns"><button class="btn" id="wSave">💾 Lưu nhận xét</button></div>
+    <div class="btns"><button class="btn" id="wSave">Lưu nhận xét</button></div>
    </div>
   </div>
   <div class="sticky">
-   <div class="card">
+   <div class="card pv-b">
     <h3>Xem trước báo cáo tuần</h3>
     <div id="bwPrevWrap"><div id="bwPrev"></div></div>
     <div class="btns">
-      <button class="btn n" id="wShare">📤 Gửi Zalo (điện thoại)</button>
-      <button class="btn" id="wCopy">📋 Sao chép ảnh + mở nhóm Zalo</button>
-      <button class="btn g" id="wDown">⬇️ Tải ảnh</button>
+      <button class="btn n" id="wShare">Gửi Zalo (điện thoại)</button>
+      <button class="btn" id="wCopy">Sao chép ảnh + mở nhóm Zalo</button>
+      <button class="btn g" id="wDown">Tải ảnh</button>
     </div>
     <p class="hint">Lộ trình, ngày thi và buổi tuần sau lấy từ tab Lộ trình trên máy này.</p>
    </div>
@@ -295,8 +388,8 @@ table.gs tr.st:hover td{background:#FFFAF4}
 
 <div id="bcExport"></div><div id="bwExport"></div>
 <div class="toast" id="toast"></div>
-<script src="sync.js?v=202611281600"></script>
+<script src="sync.js?v=202612292000"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="bao-cao.js?v=202611191400"></script>
+<script src="bao-cao.js?v=202612301000"></script>
 </body>
 </html>

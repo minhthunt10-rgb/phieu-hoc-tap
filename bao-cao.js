@@ -84,39 +84,64 @@ const listed=()=>active().filter(inCls).sort(byKhoi);
 
 /* ---------- Tabs ---------- */
 let tab='gs';
-$$('nav.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.v;
-  $$('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));renderAll();});
+function hienTab(){$$('.bc-tab button').forEach(x=>{const o=x.dataset.v===tab;x.classList.toggle('on',o);o?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');});
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
+  $('#gMonBox').hidden=tab==='pt'||tab==='tw';} // báo cáo khóa / tuần chọn thời gian riêng
+$$('.bc-tab button').forEach(b=>b.onclick=()=>{tab=b.dataset.v;hienTab();renderAll();});
 function renderAll(){fillCls();if(tab==='gs')renderGS();if(tab==='kt')renderKT();if(tab==='pt')renderPT();if(tab==='tw')renderTW();}
 // đổi tháng: nhận xét đang gõ dở được lưu vào tháng cũ trước
 let lastMon='';
 $('#gMonth').onchange=()=>{if(cmtDirty&&lastMon){const m=$('#gMonth').value;$('#gMonth').value=lastMon;saveCmt(true);$('#gMonth').value=m;}
   lastMon=month();cmtDirty=false;renderAll();};
-$('#gCls').onchange=renderAll;
+// đổi lớp / bấm em khác: nhận xét đang gõ dở phải lưu cho đúng em cũ trước
+const luuDo=()=>{if(cmtDirty)saveCmt(true);if(wDirty)saveW(true);};
+$('#gCls').onchange=()=>{luuDo();renderAll();};
 
 /* ---------- 1. Giám sát ---------- */
+const lopTx=s=>s.cls?(/^\d/.test(s.cls)?'Lớp '+s.cls:s.cls):'';
+// nhận xét lưu theo khóa (từ 2026-11-19): lấy khóa gần nhất có chạy trong tháng đang xem
+const cmtThang=(s,mon)=>{const k=khoas(s).filter(k=>k.a<=mon+'-31'&&k.b>=mon+'-01').pop(),r=k&&db.reports.find(x=>x.id===s.id+'_K'+k.a);return !!(r&&r.cmt);};
+/* Nhãn từng em: đỏ = chuyện học cần chú ý, vàng (viec) = việc còn thiếu của trung tâm */
+const LOC=[['','Tất cả'],['chu','Cần chú ý'],['bt','BTVN thấp'],['tu','Khảo từ yếu'],['lau','Lâu chưa học'],['kb','Chưa có buổi'],['kt','Chưa có điểm KT']];
+let gsLoc='';
+function gsNhan(m,cur){const f=[];
+  if(m.hwAvg!=null&&m.hwAvg<80)f.push(['bt','BTVN thấp']);
+  if(m.asked&&m.words/m.asked<.7)f.push(['tu','Khảo từ yếu']);
+  if(cur&&m.days.length){const n=Math.round((new Date(today())-new Date(m.days[m.days.length-1]))/864e5);if(n>=10)f.push(['lau',n+' ngày chưa học']);}
+  if(!m.sess.length)f.push(['kb','Chưa có buổi nào']);
+  if(m.sess.length&&!m.checks.length)f.push(['kt','Chưa có điểm KT']);
+  return f;}
 function renderGS(){
-  const mon=month(),list=listed(),cur=mon===today().slice(0,7);
-  let warnN=0;
-  const rows=list.map((s,i)=>{const m=summary(s,mon),f=[];
-    if(m.hwAvg!=null&&m.hwAvg<80)f.push('BTVN thấp');
-    if(m.asked&&m.words/m.asked<.7)f.push('Khảo từ yếu');
-    if(m.sess.length&&!m.checks.length)f.push('Chưa có điểm KT');
-    if(cur&&m.days.length){const last=new Date(m.days[m.days.length-1]);if((Date.now()-last)/864e5>10)f.push('10 ngày chưa học');}
-    if(!m.sess.length)f.push('Chưa có buổi nào');
-    if(f.length)warnN++;
-    const ck=m.checks[m.checks.length-1];
-    return `<tr class="st" data-id="${s.id}"><td>${i+1}</td><td><b>${esc(s.name)}</b><div class="hint">${esc(s.cls)}</div>${f.map(x=>`<span class="flag">${x}</span>`).join('')}</td>
-      <td class="num"><b>${m.nCa}</b>/${m.total}</td>
-      <td class="num ${m.hwAvg!=null&&m.hwAvg<80?'warn':''}">${m.hwAvg==null?'—':m.hwAvg+'%'}</td>
-      <td class="num ${m.asked&&m.words/m.asked<.7?'warn':''}">${m.asked?`${m.words}/${m.asked}<div class="hint">${tbTu(m)}</div>`:'—'}</td>
-      <td class="num">${ck?`${esc(ck.score)}/${esc(ck.max)}`:'—'}${m.checks.length>1?`<div class="hint">${m.checks.length} bài</div>`:''}</td>
-      <td class="num">${m.cmt?'<span class="good">✓</span>':'—'}</td></tr>`;}).join('');
-  $('#gsCount').textContent=`${list.length} HS · ${warnN} em cần chú ý`;
-  $('#gsTable').innerHTML='<tr><th>#</th><th>Học sinh</th><th class="num">Đã học</th><th class="num">BTVN TB</th><th class="num">Từ thuộc</th><th class="num">Điểm KT gần nhất</th><th class="num">Nhận xét</th></tr>'
-    +(rows||'<tr><td colspan="7" class="hint">Chưa có học sinh (đợi đồng bộ từ Sheet chung, hoặc thêm HS ở trang Phiếu học tập).</td></tr>');
-  $$('#gsTable tr.st').forEach(tr=>tr.onclick=()=>{ptSid=tr.dataset.id;$('#pFind').value='';$('nav.tabs button[data-v=pt]').click();});
+  const mon=month(),cur=mon===today().slice(0,7),q=boDau($('#gsFind').value);
+  const all=listed().map(s=>{const m=summary(s,mon),f=gsNhan(m,cur);return {s,m,f,co:k=>!k||(k==='chu'?f.some(x=>x[0]!=='kt'):f.some(x=>x[0]===k))};});
+  const dem=k=>all.filter(x=>x.co(k)).length;
+  if(gsLoc&&!dem(gsLoc))gsLoc='';
+  // 4 ô số tổng
+  const hoc=all.filter(x=>x.m.sess.length),bt=all.filter(x=>x.m.hwAvg!=null),w=all.reduce((a,x)=>a+x.m.words,0),as=all.reduce((a,x)=>a+x.m.asked,0),kt=hoc.length-dem('kt');
+  const o=(t,b,n)=>`<div><span>${t}</span><b>${b}</b><small>${n}</small></div>`;
+  $('#gsTit').textContent=`Tình hình học tập tháng ${+mon.slice(5)}/${mon.slice(0,4)}`;
+  $('#gsSo').innerHTML=o('Có đi học',`${hoc.length}/${all.length} em`,`${hoc.reduce((a,x)=>a+x.m.nCa,0)} buổi trong tháng`)
+    +o('BTVN trung bình',bt.length?Math.round(bt.reduce((a,x)=>a+x.m.hwAvg,0)/bt.length)+'%':'—',bt.length?`${dem('bt')} em dưới 80%`:'Chưa có BTVN')
+    +o('Từ vựng thuộc',as?Math.round(w/as*100)+'%':'—',as?`${dem('tu')} em dưới 70%`:'Chưa khảo từ')
+    +o('Có điểm kiểm tra',`${kt}/${hoc.length} em`,!hoc.length?'Chưa có buổi học':dem('kt')?`còn ${dem('kt')} em chưa có điểm`:'đã đủ điểm');
+  $('#gsLoc').innerHTML=LOC.filter(([k])=>!k||dem(k)).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===gsLoc}">${t}<em>${dem(k)}</em></button>`).join('');
+  // bảng, chia theo khối
+  const list=all.filter(x=>x.co(gsLoc)&&(!q||khop(x.s,q)));let g=null;
+  const rows=list.map(({s,m,f})=>{const k=khoi(s),n=list.filter(x=>khoi(x.s)===k).length,ck=m.checks[m.checks.length-1],yeu=m.asked&&m.words/m.asked<.7,
+      dau=k!==g?`<tr><td colspan="7" class="khoi-h">${k<99?'Khối '+k:'Chưa ghi lớp'}<span>${n} em</span></td></tr>`:'';g=k;
+    return dau+`<tr class="st" data-id="${s.id}"><td><button type="button" class="gs-ten">${esc(s.name)}</button>${/^(khối\s*|lớp\s*)?\d*$/i.test(String(s.cls||'').trim())?'':`<small>${esc(lopTx(s))}</small>`}</td>
+      <td class="num" data-l="Buổi học"><b>${m.nCa}</b> <small>/ khóa ${m.total}</small></td>
+      <td class="num ${m.hwAvg!=null&&m.hwAvg<80?'warn':''}" data-l="BTVN">${m.hwAvg==null?'—':m.hwAvg+'%'}</td>
+      <td class="num ${yeu?'warn':''}" data-l="Từ thuộc">${m.asked?`${Math.round(m.words/m.asked*100)}% <small>(${m.words}/${m.asked})</small>`:'—'}</td>
+      <td class="num" data-l="Điểm KT">${ck?`${esc(String(ck.score).replace('.',','))}/${esc(ck.max)}`:'—'}${m.checks.length>1?` <small>(${m.checks.length} bài)</small>`:''}</td>
+      <td class="num" data-l="Nhận xét khóa">${m.cmt||cmtThang(s,mon)?'<span class="good">Đã ghi</span>':'—'}</td>
+      <td class="ct">${f.map(([k,t])=>`<span class="flag${k==='kt'?' viec':''}">${t}</span>`).join('')}</td></tr>`;}).join('');
+  $('#gsTable').innerHTML='<tr class="h"><th>Học sinh</th><th class="num">Buổi học</th><th class="num">BTVN</th><th class="num">Từ thuộc</th><th class="num">Điểm KT gần nhất</th><th class="num">Nhận xét khóa</th><th class="ct">Cần chú ý</th></tr>'
+    +(rows||`<tr><td colspan="7" class="gs-0">${all.length?'Không có em nào khớp. Thử xóa chữ trong ô tìm hoặc bấm Tất cả.':'Chưa có học sinh. Đợi đồng bộ xong, hoặc thêm học sinh ở mục Học sinh.'}</td></tr>`);
 }
+$('#gsFind').addEventListener('input',renderGS);
+$('#gsLoc').onclick=e=>{const b=e.target.closest('button');if(!b)return;gsLoc=b.dataset.k;renderGS();const n=$(`#gsLoc [data-k="${gsLoc}"]`);if(n)n.focus({preventScroll:true});};
+$('#gsTable').onclick=e=>{const tr=e.target.closest('tr.st');if(!tr)return;luuDo();ptSid=tr.dataset.id;ptK=null;$('#pFind').value='';$('.bc-tab button[data-v=pt]').click();scrollTo({top:0});};
 
 /* ---------- 2. Điểm kiểm tra ---------- */
 const C_CHIPS=['Kiểm tra 2 tuần – Unit …','Kiểm tra tháng','Kiểm tra 15 phút','Kiểm tra giữa kỳ','Kiểm tra cuối kỳ','Thi thử'];
@@ -129,15 +154,15 @@ function renderKT(){
   const list=listed();
   $('#cList').innerHTML=list.length?'<div class="kt-row hint"><span>Học sinh</span><span>Điểm</span><span>Nhận xét (nếu có)</span></div>'+list.map(s=>{const c=sameCheck(s.id);
     return `<div class="kt-row" data-id="${s.id}"><b>${esc(s.name)} <span class="hint">${esc(s.cls)}</span></b>
-      <input type="number" step="0.25" min="0" class="sc" value="${c?esc(c.score):''}" inputmode="decimal">
-      <input type="text" class="nt" value="${c?esc(c.note||''):''}"></div>`;}).join(''):'<p class="hint">Chưa có học sinh ở lớp này.</p>';
+      <input type="number" step="0.25" min="0" class="sc" value="${c?esc(c.score):''}" inputmode="decimal" aria-label="Điểm của ${esc(s.name)}">
+      <input type="text" class="nt" placeholder="Nhận xét" aria-label="Nhận xét cho ${esc(s.name)}" value="${c?esc(c.note||''):''}"></div>`;}).join(''):'<p class="hint">Chưa có học sinh ở lớp này.</p>';
   const ins=$$('#cList .sc');ins.forEach((inp,i)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(ins[i+1]||$('#cSave')).focus();}}));
   const mon=month(), grp={};
   db.checks.filter(x=>String(x.date).startsWith(mon)&&stu(x.studentId)&&inCls(stu(x.studentId))).forEach(x=>{const k=x.date+'|'+x.name;(grp[k]=grp[k]||[]).push(x);});
   const keys=Object.keys(grp).sort().reverse();
   $('#cHist').innerHTML=keys.length?'<tr><th>Ngày</th><th>Bài kiểm tra</th><th>Số HS</th><th>Điểm TB</th><th></th></tr>'+keys.map(k=>{const g=grp[k],[d,m]=dmy(g[0].date);
     const avg=(g.reduce((a,x)=>a+(+x.score/(+x.max||10))*10,0)/g.length).toFixed(1);
-    return `<tr><td>${d}/${m}</td><td>${esc(g[0].name)}</td><td>${g.length}</td><td>${avg}/10</td><td><button class="btn g" data-k="${esc(k)}" style="padding:5px 9px">Mở</button></td></tr>`;}).join('')
+    return `<tr><td>${d}/${m}</td><td>${esc(g[0].name)}</td><td>${g.length}</td><td>${avg}/10</td><td><button class="btn g sm" data-k="${esc(k)}">Mở</button></td></tr>`;}).join('')
     :'<tr><td class="hint">Chưa có bài kiểm tra nào trong tháng.</td></tr>';
   $$('#cHist button').forEach(b=>b.onclick=()=>{const g=grp[b.dataset.k][0];$('#cDate').value=g.date;$('#cName').value=g.name;$('#cMax').value=g.max||10;renderKT();window.scrollTo({top:0,behavior:'smooth'});});
 }
@@ -191,7 +216,7 @@ function fillK(){
   $('#pKhoa').innerHTML=K.length?K.slice().reverse().map(k=>`<option value="${k.a}">Khóa ${k.i}: ${dmS(k.a)} – ${k.b==='9999-12-31'?'nay':dmS(k.b)}</option>`).join(''):'<option value="">(Chưa có phiếu buổi nào)</option>';
   const c=curK();ptK=c?c.a:null;if(c)$('#pKhoa').value=c.a;
 }
-$('#pFind').addEventListener('input',()=>{fillPT();loadCmt();drawPT();});
+$('#pFind').addEventListener('input',()=>{if(cmtDirty)saveCmt(true);fillPT();loadCmt();drawPT();});
 // sang HS khác: nhận xét đang gõ dở của HS trước được lưu luôn
 $('#pStudent').onchange=()=>{if(cmtDirty)saveCmt(true);ptSid=$('#pStudent').value;ptK=null;fillK();loadCmt();drawPT();};
 $('#pKhoa').onchange=()=>{if(cmtDirty)saveCmt(true);ptK=$('#pKhoa').value;loadCmt();drawPT();};
@@ -270,9 +295,9 @@ function drawPChecks(M){
   const box=$('#pChecks');if(!box)return;const cs=M?M.checks:[];
   const k=curK(),dd=$('#paDate');if(dd&&k){dd.min=k.a;dd.max=k.b==='9999-12-31'?'':k.b;if(!dd.value||dd.value<k.a||(dd.max&&dd.value>dd.max))dd.value=dd.max&&today()>dd.max?dd.max:(today()<k.a?k.a:today());}
   if(!cs.length){box.innerHTML='<p class="hint" style="margin:0">Khóa này chưa có điểm kiểm tra.</p>';return;}
-  const SRC={c:'trang Báo cáo',kt:'phiếu (thẻ kiểm tra cũ)',sc:'phiếu – ô ✍️ Nhập điểm'};
+  const SRC={c:'trang Báo cáo',kt:'phiếu (thẻ kiểm tra cũ)',sc:'phiếu, ô Nhập điểm'};
   box.innerHTML=cs.map((c,i)=>`<div class="pck"><div class="pck-h"><b>${dmS(c.date)}</b> · ${esc(c.name)}: <b class="pck-s">${esc(String(c.score).replace('.',','))}/${esc(String(isNaN(+c.max)?c.max:+c.max).replace('.',','))}</b>
-    <button type="button" class="pck-del" data-i="${i}" title="Xóa dòng điểm này">🗑</button></div>
+    <button type="button" class="pck-del" data-i="${i}" title="Xóa dòng điểm này">Xóa</button></div>
     <input type="text" class="pck-n" data-i="${i}" value="${esc(c.note||'')}" placeholder="Nhận xét (không in trên phiếu)">
     <div class="hint pck-src">Nguồn: ${SRC[c.src]||''}</div></div>`).join('');
   const save=c=>{if(c.src==='c')SYNC.touch('checks',c.ref);else SYNC.touch('sessions',c.ref);persist();};
@@ -295,9 +320,11 @@ $('#paAdd').onclick=()=>{
   ['paName','paScore','paMax','paNote'].forEach(i=>$('#'+i).value='');
   toast('Đã lưu điểm');drawPT();
 };
+// máy tính: phiếu xem trước hiện trọn ngay từ đầu trang, giống trang Nhập phiếu
+function dinhPv(wrap){const t=Math.round(wrap.closest('.grid2').getBoundingClientRect().top+scrollY);document.documentElement.style.setProperty('--pvt',t+'px');return t;}
 function fitPrev(){const wrap=$('#bcPrevWrap'),el=$('#bcPrev');wrap.style.width='';const w=wrap.clientWidth;if(!w)return;
   const sh=el.firstElementChild?el.firstElementChild.offsetHeight:0;let k=w/630;
-  if(innerWidth>900&&sh){const card=wrap.closest('.card'),other=card.offsetHeight-wrap.offsetHeight;k=Math.max(.45,Math.min(k,(innerHeight-76-12-other)/sh));wrap.style.width=630*k+'px';}
+  if(innerWidth>900&&sh){const card=wrap.closest('.card'),other=card.offsetHeight-wrap.offsetHeight;k=Math.max(.45,Math.min(k,(innerHeight-dinhPv(wrap)-10-other)/sh));wrap.style.width=630*k+'px';}
   el.style.transform=`scale(${k})`;wrap.style.height=sh*k+'px';}
 addEventListener('resize',fitPrev);
 
@@ -384,7 +411,7 @@ function fillTW(){
   const q=boDau($('#wFind').value),all=listed(),found=q?all.filter(s=>khop(s,q)):all;
   // em có lộ trình luyện thi lên đầu danh sách
   const P=LICH().plans||{},thi=s=>P[s.id]&&P[s.id].thi?0:1;found.sort((x,y)=>thi(x)-thi(y));
-  $('#wStudent').innerHTML=found.length?found.map(s=>`<option value="${s.id}">${thi(s)?'':'🎯 '}${esc(s.name)}${s.cls?' – '+esc(s.cls):''}</option>`).join(''):'<option value="">(Không có học sinh)</option>';
+  $('#wStudent').innerHTML=found.length?found.map(s=>`<option value="${s.id}">${esc(s.name)}${s.cls?' – '+esc(s.cls):''}${thi(s)?'':' (luyện thi)'}</option>`).join(''):'<option value="">(Không có học sinh)</option>';
   if(!found.some(s=>s.id===twSid))twSid=found.length?found[0].id:'';
   if(twSid)$('#wStudent').value=twSid;
   const s=stu(twSid),others=active().filter(x=>x.id!==twSid);
@@ -482,7 +509,7 @@ function drawTW(){
 }
 function fitPrevW(){const wrap=$('#bwPrevWrap'),el=$('#bwPrev');wrap.style.width='';const w=wrap.clientWidth;if(!w)return;
   const sh=el.firstElementChild?el.firstElementChild.offsetHeight:0;let k=w/630;
-  if(innerWidth>900&&sh){const card=wrap.closest('.card'),other=card.offsetHeight-wrap.offsetHeight;k=Math.max(.45,Math.min(k,(innerHeight-76-12-other)/sh));wrap.style.width=630*k+'px';}
+  if(innerWidth>900&&sh){const card=wrap.closest('.card'),other=card.offsetHeight-wrap.offsetHeight;k=Math.max(.45,Math.min(k,(innerHeight-dinhPv(wrap)-10-other)/sh));wrap.style.width=630*k+'px';}
   el.style.transform=`scale(${k})`;wrap.style.height=sh*k+'px';}
 addEventListener('resize',()=>{if(tab==='tw')fitPrevW();});
 const wPng=()=>{const s=stu(twSid);return `BaoCaoTuan_${fileSafe(s?s.name:'HS')}_${twMon()}.png`;};
@@ -509,7 +536,15 @@ const SYNC=createSync({app:'bao-cao',cols:['students','sessions','tests','checks
 $('#appLogo').src=window.LOGO||'';
 $('#gMonth').value=lastMon=today().slice(0,7);
 // mở thẳng báo cáo tuần từ tab Lộ trình: bao-cao.html#tw=<mã HS>
-{const m=location.hash.match(/^#tw(?:=(.+))?/);if(m){if(m[1])twSid=decodeURIComponent(m[1]);tab='tw';
-  $$('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='tw'));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-tw'));}}
+{const m=location.hash.match(/^#tw(?:=(.+))?/);if(m){if(m[1])twSid=decodeURIComponent(m[1]);tab='tw';}}
+hienTab();
 renderAll();
 document.fonts&&document.fonts.ready.then(()=>{if(tab==='pt')drawPT();});
+
+/* ---------- Tài khoản đang đăng nhập trên đầu trang (giống trang Phiếu học tập) ---------- */
+{let a=null;try{a=JSON.parse(localStorage.getItem('gwe-tg')||'null');}catch(e){}
+ if(a){const w=document.createElement('div'),t=esc(a.ten||a.user);w.className='tg-who';
+  w.innerHTML=`<span class="nm" title="${t}">👤 ${t}</span>`+(a.role==='co'?' <span class="rl">(Cô)</span> <button type="button" id="tgOut">Đăng xuất</button>':'');
+  $('header.app').insertBefore(w,$('header.app .sync-btn'));
+  const o=$('#tgOut');if(o)o.onclick=async()=>{if(!confirm('Đăng xuất tài khoản trên máy này?'))return;luuDo();await SYNC.now();
+   ['gwe-lt-khoa','gwe-tg','gwe-sync-code'].forEach(k=>localStorage.removeItem(k));location.href='tro-giang.html';};}}
