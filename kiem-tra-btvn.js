@@ -5,9 +5,9 @@
    Máy chủ chưa cập nhật → dùng tạm pull/push, khi đó chỉ tìm được các em đã giao cho trợ giảng. */
 (() => {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ACC = (() => { try { return JSON.parse(localStorage.getItem('gwe-tg') || 'null'); } catch (e) { return null; } })();
+const ACC = window.KT_ACC; // đăng nhập riêng gwe-kt / gwe-kt-code (kiem-tra-btvn.html), tách khỏi trang ghi phiếu từ 29/12/2026
 const vaoLai = het => location.replace('tro-giang.html?' + (het ? 'het=1&' : '') + 've=kiem-tra-btvn.html');
-if (!ACC || !localStorage.getItem('gwe-sync-code')) { vaoLai(); return; }
+if (!ACC || !localStorage.getItem(KT_KEYS[1])) { vaoLai(); return; }
 $('#ai').textContent = ACC.ten || ACC.user;
 const homNay = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
 const dm = s => String(s || '').split('-').reverse().slice(0, 2).join('/');
@@ -35,9 +35,9 @@ function taiKho() {
   return khoCho || (khoCho = syncCall({ action: 'pull' }).then(p => { if (p.ok) { kho = p.data || {}; khoLuc = Date.now(); } return p; }).finally(() => { khoCho = null; }));
 }
 async function goi(d) {
-  if (!banCu) { const r = await syncCall(d); if (!cu(r)) { if (!r.ok && r.code === 'badcode') { ['gwe-tg', 'gwe-sync-code'].forEach(k => localStorage.removeItem(k)); vaoLai(1); } return r; } banCu = true; }
+  if (!banCu) { const r = await syncCall(d); if (!cu(r)) { if (!r.ok && r.code === 'badcode') { KT_KEYS.forEach(k => localStorage.removeItem(k)); vaoLai(1); } return r; } banCu = true; }
   if (d.action === 'ktTim') { const p = await taiKho(); if (p.ok) return { ok: true, tam: true, ...loc(kho, d.q, homNay()) };
-    if (p.code === 'badcode') { ['gwe-tg', 'gwe-sync-code'].forEach(k => localStorage.removeItem(k)); vaoLai(1); } return p; }
+    if (p.code === 'badcode') { KT_KEYS.forEach(k => localStorage.removeItem(k)); vaoLai(1); } return p; }
   khoLuc = 0; // lưu xong thì lần tìm sau lấy dữ liệu mới
   return syncCall({ action: 'push', items: { reports: [{ id: d.id + '_B' + homNay(), studentId: d.id, month: 'B' + homNay(), cmt: '', kt: { ...d.kt, tg: ACC.ten || ACC.user, luc: Date.now() }, updated: Date.now() }] } });
 }
@@ -129,7 +129,7 @@ $('#q').oninput = () => { clearTimeout(hen); luot++; hen = setTimeout(tim, banCu
 $('#q').onkeydown = e => { if (e.key === 'ArrowDown') { const b = $('#chon button'); if (b) { e.preventDefault(); b.focus(); } } };
 $('#chon').onkeydown = e => { const t = e.key === 'ArrowDown' ? 'nextElementSibling' : e.key === 'ArrowUp' ? 'previousElementSibling' : ''; if (!t) return; e.preventDefault(); (document.activeElement[t] || (t[0] === 'p' ? $('#q') : document.activeElement)).focus(); };
 goi({ action: 'ktTim', q: '' }).catch(() => {}); // vừa mở trang đã kết nối sẵn, gõ tên là có ngay
-$('#ra').onclick = () => { if (!confirm('Đăng xuất tài khoản trên máy này?')) return; const tg = ACC.role !== 'co';
-  ['gwe-tg', 'gwe-sync-code', ...(tg ? ['gwe-phieu-hoc-tap-v1', 'gwe-sync-del-phieu', 'gwe-sync-known-phieu'] : [])].forEach(k => localStorage.removeItem(k)); vaoLai(); };
+$('#ra').onclick = () => { if (!confirm('Đăng xuất tài khoản trên máy này?')) return;
+  KT_KEYS.forEach(k => localStorage.removeItem(k)); vaoLai(); };
 $('#q').focus();
 })();

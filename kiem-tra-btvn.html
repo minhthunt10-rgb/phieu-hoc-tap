@@ -57,7 +57,11 @@ textarea{min-height:78px;resize:vertical}
  <section id="the" hidden></section>
  <section id="xong" hidden><b class="t">Đã gửi hôm nay</b><ul></ul></section>
 </main>
-<script src="sync.js?v=202612281800"></script>
-<script src="kiem-tra-btvn.js?v=202612291600"></script>
+<script>/* Trang này đăng nhập riêng (mật khẩu kiểm tra bài), không chung với trang ghi phiếu. Máy đang đăng nhập tài khoản Cô thì vào thẳng. */
+(()=>{const doc=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};let a=doc('gwe-kt'),k=['gwe-kt','gwe-kt-code'];
+if(!a||!localStorage.getItem(k[1])){const c=doc('gwe-tg');if(c&&c.role==='co'){a=c;k=['gwe-tg','gwe-sync-code'];}}
+window.KT_ACC=a;window.KT_KEYS=k;window.SYNC_CODE_KEY=k[1];})();</script>
+<script src="sync.js?v=202612292000"></script>
+<script src="kiem-tra-btvn.js?v=202612292000"></script>
 </body>
 </html>

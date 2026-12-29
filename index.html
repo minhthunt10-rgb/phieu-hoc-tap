@@ -370,11 +370,12 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
   <div class="btns" style="align-items:center"><input type="text" id="tgLink" readonly style="flex:1 1 300px;width:auto"><button class="btn g" id="tgCopyLink">📋 Sao chép link</button></div>
   <label class="f" for="tbLink">Link kiểm tra bài về nhà cho trợ giảng</label>
   <div class="btns" style="align-items:center;margin-top:0"><input type="text" id="tbLink" readonly style="flex:1 1 300px;width:auto"><button class="btn g" id="tbCopy">Sao chép link</button></div>
-  <p class="hint">Trợ giảng đăng nhập, gõ tên một em, tích bài em đã làm rồi lưu. Kết quả tự vào phần 1 của phiếu trên máy Ms trong khoảng một phút.</p>
+  <p class="hint">Trợ giảng đăng nhập bằng <b>mật khẩu kiểm tra bài</b>, gõ tên một em, tích bài em đã làm rồi lưu. Kết quả tự vào phần 1 của phiếu trên máy Ms trong khoảng một phút.</p>
   <div class="row" style="margin-top:10px">
    <div><label class="f">Tên trợ giảng (hiện trên web)</label><input type="text" id="tgTen" placeholder="VD: Cô Lan"></div>
    <div><label class="f">Tên đăng nhập (không dấu)</label><input type="text" id="tgUser" placeholder="VD: lan" autocomplete="off"></div>
-   <div><label class="f">Mật khẩu <button type="button" class="btn g" id="tgGen" style="padding:1px 8px;font-size:12px">Tạo</button></label><input type="text" id="tgPw" placeholder="ít nhất 6 ký tự" autocomplete="off"></div>
+   <div><label class="f">Mật khẩu ghi phiếu <button type="button" class="btn g" id="tgGen" style="padding:1px 8px;font-size:12px">Tạo</button></label><input type="text" id="tgPw" placeholder="ít nhất 6 ký tự" autocomplete="off"></div>
+   <div id="tgKtBox"><label class="f">Mật khẩu kiểm tra bài <button type="button" class="btn g" id="tgGenKt" style="padding:1px 8px;font-size:12px">Tạo</button></label><input type="text" id="tgPwKt" placeholder="khác mật khẩu ghi phiếu" autocomplete="off"></div>
    <div><label class="f">Quyền</label><select id="tgRole"><option value="tg">Trợ giảng (3 mục)</option><option value="co">Cô (quản lý – đầy đủ)</option></select></div>
   </div>
   <div class="btns"><button class="btn" id="tgSave">➕ Tạo / cập nhật tài khoản</button></div>
@@ -414,7 +415,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <script src="lo-trinh-khoa.js?v=202612290600"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
 <script src="lo-trinh-tuy-chinh.js?v=202612290600"></script>
-<script src="sync.js?v=202611281600"></script>
+<script src="sync.js?v=202612292000"></script>
 <script src="lo-trinh-tien-do.js?v=202612290800"></script>
 <script src="nhap-nhanh.js?v=202612291600"></script>
 <script src="menu.js?v=202612290900"></script>
@@ -2129,39 +2130,46 @@ if(window.ACC){
 
 /* ---------- Cô: quản lý tài khoản trợ giảng (Sao lưu & cài đặt) ---------- */
 const TG_LINK=new URL('tro-giang.html',location.href).href.replace(/[?#].*$/,'');
-let tgItems=[];
+let tgItems=[],tgCoKt=false; // tgCoKt: máy chủ đã có mật khẩu kiểm tra bài riêng
 window.tgLoad=async()=>{if(window.TG_MODE)return;
   $('#tgLink').value=TG_LINK;const tb=$('#tgTable'),msg=$('#tgMsg');
   if(SYNC_URL&&!localStorage.getItem('gwe-sync-code')){msg.textContent='Máy này chưa đăng nhập nên chưa quản lý được tài khoản.';tb.innerHTML='';return;}
   msg.textContent='Đang tải danh sách…';
   try{const r=await syncCall({action:'tgList'});
     if(!r.ok){msg.innerHTML=r.code==='badcode'?'Sai mã nhóm.':'⚠️ Máy chủ chưa có chức năng này – cô cần <b>cập nhật Apps Script</b> (dán file quan-ly-hs.gs mới → Triển khai → Quản lý triển khai → ✏️ → Phiên bản mới).';tb.innerHTML='';return;}
-    tgItems=r.items||[];const hasCo=tgItems.some(a=>a.role==='co'&&a.on);
+    tgItems=r.items||[];tgCoKt=!!r.coKt;const hasCo=tgItems.some(a=>a.role==='co'&&a.on);
     msg.innerHTML=hasCo?'🔒 Đã bật đăng nhập bằng tài khoản – mã nhóm không còn dùng để vào trang.'
       :'🔓 Chưa có tài khoản <b>Cô (quản lý)</b> → máy nào có mã nhóm vẫn vào được. Tạo tài khoản Cô cho mình để chặn các máy cũ.';
+    if(!tgCoKt)msg.innerHTML+='<br>⚠️ Muốn đặt <b>mật khẩu kiểm tra bài</b> riêng, Ms cần dán file quan-ly-hs.gs mới vào Apps Script rồi triển khai Phiên bản mới.';
     tb.innerHTML=tgItems.length?'<tr><th>Tên</th><th>Đăng nhập</th><th>Quyền</th><th>Trạng thái</th><th></th></tr>'+tgItems.map(a=>`<tr><td><b>${esc(a.ten)}</b></td><td>${esc(a.user)}</td>
       <td>${a.role==='co'?'<b style="color:#B4501C">Cô (quản lý)</b><div class="hint">tất cả HS</div>':`Trợ giảng<div><button class="btn" data-tg="hs" data-u="${esc(a.user)}" style="padding:3px 9px;font-size:13px;margin-top:4px">👩‍🎓 Học sinh phụ trách (${(a.hs||[]).filter(id=>stu(id)).length})</button></div>
-        <div class="hint">${(a.hs||[]).map(id=>stu(id)).filter(Boolean).map(s=>esc(s.name)).join(', ')||'chưa giao em nào'}</div>`}</td>
+        <div class="hint">${(a.hs||[]).map(id=>stu(id)).filter(Boolean).map(s=>esc(s.name)).join(', ')||'chưa giao em nào'}</div>${tgCoKt?`<div class="hint">${a.kt?'✓ Đã có mật khẩu kiểm tra bài riêng':'<b style="color:#B4501C">Chưa tách: trang kiểm tra bài đang dùng chung mật khẩu ghi phiếu</b>'}</div>`:''}`}</td>
       <td>${a.on?'<span style="color:#2E7D32">● Đang dùng</span>':'<span style="color:#999">○ Đã tắt</span>'}</td>
-      <td style="white-space:nowrap"><button class="btn g" data-tg="pw" data-u="${esc(a.user)}" style="padding:5px 9px">🔑 Đổi mật khẩu</button>
+      <td style="white-space:nowrap"><button class="btn g" data-tg="pw" data-u="${esc(a.user)}" style="padding:5px 9px">🔑 ${a.role==='co'?'Đổi mật khẩu':'MK ghi phiếu'}</button>
+      ${a.role!=='co'&&tgCoKt?`<button class="btn g" data-tg="kt" data-u="${esc(a.user)}" style="padding:5px 9px">🔑 MK kiểm tra bài</button>`:''}
       <button class="btn g" data-tg="on" data-u="${esc(a.user)}" style="padding:5px 9px">${a.on?'⏸ Tắt':'▶ Bật'}</button>
       <button class="btn g" data-tg="del" data-u="${esc(a.user)}" style="padding:5px 9px;color:#C62828">🗑 Xoá</button></td></tr>`).join(''):'';
   }catch(e){msg.textContent='⚠️ Chưa nối được máy chủ (mất mạng?)';}};
 const tgGenPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(x=>s+=a[x%a.length]);return s;};
-$('#tgGen').onclick=()=>{$('#tgPw').value=tgGenPw();};
+$('#tgGen').onclick=()=>{$('#tgPw').value=tgGenPw();};$('#tgGenKt').onclick=()=>{$('#tgPwKt').value=tgGenPw();};
+const tgKtBox=()=>{$('#tgKtBox').style.display=$('#tgRole').value==='co'?'none':'';};$('#tgRole').onchange=tgKtBox; // tài khoản Cô chỉ có một mật khẩu
 {const L=new URL('kiem-tra-btvn.html',TG_LINK).href;$('#tbLink').value=L;$('#tbCopy').onclick=()=>{navigator.clipboard.writeText(L).then(()=>toast('Đã sao chép link kiểm tra bài về nhà'),()=>{$('#tbLink').select();});};}
 $('#tgCopyLink').onclick=()=>{navigator.clipboard.writeText(TG_LINK).then(()=>toast('Đã sao chép link trợ giảng'),()=>{$('#tgLink').select();});};
 const tgDo=async(d,ok)=>{try{const r=await syncCall(d);if(!r.ok){toast(r.error||'Chưa lưu được');return false;}toast(ok);tgLoad();return true;}catch(e){toast('Chưa nối được máy chủ (mất mạng?)');return false;}};
-$('#tgSave').onclick=async()=>{const ten=$('#tgTen').value.trim(),user=$('#tgUser').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('#tgPw').value.trim(),role=$('#tgRole').value;
+$('#tgSave').onclick=async()=>{const ten=$('#tgTen').value.trim(),user=$('#tgUser').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('#tgPw').value.trim(),role=$('#tgRole').value,pwKt=role==='tg'?$('#tgPwKt').value.trim():'';
   if(!user){toast('Nhập tên đăng nhập');return;}
   const old=tgItems.find(a=>a.user===user),firstCo=role==='co'&&!tgItems.some(a=>a.role==='co'&&a.on);
   if(!old&&pw.length<6){toast('Mật khẩu cần ít nhất 6 ký tự (bấm "Tạo")');return;}
+  if(pwKt&&!tgCoKt){toast('Cần dán Apps Script mới trước rồi mới đặt được mật khẩu kiểm tra bài');return;}
+  if(pwKt&&pwKt.length<6){toast('Mật khẩu kiểm tra bài cần ít nhất 6 ký tự (bấm "Tạo")');return;}
+  if(!old&&role==='tg'&&tgCoKt&&!pwKt){toast('Nhập thêm mật khẩu kiểm tra bài (bấm "Tạo")');return;}
+  if(pwKt&&pwKt===pw){toast('Mật khẩu ghi phiếu và mật khẩu kiểm tra bài phải khác nhau');return;}
   if(firstCo&&!confirm(`Tạo tài khoản Cô (quản lý) đầu tiên "${user}"?\n\nSau khi tạo: MÃ NHÓM KHÔNG CÒN DÙNG ĐƯỢC. Mọi máy (kể cả máy này và trợ giảng cũ) phải đăng nhập lại bằng tài khoản.\nCô ghi nhớ mật khẩu: ${pw||'(giữ mật khẩu cũ)'}`))return;
-  if(old&&!firstCo&&!confirm(`Tài khoản "${user}" đã có – cập nhật${pw?' và ĐỔI MẬT KHẨU':''}?`))return;
-  if(await tgDo({action:'tgSave',user,ten:ten||(old&&old.ten)||user,pw,on:true,role},old?'Đã cập nhật tài khoản':'Đã tạo tài khoản')){
-    if(pw&&role==='tg'){const t=`Tài khoản ghi phiếu học tập:\n🌐 ${TG_LINK}\n👤 Tên đăng nhập: ${user}\n🔑 Mật khẩu: ${pw}`;
+  if(old&&!firstCo&&!confirm(`Tài khoản "${user}" đã có – cập nhật${pw?' và ĐỔI MẬT KHẨU'+(role==='tg'?' GHI PHIẾU':''):''}${pwKt?' và ĐỔI MẬT KHẨU KIỂM TRA BÀI':''}?`))return;
+  if(await tgDo({action:'tgSave',user,ten:ten||(old&&old.ten)||user,pw,...(pwKt?{pwKt}:{}),on:true,role},old?'Đã cập nhật tài khoản':'Đã tạo tài khoản')){
+    if((pw||pwKt)&&role==='tg'){const t=[pw&&`Tài khoản ghi phiếu học tập:\n🌐 ${TG_LINK}\n👤 Tên đăng nhập: ${user}\n🔑 Mật khẩu: ${pw}`,pwKt&&`Tài khoản kiểm tra bài về nhà:\n🌐 ${$('#tbLink').value}\n👤 Tên đăng nhập: ${user}\n🔑 Mật khẩu: ${pwKt}`].filter(Boolean).join('\n\n');
       navigator.clipboard.writeText(t).then(()=>toast('Đã lưu + sao chép tin nhắn tài khoản – dán vào Zalo gửi trợ giảng'),()=>{});}
-    $('#tgTen').value=$('#tgUser').value=$('#tgPw').value='';$('#tgRole').value='tg';
+    $('#tgTen').value=$('#tgUser').value=$('#tgPw').value=$('#tgPwKt').value='';$('#tgRole').value='tg';tgKtBox();
     // máy này đang vào bằng mã nhóm mà vừa bật tài khoản Cô → đăng nhập ngay bằng tài khoản vừa tạo
     if(firstCo&&pw&&!/^tg:/.test(localStorage.getItem('gwe-sync-code')||'')){
       try{const r=await syncCall({action:'tgLogin',user,pw});
@@ -2184,7 +2192,7 @@ $('#tgHsSave').onclick=async()=>{const a=tgItems.find(x=>x.user===tgHsUser);if(!
 $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)return;const a=tgItems.find(x=>x.user===b.dataset.u);if(!a)return;
   if(b.dataset.tg==='hs'){tgHsUser=a.user;tgHsSel={};(a.hs||[]).forEach(id=>{if(stu(id))tgHsSel[id]=1;});$('#tgHsTitle').textContent='👩‍🎓 Học sinh do '+a.ten+' ('+a.user+') phụ trách';
     $('#tgHsFind').value='';tgHsDraw();const box=$('#tgHsBox');box.style.display='';box.scrollIntoView({behavior:'smooth',block:'center'});return;}
-  if(b.dataset.tg==='pw'){$('#tgTen').value=a.ten;$('#tgUser').value=a.user;$('#tgRole').value=a.role==='co'?'co':'tg';$('#tgPw').value=tgGenPw();$('#tgPw').focus();toast('Đã tạo mật khẩu mới – bấm "Tạo / cập nhật tài khoản" để lưu');}
+  if(b.dataset.tg==='pw'||b.dataset.tg==='kt'){const o=b.dataset.tg==='kt'?'#tgPwKt':'#tgPw';$('#tgTen').value=a.ten;$('#tgUser').value=a.user;$('#tgRole').value=a.role==='co'?'co':'tg';tgKtBox();$('#tgPw').value=$('#tgPwKt').value='';$(o).value=tgGenPw();$(o).focus();toast('Đã tạo mật khẩu mới – bấm "Tạo / cập nhật tài khoản" để lưu');}
   if(b.dataset.tg==='on')tgDo({action:'tgSave',user:a.user,ten:a.ten,on:!a.on},a.on?'Đã tắt – máy trợ giảng sẽ bị đăng xuất':'Đã bật lại tài khoản');
   if(b.dataset.tg==='del'&&confirm(`Xoá tài khoản "${a.user}" (${a.ten})? Máy trợ giảng sẽ bị đăng xuất. Phiếu đã ghi vẫn giữ nguyên.`))tgDo({action:'tgDel',user:a.user},'Đã xoá tài khoản');};
 </script>

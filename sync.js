@@ -9,7 +9,7 @@ var SYNC_URL = 'https://script.google.com/macros/s/AKfycbyTeTQOBHySLBjd1FTP5st8g
 
 try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-demo')) SYNC_URL = ''; } catch (e) {} // thử trên máy
 (function () {
-  const CODE_KEY = 'gwe-sync-code', DEMO_KEY = 'gwe-sync-demo-server';
+  const CODE_KEY = window.SYNC_CODE_KEY || 'gwe-sync-code', /* trang kiểm tra bài dùng vé riêng gwe-kt-code */ DEMO_KEY = 'gwe-sync-demo-server';
   const nameKey = n => String(n || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
   const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
   const setCode = c => { try { c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY); } catch (e) {} };
@@ -27,15 +27,17 @@ try { if (location.hostname === 'localhost' && localStorage.getItem('gwe-sync-de
     if (/^tg/.test(d.action)) { // tài khoản trợ giảng (giống Apps Script, mật khẩu để nguyên vì chỉ là thử)
       const T = srv.__tg = srv.__tg || {}, u = String(d.user || '').toLowerCase().replace(/\s+/g, ''), done = o => { localStorage.setItem(DEMO_KEY, JSON.stringify(srv)); return Promise.resolve(o); };
       const lastCo = k => { const c = Object.keys(T).filter(x => T[x].role === 'co' && T[x].on); return c.length === 1 && c[0] === k; };
-      if (d.action === 'tgLogin') { const a = T[u]; if (!a || a.pw !== d.pw) return done({ ok: false, code: 'wrong' }); if (!a.on) return done({ ok: false, code: 'off' });
-        return done({ ok: true, user: u, ten: a.ten, role: a.role, token: 'tg:' + u + ':' + '0'.repeat(32) }); }
-      if (d.action === 'tgList') return done({ ok: true, items: Object.keys(T).map(k => ({ user: k, ten: T[k].ten, on: T[k].on, at: T[k].at, role: T[k].role, hs: T[k].hs || [] })) });
+      if (d.action === 'tgLogin') { const a = T[u]; const kt = d.khu === 'kt' && a && a.role !== 'co' && a.pwKt; if (!a || (kt ? a.pwKt : a.pw) !== d.pw) return done({ ok: false, code: 'wrong' }); if (!a.on) return done({ ok: false, code: 'off' });
+        return done({ ok: true, user: u, ten: a.ten, role: a.role, token: (kt ? 'kt:' : 'tg:') + u + ':' + '0'.repeat(32) }); }
+      if (d.action === 'tgList') return done({ ok: true, coKt: true, items: Object.keys(T).map(k => ({ user: k, ten: T[k].ten, on: T[k].on, at: T[k].at, role: T[k].role, hs: T[k].hs || [], kt: !!T[k].pwKt })) });
       if (d.action === 'tgSave') { const a = T[u]; if (!a && String(d.pw || '').length < 6) return done({ ok: false, error: 'Mật khẩu cần ít nhất 6 ký tự.' });
         const role = d.role || (a && a.role) || 'tg';
         if (a && (d.on === false || role !== 'co') && lastCo(u)) return done({ ok: false, error: 'Đây là tài khoản Cô duy nhất – tạo thêm 1 tài khoản Cô khác trước rồi mới tắt/đổi quyền.' });
-        T[u] = { ten: d.ten || (a && a.ten) || u, pw: d.pw || (a && a.pw), on: d.on !== false, at: a ? a.at : new Date().toISOString(), role, hs: Array.isArray(d.hs) ? d.hs : ((a && a.hs) || []) }; return done({ ok: true }); }
+        const pM = d.pw || (a && a.pw), pK = d.pwKt || (a && a.pwKt) || ''; if (pK && pK === pM) return done({ ok: false, error: 'Mật khẩu ghi phiếu và mật khẩu kiểm tra bài phải khác nhau.' });
+        T[u] = { pwKt: pK, ten: d.ten || (a && a.ten) || u, pw: d.pw || (a && a.pw), on: d.on !== false, at: a ? a.at : new Date().toISOString(), role, hs: Array.isArray(d.hs) ? d.hs : ((a && a.hs) || []) }; return done({ ok: true }); }
       if (d.action === 'tgDel') { if (lastCo(u)) return done({ ok: false, error: 'Đây là tài khoản Cô duy nhất – không xoá được.' }); delete T[u]; return done({ ok: true }); }
     }
+    if (/^kt:/.test(getCode()) && !/^kt(Tim|Luu)$/.test(d.action)) return Promise.resolve({ ok: false, code: 'badcode' }); // vé kiểm tra bài không kéo/gửi được phiếu
     const T = srv.__tg || {}, tgm = /^tg:([^:]+):/.exec(getCode()), acc = tgm ? T[tgm[1]] : null;
     if (d.action === 'pull' || d.action === 'push') {
       if (tgm) { if (!acc || !acc.on) return Promise.resolve({ ok: false, code: 'badcode' }); }

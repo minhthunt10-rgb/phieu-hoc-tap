@@ -38,29 +38,33 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(44,
 <div class="wrap">
  <div class="top">
   <img src="logo.png" alt="">
-  <h1>Phiếu học tập</h1>
+  <h1 id="tieu">Phiếu học tập</h1>
   <p>Tiếng Anh Ms. Minh Thư · Grow with English</p>
  </div>
  <form class="card" id="f" autocomplete="on">
   <h2>Đăng nhập</h2>
-  <p class="sub">Dùng tài khoản cô Minh Thư cấp cho bạn.</p>
+  <p class="sub" id="sub">Dùng tài khoản cô Minh Thư cấp cho bạn.</p>
   <label for="u">Tên đăng nhập</label>
   <input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-  <label for="p">Mật khẩu</label>
+  <label for="p" id="lp">Mật khẩu</label>
   <div class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" id="eye">Hiện</button></div>
   <button class="go" id="go">Đăng nhập</button>
   <div class="msg" id="msg"></div>
  </form>
- <p class="note">Tài khoản trợ giảng dùng: Nhập phiếu · Học sinh · Phiếu đã lưu · Câu nhận xét · Lịch học · Lộ trình (chỉ học sinh được giao).<br>Quên mật khẩu? Nhắn cô Minh Thư 0966.101.957 (Zalo) để cấp lại.</p>
+ <p class="note"><span id="nd">Tài khoản trợ giảng dùng: Nhập phiếu · Học sinh · Phiếu đã lưu · Câu nhận xét · Lịch học · Lộ trình (chỉ học sinh được giao).</span><br>Quên mật khẩu? Nhắn cô Minh Thư 0966.101.957 (Zalo) để cấp lại.</p>
 </div>
-<script src="sync.js?v=202611281600"></script>
+<script src="sync.js?v=202612292000"></script>
 <script>
 const $=s=>document.querySelector(s), msg=$('#msg');
-const cur=(()=>{try{return JSON.parse(localStorage.getItem('gwe-tg')||'null');}catch(e){return null;}})();
-const hasCode=(()=>{try{return localStorage.getItem('gwe-sync-code')||'';}catch(e){return '';}})();
 // quay về đúng trang đã mở (index / khảo từ / báo cáo); chỉ nhận tên file .html trong cùng thư mục
 const ve=(()=>{const v=new URLSearchParams(location.search).get('ve')||'';return /^[a-z0-9-]+\.html$/i.test(v)&&v!=='tro-giang.html'?v:'index.html';})();
-if(cur&&/^tg:/.test(hasCode)&&!/het=1/.test(location.search))location.replace(ve);
+// KT: vào trang kiểm tra bài về nhà → mật khẩu riêng, lưu đăng nhập riêng (không đụng tới trang ghi phiếu)
+const KT=ve==='kiem-tra-btvn.html',K_ACC=KT?'gwe-kt':'gwe-tg',K_CODE=KT?'gwe-kt-code':'gwe-sync-code';
+const cur=(()=>{try{return JSON.parse(localStorage.getItem(K_ACC)||'null');}catch(e){return null;}})();
+const hasCode=(()=>{try{return localStorage.getItem(K_CODE)||'';}catch(e){return '';}})();
+if(KT){document.title='Đăng nhập Kiểm tra bài về nhà – Ms. Minh Thư';$('#tieu').textContent='Kiểm tra bài về nhà';$('#lp').textContent='Mật khẩu kiểm tra bài';
+  $('#sub').textContent='Dùng mật khẩu kiểm tra bài Ms. Minh Thư cấp. Nếu chưa được cấp mật khẩu riêng thì dùng mật khẩu ghi phiếu.';$('#nd').textContent='Trang dành cho trợ giảng kiểm tra bài về nhà của học sinh.';}
+if(cur&&/^(tg|kt):/.test(hasCode)&&!/het=1/.test(location.search))location.replace(ve);
 if(/het=1/.test(location.search)){msg.textContent='Vui lòng đăng nhập bằng tài khoản cô Minh Thư cấp.';}
 $('#eye').onclick=()=>{const p=$('#p');p.type=p.type==='password'?'text':'password';$('#eye').textContent=p.type==='password'?'Hiện':'Ẩn';};
 $('#f').onsubmit=async e=>{e.preventDefault();
@@ -68,17 +72,17 @@ $('#f').onsubmit=async e=>{e.preventDefault();
   if(!user||!pw)return;
   $('#go').disabled=true;msg.className='msg';msg.textContent='Đang kiểm tra…';
   try{
-    const r=await syncCall({action:'tgLogin',user,pw});
+    const r=await syncCall({action:'tgLogin',user,pw,...(KT?{khu:'kt'}:{})});
     if(!r.ok){msg.textContent=r.code==='locked'?'Sai quá nhiều lần – thử lại sau 15 phút.':r.code==='off'?'Tài khoản đang bị tắt – liên hệ cô Minh Thư.':
-      r.code==='wrong'?'Sai tên đăng nhập hoặc mật khẩu.':'Máy chủ chưa sẵn sàng – báo cô Minh Thư giúp nhé.';$('#go').disabled=false;return;}
+      r.code==='wrong'?(KT?'Sai tên đăng nhập hoặc mật khẩu kiểm tra bài.':'Sai tên đăng nhập hoặc mật khẩu ghi phiếu.'):'Máy chủ chưa sẵn sàng – báo cô Minh Thư giúp nhé.';$('#go').disabled=false;return;}
     const role=r.role==='co'?'co':'tg';
     // máy đang dùng mã nhóm/tài khoản của cô mà đăng nhập trợ giảng → hỏi trước (máy sẽ chỉ còn 3 mục)
-    const wasCo=(hasCode&&!/^tg:/.test(hasCode))||(cur&&cur.role==='co');
+    const wasCo=!KT&&((hasCode&&!/^tg:/.test(hasCode))||(cur&&cur.role==='co'));
     if(role==='tg'&&wasCo&&!confirm('Máy này đang dùng tài khoản của cô Minh Thư (đầy đủ chức năng).\nĐăng nhập trợ giảng sẽ chuyển máy này sang chế độ chỉ 3 mục. Tiếp tục?')){$('#go').disabled=false;msg.textContent='';return;}
     // trợ giảng đổi người trên cùng máy → xoá dữ liệu phiếu cũ trong máy, kéo lại từ Sheet (máy cô thì giữ nguyên)
-    if(role==='tg'&&!wasCo&&(!cur||cur.user!==r.user))['gwe-phieu-hoc-tap-v1','gwe-sync-del-phieu','gwe-sync-known-phieu'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
-    localStorage.setItem('gwe-sync-code',r.token);
-    localStorage.setItem('gwe-tg',JSON.stringify({user:r.user,ten:r.ten,role}));
+    if(!KT&&role==='tg'&&!wasCo&&(!cur||cur.user!==r.user))['gwe-phieu-hoc-tap-v1','gwe-sync-del-phieu','gwe-sync-known-phieu'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    localStorage.setItem(K_CODE,r.token);
+    localStorage.setItem(K_ACC,JSON.stringify({user:r.user,ten:r.ten,role}));
     msg.className='msg ok';msg.textContent='Xin chào '+r.ten+'! Đang mở trang…';
     location.replace(ve);
   }catch(err){msg.textContent='Chưa kết nối được (mất mạng?) – thử lại nhé.';$('#go').disabled=false;}
