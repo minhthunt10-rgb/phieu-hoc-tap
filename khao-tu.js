@@ -285,11 +285,8 @@ function ktSheetHTML(blank){
   const wrong=its.filter(x=>x.ok===false), graded=its.length>0&&its.every(x=>x.ok!=null);
   // chấm xong và thuộc từ 80% trở lên thì đóng dấu, như ô BTVN của Phiếu học tập
   const stamp=!blank&&graded&&kScore()/its.length>=.8;
-  // chưa chấm từ nào thì chưa hiện mục "từ chưa thuộc" (tránh khen nhầm khi con chưa làm)
-  const miss=blank||!its.some(x=>x.ok!=null)||(!wrong.length&&!graded)?'':`<div class="sh-h n2">TỪ CHƯA THUỘC – CON HỌC LẠI NHÉ</div>
-    <div class="sw g"><div class="kt-miss">${wrong.length?wrong.map((x,i)=>`<div>${i+1}. <span class="hw">${esc(x.en)}</span> – ${esc(x.vi)}</div>`).join('')
-      +'<div class="nt">Con viết mỗi từ 3 lần và học thuộc, buổi sau Ms khảo lại các từ này nhé.</div>'
-      :'<div class="ok"><span class="hw">Con thuộc hết các từ hôm nay. Giỏi lắm!</span></div>'}</div></div>`;
+  // 1 dòng nhắc cuối phiếu (từ sai đã sửa đỏ ngay trong ô, không liệt kê lại cho gọn); chưa chấm thì chưa hiện
+  const miss=blank||(!wrong.length&&!graded)?'':`<div class="kt-nhac">${wrong.length?`Con học lại <b class="hw">${wrong.length} từ</b> có dấu <b class="hw">✗</b>, viết mỗi từ 3 lần, buổi sau Ms khảo lại nhé.`:'<span class="hw">Con thuộc hết các từ hôm nay. Giỏi lắm!</span>'}</div>`;
   const unit=(kt.unit||'').trim();
   return `<div class="sheet c2 kt f-lora${blank?' trong':''}">
    <img class="wm" src="${L}">
@@ -304,10 +301,9 @@ function ktSheetHTML(blank){
       <div><div class="sh-lab">SỐ BUỔI / 1 KHÓA</div><div class="sw o"><div class="sh-box" data-to="k_no"><span class="hw">${esc(two(kt.no))}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${esc(s.total||'')}</span></div></div></div>
     </div>
     <div class="sh-h n1" data-to="k_unit"><span>KHẢO TỪ VỰNG${unitOk(unit)?' – '+esc(unit):''}</span></div>
-    <div class="kt-sub">Đọc nghĩa tiếng Việt – viết từ tiếng Anh</div>
+    <div class="kt-bar"><div class="kt-sub">Đọc nghĩa tiếng Việt – viết từ tiếng Anh</div><div class="kt-tot">TỔNG: <div class="sh-box"><span class="hw">${blank||!its.some(x=>x.ok!=null)?'....':kScore()}</span>&nbsp;<b>/ ${its.length}</b></div></div></div>
     <div class="sw p"><div class="kt-box">
-      <div class="kt-grid" style="grid-template-rows:repeat(${rows},1fr)">${its.map(cell).join('')}</div>
-      <div class="kt-tot">TỔNG: <div class="sh-box"><span class="hw">${blank||!its.some(x=>x.ok!=null)?'....':kScore()}</span>&nbsp;<b>/ ${its.length}</b></div></div>
+      <div class="kt-grid" style="grid-template-rows:repeat(${rows},auto)">${its.map(cell).join('')}</div>
       ${stamp?'<img class="stamp" src="stamp.png" alt="">':''}
     </div></div>
     ${miss}
@@ -315,11 +311,15 @@ function ktSheetHTML(blank){
    <div class="sh-foot"><div><span>THÔNG TIN LIÊN HỆ</span><span>SĐT: 0966.101.957 (Ms. Minh Thư)</span><span>GROW WITH ENGLISH</span></div></div>
   </div>`;
 }
-// chữ đều 14–15px; từ nào quá dài mới co nhẹ (không dưới 13px), vẫn dài thì xuống dòng
+const KT_CAO=949; // chiều cao Phiếu học tập (khổ 630px)
 function ktFitAll(root){root.querySelectorAll('.kt-vi,.kt-a').forEach(el=>{
-  const vi=el.classList.contains('kt-vi'),max=vi?14:15,line=vi?1.22:1.3,n=vi?2:1;
-  for(let s=max;s>=13;s-=.5){el.style.fontSize=s+'px';if(el.firstChild&&ktH(el)>s*line*n+2&&s>13)continue;break;}
-  if(ktH(el)>parseFloat(el.style.fontSize)*line*n+2)el.style.fontSize=max+'px';});}
+  if(!el.firstChild)return;
+  // ưu tiên 1 dòng, không được thì 2 dòng, cỡ chữ to nhất có thể
+  const max=el.classList.contains('kt-vi')?14:15;
+  for(const n of [1,2])for(let s=max;s>=(n===1?13:12.5);s-=.5){el.style.fontSize=s+'px';if(ktH(el)<=s*1.2*n+3)return;}});
+  // phiếu cao ngang Phiếu học tập: còn dư chỗ thì chia đều cho các hàng từ (mỗi hàng không quá 68px)
+  root.querySelectorAll('.sheet.kt').forEach(sh=>{const g=sh.querySelector('.kt-grid'),n=Math.ceil(g.children.length/3);g.style.height='';if(!n)return;
+    const du=KT_CAO-sh.offsetHeight;if(du>0)g.style.height=Math.max(g.offsetHeight,Math.min(g.offsetHeight+du,n*73-5))+'px';});}
 function ktH(el){const r=document.createRange();r.selectNodeContents(el);const b=r.getBoundingClientRect(),k=el.offsetWidth?el.getBoundingClientRect().width/el.offsetWidth:1;return b.height/(k||1);}
 function ktRender(){ktUnit();$('#kPrev').innerHTML=ktSheetHTML();ktFitPrev();ktPre();}
 // máy tính: phiếu xem trước luôn hiện TRỌN, đứng yên, to hết chiều cao màn hình (giống Phiếu học tập)
@@ -371,7 +371,7 @@ function ktZalo(){
 }
 function ktMsg(){const s=stu(kt.studentId)||{name:''};const[d,m]=dmy(kt.date);const w=kt.items.filter(x=>x.ok===false).length;
   return `Ms. Minh Thư gửi phụ huynh kết quả khảo từ vựng ngày ${d}/${m} của con ${s.name.split(' ').pop()}: đúng ${kScore()}/${kt.items.length} từ.`+
-    (w?` ${w} từ con chưa thuộc cô ghi ở cuối phiếu, PH nhắc con học lại giúp cô ạ.`:' Con thuộc hết, PH khen con giúp cô nhé ạ!');}
+    (w?` ${w} từ con chưa thuộc có dấu ✗ trên phiếu, PH nhắc con học lại giúp cô ạ.`:' Con thuộc hết, PH khen con giúp cô nhé ạ!');}
 $('#kDown').onclick=async()=>{if(!ktReady())return;try{download(await ktImg(ktSheetHTML()),ktName());}catch(e){console.error(e);}};
 $('#kBlank').onclick=async()=>{if(!ktReady(true))return;try{download(await ktImg(ktSheetHTML(true)),ktName(true));}catch(e){console.error(e);}};
 $('#kCopy').onclick=async()=>{if(!ktReady())return;const job=ktImg(ktSheetHTML());
