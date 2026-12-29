@@ -283,8 +283,6 @@ function ktSheetHTML(blank){
     return `<div class="kt-it" data-to="w${i}"><span class="kt-n">${i+1}</span><div class="kt-c"><div class="kt-vi">${esc(x.vi)}</div><div class="kt-a">${a}</div></div><span class="kt-mk">${mk}</span></div>`;
   };
   const wrong=its.filter(x=>x.ok===false), graded=its.length>0&&its.every(x=>x.ok!=null);
-  // chấm xong và thuộc từ 80% trở lên thì đóng dấu, như ô BTVN của Phiếu học tập
-  const stamp=!blank&&graded&&kScore()/its.length>=.8;
   // 1 dòng nhắc cuối phiếu (từ sai đã sửa đỏ ngay trong ô, không liệt kê lại cho gọn); chưa chấm thì chưa hiện
   const miss=blank||(!wrong.length&&!graded)?'':`<div class="kt-nhac">${wrong.length?`Con học lại <b class="hw">${wrong.length} từ</b> có dấu <b class="hw">✗</b>, viết mỗi từ 3 lần, buổi sau Ms khảo lại nhé.`:'<span class="hw">Con thuộc hết các từ hôm nay. Giỏi lắm!</span>'}</div>`;
   const unit=(kt.unit||'').trim();
@@ -304,7 +302,6 @@ function ktSheetHTML(blank){
     <div class="kt-bar"><div class="kt-sub">Đọc nghĩa tiếng Việt – viết từ tiếng Anh</div><div class="kt-tot">TỔNG: <div class="sh-box"><span class="hw">${blank||!its.some(x=>x.ok!=null)?'....':kScore()}</span>&nbsp;<b>/ ${its.length}</b></div></div></div>
     <div class="sw p"><div class="kt-box">
       <div class="kt-grid" style="grid-template-rows:repeat(${rows},auto)">${its.map(cell).join('')}</div>
-      ${stamp?'<img class="stamp" src="stamp.png" alt="">':''}
     </div></div>
     ${miss}
    </div>
