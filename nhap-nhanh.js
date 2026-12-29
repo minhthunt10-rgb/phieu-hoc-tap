@@ -214,14 +214,17 @@ const khenLuu=()=>{const h=new Date();h.setHours(0,0,0,0);const n=db.sessions.fi
    Bản ghi reports id <hs>_B<ngày>. Phiếu mới, phần 1 chưa ghi gì → tự điền; đã ghi rồi → chỉ hiện để Ms bấm lấy, không ghi đè. */
 const tbRec=(sid,ngay)=>{const r=(db.reports||[]).find(x=>x.id===sid+'_B'+ngay&&!x.deleted&&x.kt);return r||null;};
 let tbDa='';
+const RE_TU=/^Khảo từ (\d+)\/(\d+)$/,tbKhao=k=>(k.thieu||[]).map(t=>RE_TU.exec(t)).find(Boolean)||null; // số từ khảo đúng / tổng, gửi kèm trong thieu
+function tbLayTu(t){if(t){$('#fVScore').value=t[1];$('#fVNum').value=t[2];}}
 function tbLay(k){$('#fPct').value=k.pct;$(`input[name=fHw][value=${/^(done|not|none)$/.test(k.hw)?k.hw:'done'}]`).checked=true;$('#fHwCmt').value=k.nx||'';}
 function tbVe(ve){const b=$('#tbBox'),sid=$('#fStudent').value,ngay=$('#fDate').value,r=sid&&ngay?tbRec(sid,ngay):null;if(!b)return;
   if(!r||($('input[name=fAbs]:checked')||{}).value==='cp'||($('input[name=fAbs]:checked')||{}).value==='kp'){b.style.display='none';b.innerHTML='';return;}
-  const k=r.kt,ma=r.id+'|'+(k.luc||r.updated),hw=()=>($('input[name=fHw]:checked')||{}).value,khop=()=>String($('#fPct').value)===String(k.pct)&&hw()===k.hw&&$('#fHwCmt').value.trim()===(k.nx||'').trim();
-  if(!editingId&&tbDa!==ma&&$('#fPct').value==='100'&&hw()==='done'&&!$('#fHwCmt').value.trim()){tbDa=ma;if(!khop()){tbLay(k);if(document.activeElement===$('#fPct'))$('#fPct').select();if(ve){updatePreview();return;}}}
-  const t=k.luc?new Date(+k.luc).toTimeString().slice(0,5):'',th=(k.thieu||[]).join('; ');
-  b.style.display='';b.innerHTML=`<b>${esc(k.tg||'Trợ giảng')} đã kiểm tra${t?' lúc '+t:''}: ${k.hw==='none'?'không có bài':esc(k.pct)+'%'}</b>${th?`<span>Chưa làm: ${esc(th)}</span>`:''}${khop()?'<span>Đã điền vào phiếu.</span>':`${k.nx?`<span>Nhận xét: ${esc(k.nx)}</span>`:''}<button type="button" class="btn sm" tabindex="-1">Lấy kết quả này</button>`}`;
-  const n=b.querySelector('button');if(n)n.onclick=()=>{tbDa=ma;tbLay(k);updatePreview();toast('Đã lấy kết quả trợ giảng, bấm lưu phiếu nhé');};}
+  const k=r.kt,ma=r.id+'|'+(k.luc||r.updated),hw=()=>($('input[name=fHw]:checked')||{}).value,tu=tbKhao(k),khopTu=()=>!tu||String($('#fVScore').value)===tu[1]&&String($('#fVNum').value)===tu[2],khopBt=()=>String($('#fPct').value)===String(k.pct)&&hw()===k.hw&&$('#fHwCmt').value.trim()===(k.nx||'').trim(),khop=()=>khopBt()&&khopTu();
+  const moiBt=$('#fPct').value==='100'&&hw()==='done'&&!$('#fHwCmt').value.trim(),moiTu=!!tu&&$('#fVScore').value==='';
+  if(!editingId&&tbDa!==ma&&(moiBt||moiTu)){tbDa=ma;const a=moiBt&&!khopBt(),c=moiTu&&!khopTu();if(a||c){if(a)tbLay(k);if(c)tbLayTu(tu);if(document.activeElement===$('#fPct'))$('#fPct').select();if(ve){updatePreview();return;}}}
+  const t=k.luc?new Date(+k.luc).toTimeString().slice(0,5):'',th=(k.thieu||[]).filter(x=>!RE_TU.test(x)).join('; ');
+  b.style.display='';b.innerHTML=`<b>${esc(k.tg||'Trợ giảng')} đã kiểm tra${t?' lúc '+t:''}: ${k.hw==='none'?'không có bài':esc(k.pct)+'%'}${tu?`, khảo từ đúng ${tu[1]}/${tu[2]}`:''}</b>${th?`<span>Chưa làm: ${esc(th)}</span>`:''}${khop()?'<span>Đã điền vào phiếu.</span>':`${k.nx?`<span>Nhận xét: ${esc(k.nx)}</span>`:''}<button type="button" class="btn sm" tabindex="-1">Lấy kết quả này</button>`}`;
+  const n=b.querySelector('button');if(n)n.onclick=()=>{tbDa=ma;tbLay(k);tbLayTu(tu);updatePreview();toast('Đã lấy kết quả trợ giảng, bấm lưu phiếu nhé');};}
 
 /* ---------- Bấm vào ô trên phiếu xem trước → kéo tới đúng ô nhập (Ms yêu cầu 2026-12-28) ---------- */
 function pvO(el){ // phần tử trên phiếu → ô nhập tương ứng

@@ -49,13 +49,16 @@ function tach(next) {
     return b && /^(Ex|Link) /.test(b) ? { t: m[1], a: b.split(/;\s*|, (?=Ex )/).filter(Boolean) } : { t: '', a: [l] };
   });
 }
+/* Kết quả khảo từ đi kèm trong mảng thieu ("Khảo từ 25/30") vì máy chủ chỉ nhận các ô hw, pct, nx, thieu; nhap-nhanh.js (tbKhao) đọc lại */
+const RE_TU = /^Khảo từ (\d+)\/(\d+)$/;
 let em = null, ghim = false; // ghim: trợ giảng đã tự gõ phần trăm
 const oTich = () => [...document.querySelectorAll('#the [data-b]')];
 const datTt = v => { const r = document.querySelector(`#the input[name=hw][value=${v}]`); if (r) r.checked = true; };
 function datPc(v) { $('#pc').value = v; if (v !== '') datTt(+v >= 80 ? 'done' : 'not'); $('#lThieu').hidden = !oTich().some(x => !x.checked) || !oTich().some(x => x.checked); }
 function moEm(x) {
   em = x; ghim = false; clearTimeout(hen); $('#chon').innerHTML = ''; noi('');
-  const p = x.truoc, nh = p ? tach(p.next) : [], k = x.kt, thieu = new Set(k ? k.thieu || [] : []);
+  const p = x.truoc, nh = p ? tach(p.next) : [], k = x.kt && { ...x.kt, thieu: (x.kt.thieu || []).filter(t => !RE_TU.test(t)) }, thieu = new Set(k ? k.thieu || [] : []);
+  const tu = ((x.kt && x.kt.thieu) || []).map(t => RE_TU.exec(t)).find(Boolean), giao = /^Khảo (\d+) từ vựng bài (.+)$/.exec(p && p.khao || '');
   let i = 0; const viec = p ? [p.khao, ...String(p.prep || '').split('\n')].map(t => t.trim()).filter(Boolean) : [];
   const ten = (n, a) => (n.t ? n.t.replace(/^Làm BT /, '').replace(/^./, c => c.toUpperCase()) + ' ' : '') + a;
   $('#the').hidden = false;
@@ -66,9 +69,12 @@ function moEm(x) {
    <div class="o tt">${[['done', 'Hoàn thành'], ['not', 'Chưa hoàn thành'], ['none', 'Không có bài']].map(([v, t]) => `<label><input type="radio" name="hw" value="${v}"><span>${t}</span></label>`).join('')}</div></div>
    <div class="phu"><label class="t" for="nx">Nhận xét bài về nhà</label><textarea id="nx" maxlength="400"></textarea><div class="mau">
     <button type="button" class="m">Con hoàn thành đầy đủ BTVN. Tiếp tục phát huy!</button><button type="button" class="m">Con làm bài cẩn thận, đúng gần hết.</button><button type="button" class="m">Con còn sai một số câu, cần xem lại.</button><button type="button" class="m" id="lThieu" data-thieu hidden>Ghi các bài con làm thiếu</button><button type="button" class="m">Con quên mang BTVN, buổi sau con mang đầy đủ ạ.</button></div></div>
+   <div class="phu"><label class="t" for="tuD">Khảo từ vựng${giao ? ': ' + esc(giao[2]) : ''}</label><div class="pc tu"><input type="number" id="tuD" min="0" step="1" inputmode="numeric" aria-label="Số từ đúng" placeholder="Đúng"><b>/</b><input type="number" id="tuT" min="1" step="1" inputmode="numeric" aria-label="Tổng số từ" placeholder="Tổng" value="${tu ? tu[2] : giao ? esc(giao[1]) : 30}"><span>từ</span><span id="tuP"></span></div><p class="ghi">Chưa khảo thì để trống ô số từ đúng.</p></div>
    ${viec.length ? `<div class="phu"><b class="t">Hôm nay cần làm với em</b><ul class="viec">${viec.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
    <button type="button" class="c" id="luu">Lưu phiếu</button>`;
   if (k) { $('#pc').value = k.pct; datTt(k.hw); $('#nx').value = k.nx || ''; ghim = true; } else if (p && !nh.length) datTt('none');
+  const tuP = () => { const d = $('#tuD').value, t = +$('#tuT').value; $('#tuP').textContent = d !== '' && t > 0 && +d <= t ? '= ' + Math.round(+d / t * 100) + '%' : ''; };
+  if (tu) $('#tuD').value = tu[1]; $('#tuD').oninput = $('#tuT').oninput = tuP; tuP();
   oTich().forEach(c => c.onchange = () => { ghim = false; const a = oTich(); datPc(Math.round(a.filter(z => z.checked).length / a.length * 100)); });
   if ($('#het')) $('#het').onclick = () => { oTich().forEach(c => c.checked = true); ghim = false; datPc(100); };
   $('#pc').oninput = () => { ghim = true; datPc($('#pc').value); };
@@ -81,12 +87,17 @@ async function luu() {
   const hw = (document.querySelector('#the input[name=hw]:checked') || {}).value, pc = $('#pc').value.trim();
   if (!hw || hw !== 'none' && (pc === '' || !(+pc >= 0 && +pc <= 100))) { noi('Ghi phần trăm hoàn thành từ 0 đến 100 rồi lưu nhé.', 'no'); $('#pc').focus(); return; }
   const a = oTich(), thieu = hw !== 'none' && a.some(c => c.checked) ? a.filter(c => !c.checked).map(c => c.dataset.b) : [];
+  const oD = $('#tuD'), oT = $('#tuT'), d = oD.value.trim(), t = oT.value.trim(), loi = (o, m) => { noi(m, 'no'); $('#msg').scrollIntoView({ block: 'center' }); o.focus({ preventScroll: false }); };
+  if (oD.validity.badInput || d !== '' && !/^\d+$/.test(d)) return loi(oD, 'Số từ đúng phải là số nguyên, ví dụ 25.');
+  if (d !== '' && !(/^\d+$/.test(t) && +t > 0)) return loi(oT, 'Ghi tổng số từ đã khảo rồi lưu nhé.');
+  if (d !== '' && +d > +t) return loi(oD, 'Số từ đúng đang lớn hơn tổng số từ, kiểm tra lại nhé.');
+  const tu = d !== '' ? +d + '/' + +t : ''; if (tu) thieu.unshift('Khảo từ ' + tu);
   const b = $('#luu'); b.disabled = true; b.textContent = 'Đang gửi…';
   try {
     const kt = { hw, pct: hw === 'none' ? '' : String(Math.round(+pc)), nx: $('#nx').value.trim(), thieu }, r = await goi({ action: 'ktLuu', id: em.id, kt });
     if (!r.ok || r.saved === 0) throw r;
     const ul = $('#xong ul'), cuLi = [...ul.children].find(l => l.dataset.id === em.id); if (cuLi) cuLi.remove();
-    const li = document.createElement('li'); li.dataset.id = em.id; li.innerHTML = `<span>${esc(em.ten)}</span><b>${hw === 'none' ? 'Không có bài' : esc(kt.pct) + '%'}</b>`; ul.prepend(li); $('#xong').hidden = false;
+    const li = document.createElement('li'); li.dataset.id = em.id; li.innerHTML = `<span>${esc(em.ten)}</span><b>${hw === 'none' ? 'Không có bài' : esc(kt.pct) + '%'}${tu ? ' · ' + tu + ' từ' : ''}</b>`; ul.prepend(li); $('#xong').hidden = false;
     noi('Đã gửi phiếu của ' + em.ten + ' cho Ms. Minh Thư.', 'ok'); em = null; dangCo = null; $('#the').hidden = true; $('#q').value = ''; $('#q').focus(); scrollTo({ top: 0 });
   } catch (e) { b.disabled = false; b.textContent = 'Lưu phiếu'; noi('Chưa gửi được. Kiểm tra mạng rồi bấm Lưu phiếu lại nhé, nội dung vẫn còn đây.', 'no'); $('#msg').scrollIntoView({ block: 'center' }); }
 }
