@@ -20,6 +20,8 @@ header button{margin-left:auto;background:none;border:1px solid rgba(255,255,255
 main{width:min(640px,100%);margin:0 auto;padding:18px 16px 40px}
 label.t,.t{display:block;font-weight:600;margin:0 0 6px}
 input[type=text],input[type=number],textarea{font:inherit;color:inherit;width:100%;padding:11px 13px;border:1.5px solid var(--vien);border-radius:10px;background:#fff}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 :is(input,textarea,button):focus-visible{outline:3px solid #8DBB7E;outline-offset:1px}
 .tim{display:flex;gap:8px}.tim input{flex:1;min-width:0}
 button.c{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;background:var(--g);color:#fff;cursor:pointer}
@@ -63,5 +65,10 @@ if(!a||!localStorage.getItem(k[1])){const c=doc('gwe-tg');if(c&&c.role==='co'){a
 window.KT_ACC=a;window.KT_KEYS=k;window.SYNC_CODE_KEY=k[1];})();</script>
 <script src="sync.js?v=202612292000"></script>
 <script src="kiem-tra-btvn.js?v=202612292000"></script>
+<script>
+/* Ô số chỉ đổi khi tự gõ: chặn lăn chuột và phím mũi tên lên/xuống */
+document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&e.target===a)a.blur()},{passive:true,capture:true});
+document.addEventListener('keydown',e=>{if(e.target.type==='number'&&(e.key==='ArrowUp'||e.key==='ArrowDown'))e.preventDefault()});
+</script>
 </body>
 </html>
