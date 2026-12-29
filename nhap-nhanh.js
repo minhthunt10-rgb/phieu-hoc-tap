@@ -267,7 +267,7 @@ const napK=r=>r.studentId+'|'+r.fDate+'|'+(editingId||'');
 const napNgay=iso=>iso?['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dowOf(iso)]+' '+dmy(iso).slice(0,2).join('/'):'chưa có ngày';
 const napGio=t=>new Date(t).toTimeString().slice(0,5);
 const napPhieu=d=>d.ed?db.sessions.find(x=>x.id===d.ed&&!x.deleted):null;
-const napDung=d=>d&&d.r&&stu(d.r.studentId)&&d.ai===napAi()&&(!d.ed||napPhieu(d)); // còn dùng được với tài khoản đang mở
+const napDung=d=>d&&d.r&&stu(d.r.studentId)&&d.ai===napAi()&&(!d.ed||(napPhieu(d)||{}).studentId===d.r.studentId); // còn dùng được với tài khoản đang mở
 const napCu=d=>d.ed?(napPhieu(d)||{}).updated!==d.up:!!hqCo(d.r.studentId,d.r.fDate); // sau đó đã có phiếu lưu / phiếu đã được sửa ở nơi khác → không tự mở
 function napViet(f){nap=napDoc();f(nap);const a=Object.keys(nap).sort((x,y)=>nap[y].at-nap[x].at);a.forEach((k,i)=>{if(i>39||Date.now()-nap[k].at>14*864e5)delete nap[k];});
   try{localStorage.setItem(NAPK,JSON.stringify(nap));napLoi=false;return true;}catch(e){if(!napLoi)toast('Bộ nhớ trình duyệt đầy, chưa tự giữ được phiếu. Ms bấm Lưu phiếu nhé');napLoi=true;return false;}}

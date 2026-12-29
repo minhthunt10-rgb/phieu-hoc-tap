@@ -72,8 +72,15 @@ function ltPush(){ // gọi sau mỗi lần cô sửa lịch / lộ trình
 function ltSync(){
   if(!ltMoXong)ltMo();
   if(window.TG_MODE){TGP={};(db.reports||[]).forEach(r=>{if(r.month==='LT'&&!r.deleted&&r.plan&&stu(r.studentId))TGP[r.studentId]=ltUnpack(r.studentId,r.plan);});}
-  const by={};db.sessions.forEach(x=>{if(x.lt&&!x.abs)by[x.lt]=x;});let ch=false;
-  Object.values(window.TG_MODE?TGP:lich.plans||{}).forEach(p=>p.items.forEach(it=>{const x=by[it.id];if(x&&(it.ses!==x.id||it.date!==x.fDate)){it.ses=x.id;it.date=x.fDate;ch=true;}}));
+  const by={},PL=window.TG_MODE?TGP:lich.plans||{},cua={},coLt=(sid,id)=>!!PL[sid]&&PL[sid].items.some(i=>i.id===id);let ch=false,go=false;
+  Object.keys(PL).forEach(sid=>PL[sid].items.forEach(it=>cua[it.id]=sid));
+  // phiếu của em này mà gắn buổi lộ trình của em khác (do lỗi đè phiếu cũ) → gỡ ra
+  if(!window.TG_MODE)db.sessions.forEach(x=>{if(x.lt&&cua[x.lt]&&cua[x.lt]!==x.studentId&&!coLt(x.studentId,x.lt)){['lt','ltb','lth','ltg','ltgk','ltgd','ltk'].forEach(k=>delete x[k]);SYNC.touch('sessions',x);go=true;}});
+  if(go)persist();
+  db.sessions.forEach(x=>{if(x.lt&&!x.abs)by[x.studentId+'@'+x.lt]=x;});
+  Object.keys(PL).forEach(sid=>PL[sid].items.forEach(it=>{const x=by[sid+'@'+it.id],s=it.ses&&db.sessions.find(y=>y.id===it.ses);
+    if(!x&&s&&s.studentId!==sid){delete it.ses;delete it.date;ch=true;}
+    if(x&&(it.ses!==x.id||it.date!==x.fDate)){it.ses=x.id;it.date=x.fDate;ch=true;}}));
   if(ch&&!window.TG_MODE)saveLich();}
 
 /* ---------- mức đạt cô chốt 25/12/2026 ---------- */
