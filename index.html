@@ -1066,18 +1066,19 @@ function renderStudents(){
   let grp=null,stt=0;
   const sts={};db.students.forEach(s=>{try{sts[s.id]=ktStatus(s);}catch(e){}});
   const cnt=t=>Object.values(sts).filter(x=>x&&x.t===t).length,nD=cnt('dan'),nI=cnt('in'),nM=cnt('diem');
-  $('#ktSum').innerHTML=(nD+nM?`<b>Kiểm tra định kỳ:</b> ${nD?`<span class="kt-tag dan">🔔 ${nD} HS cần dặn ôn</span>`:''} ${nM?`<span class="kt-tag diem">✏️ ${nM} HS cần nhập điểm</span>`:''}`:'')+(window.nuocSum?nuocSum():'')+(()=>{const n=db.students.filter(s=>{const v=vpOf(s);return v&&v.it.length;}).length;return n?` <span class="kt-tag vp">❗ ${n} HS cần cảnh cáo</span>`:'';})();
+  $('#ktSum').innerHTML=(nD+nM?`<b>Kiểm tra định kỳ:</b> ${nD?`<span class="kt-tag dan">🔔 ${nD} HS cần dặn ôn</span>`:''} ${nM?`<span class="kt-tag diem">✏️ ${nM} HS cần nhập điểm</span>`:''}`:'')+(window.gopSum?gopSum():'')+(window.nuocSum?nuocSum():'')+(()=>{const n=db.students.filter(s=>{const v=vpOf(s);return v&&v.it.length;}).length;return n?` <span class="kt-tag vp">❗ ${n} HS cần cảnh cáo</span>`:'';})();
   $('#sTable').innerHTML='<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Buổi</th><th>Phụ huynh</th><th></th></tr>'+list.map(s=>{
     const ss=sessOf(s.id);const last=ss.length?ss[ss.length-1].fNo:(s.done||0);
     const k=khoi(s), head=k!==grp?`<tr><td colspan="6" class="khoi-h">${k<99?'Khối '+k:'Chưa ghi lớp'}</td></tr>`:'';
     if(k!==grp){grp=k;stt=0;} stt++;
-    return `${head}<tr><td>${stt}</td><td><b>${esc(s.name)}</b>${s.note?`<div class="hint">${esc(s.note)}</div>`:''}${sts[s.id]?`<div>${ktTag(s,sts[s.id])}</div>`:''}${(()=>{const mi=missingNos(s);return mi.length?`<div><button type="button" class="kt-tag miss" data-a="miss" data-id="${s.id}" data-no="${mi[0]}">📷 Thiếu phiếu buổi ${rangeTxt(mi)} – bổ sung</button></div>`:'';})()}${window.nuocTag?nuocTag(s):''}${vpTag(s)}${(()=>{const k=boDau(s.name),n=db.students.filter(x=>x.id!==s.id&&boDau(x.name)===k).length;return k&&n?`<div><span class="kt-tag late">👥 Trùng tên với ${n} hồ sơ khác – phiếu có thể bị chia ra 2 nơi</span></div>`:'';})()}</td><td>${esc(s.cls)}</td><td>${last}/${s.total}</td><td>${esc(s.parent)}</td>
+    return `${head}<tr><td>${stt}</td><td><b>${esc(s.name)}</b>${s.note?`<div class="hint">${esc(s.note)}</div>`:''}${sts[s.id]?`<div>${ktTag(s,sts[s.id])}</div>`:''}${(()=>{const mi=missingNos(s);return mi.length?`<div><button type="button" class="kt-tag miss" data-a="miss" data-id="${s.id}" data-no="${mi[0]}">📷 Thiếu phiếu buổi ${rangeTxt(mi)} – bổ sung</button></div>`:'';})()}${window.nuocTag?nuocTag(s):''}${vpTag(s)}${window.gopTag?gopTag(s):''}</td><td>${esc(s.cls)}</td><td>${last}/${s.total}</td><td>${esc(s.parent)}</td>
     <td style="white-space:nowrap"><button class="btn" data-a="go" data-id="${s.id}" style="padding:5px 9px">✏️ Phiếu</button>
     <button class="btn g" data-a="ed" data-id="${s.id}" style="padding:5px 9px">Sửa</button>
     <button class="btn r" data-a="del" data-id="${s.id}" style="padding:5px 9px">Xóa</button></td></tr>`;}).join('');
   $$('#sTable button').forEach(b=>b.onclick=()=>{
     const s=stu(b.dataset.id);
     if(b.dataset.a==='miss'){startFill(s.id,b.dataset.no);return;}
+    if(b.dataset.a==='gop'){gopMot(s);return;}
     if(b.dataset.a==='nuoc'){nuocUndo(s);return;}
     if(b.dataset.a==='kt'){const x=db.sessions.find(y=>y.id===b.dataset.ses);if(!x)return; // mở lại phiếu buổi kiểm tra để nhập điểm
       $('#fFind').value='';fillStudentSelects();$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();nbGo();
@@ -1101,6 +1102,7 @@ $('#bAddS').onclick=()=>{
   if((o.portalUser||o.portalPhone)&&o.portalPin.length<6){toast('Mật khẩu cổng học viên cần ít nhất 6 ký tự (bấm "Tạo")');return;}
   const dupU=o.portalUser&&db.students.find(x=>x.id!==editingS&&x.portalUser===o.portalUser);
   if(dupU){toast('Tên đăng nhập "'+o.portalUser+'" đã dùng cho '+dupU.name);return;}
+  if(!editingS&&window.gopHoi&&!gopHoi(name))return;
   let s0; if(editingS)s0=Object.assign(stu(editingS),o); else db.students.push(s0={id:uid(),...o}); SYNC.touch('students',s0);
   persist();fillStudentSelects();renderStudents();toast(editingS?'Đã cập nhật':'Đã thêm '+name);
   const keepCls=o.cls; resetSForm(); $('#sClass').value=keepCls; $('#sName').focus();
@@ -1233,7 +1235,7 @@ const SYNC=createSync({app:'phieu',cols:['students','sessions','reports'],get:c=
       for(const k of ['days','nuoc','plans'])if(lich[k]&&lich[k][o]!==undefined){if(lich[k][n]===undefined)lich[k][n]=lich[k][o];delete lich[k][o];ch=true;}
       if(lich.bai)for(const d in lich.bai)if(lich.bai[d][o]!==undefined){if(lich.bai[d][n]===undefined)lich.bai[d][n]=lich.bai[d][o];delete lich.bai[d][o];ch=true;}
       if(ch)saveLich();}}catch(e){}},
-  onChange:()=>{ltSync();const fresh=!$('#fStudent').value;fillStudentSelects();const v=($('nav.tabs button.on')||{}).dataset;
+  onChange:()=>{if(window.gopTheo)gopTheo();ltSync();const fresh=!$('#fStudent').value;fillStudentSelects();const v=($('nav.tabs button.on')||{}).dataset;
     if(v&&v.v==='hs')renderStudents(); if(v&&v.v==='luu')renderSaved();if(v&&v.v==='lotrinh'&&window.TG_MODE)renderPlan();
     // máy mới chưa có HS: kéo danh sách về xong thì điền sẵn phiếu cho HS đầu tiên
     if(fresh&&$('#fStudent').value)prefillFor($('#fStudent').value,false);
@@ -2186,6 +2188,7 @@ $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)retu
   if(b.dataset.tg==='on')tgDo({action:'tgSave',user:a.user,ten:a.ten,on:!a.on},a.on?'Đã tắt – máy trợ giảng sẽ bị đăng xuất':'Đã bật lại tài khoản');
   if(b.dataset.tg==='del'&&confirm(`Xoá tài khoản "${a.user}" (${a.ten})? Máy trợ giảng sẽ bị đăng xuất. Phiếu đã ghi vẫn giữ nguyên.`))tgDo({action:'tgDel',user:a.user},'Đã xoá tài khoản');};
 </script>
+<script src="gop-hs.js?v=202612291100"></script>
 <script src="tao-tk.js?v=202612290600"></script>
 </body>
 </html>
