@@ -51,11 +51,13 @@ function ktOpen(){
   $('#kRaw').value=kt.raw||'';
   ktTable();ktHist();ktPool();ktRender();
 }
+const noMax=v=>Math.max(0,...(String(v??'').match(/\d+/g)||[]).map(Number));
 function ktDefaults(){ // buổi số: bài khảo cùng ngày, không thì buổi khảo gần nhất + 1
   const s=stu(kt.studentId); if(!s)return;
   const ts=db.tests.filter(x=>x.studentId===s.id).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);
   const same=ts.find(x=>x.date===kt.date), last=ts[ts.length-1];
-  if(same)kt.no=same.no; else if(last&&+last.no)kt.no=+last.no>=(+s.total||12)?1:+last.no+1; else kt.no=(+s.done||0)+1;
+  const n=noMax(last&&last.no); // "5+6" = 2 ca trong 1 buổi
+  if(same)kt.no=same.no; else if(n)kt.no=n>=(+s.total||12)?1:n+1; else kt.no=(+s.done||0)+1;
 }
 function ktPool(){
   const p=db.vocab[kt.studentId]||[];
@@ -83,6 +85,10 @@ $('#kStudent').onchange=()=>{
 function ktNBtn(){$$('.kn button').forEach(b=>b.classList.toggle('on',+b.dataset.n===+kt.n));}
 $$('.kn button').forEach(b=>b.onclick=()=>{kt.n=+b.dataset.n;$('#k_n').value=kt.n;ktNBtn();ktKeep();});
 $('#kRaw').addEventListener('input',()=>{kt.raw=$('#kRaw').value;ktKeep();});
+
+// ô Bài phải ghi rõ (giống Phiếu học tập): trống hoặc chỉ "Unit" thì viền đỏ, chưa cho lưu
+const unitOk=v=>{v=String(v||'').trim();return !!v&&!/^unit\s*[.:\-]?$/i.test(v);};
+function ktUnit(){const bad=!unitOk($('#k_unit').value);$('#k_unit').classList.toggle('bad',bad);$('#kUnitWarn').style.display=bad?'block':'none';return !bad;}
 
 /* ---------- Tạo bài khảo ---------- */
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -221,6 +227,7 @@ async function ktPullLinks(){
 function ktSave(){
   if(!kt.studentId||!kt.items.length){toast('Chưa có bài khảo để lưu');return null;}
   if(!kt.date){toast('Chưa chọn ngày');return null;}
+  if(!ktUnit()){ktToi($('#k_unit'));toast('Ghi rõ bài khảo (ví dụ Unit 5) rồi lưu lại');return null;}
   const left=kt.items.filter(x=>x.ok==null).length;
   if(left&&!confirm(`Còn ${left} từ chưa chấm (tính là chưa thuộc). Vẫn lưu?`))return null;
   kt.items.forEach(x=>{if(x.ok==null)x.ok=false;});
@@ -262,7 +269,7 @@ function ktHist(){
 }
 $('#kPoolClear').onclick=()=>{if(confirm('Xoá hết danh sách từ chưa thuộc của HS này?')){db.vocab[kt.studentId]=[];persist();ktPool();}};
 
-/* ---------- Ảnh mặt sau ---------- */
+/* ---------- Ảnh mặt sau: cùng mẫu C với Phiếu học tập (.sheet.c2) ---------- */
 function ktSheetHTML(blank){
   const s=stu(kt.studentId)||{name:'',cls:''}, [d,m,y]=dmy(kt.date), L=window.LOGO||'';
   const its=kt.items, rows=Math.max(1,Math.ceil(its.length/3));
@@ -273,68 +280,106 @@ function ktSheetHTML(blank){
       else if(x.ok===false){a=(x.ans?`<span class="hw bl st">${esc(x.ans)}</span> `:'')+`<span class="hw">${esc(x.en)}</span>`;mk='✗';}
       else if(x.ans)a=`<span class="hw bl">${esc(x.ans)}</span>`;
     }
-    return `<div class="kt-it"><span class="kt-n">${i+1}</span><div class="kt-c"><div class="kt-vi one" data-max="12.5" data-min="8">${esc(x.vi)}</div><div class="kt-a one" data-max="15" data-min="9">${a}</div></div><span class="kt-mk">${mk}</span></div>`;
+    return `<div class="kt-it" data-to="w${i}"><span class="kt-n">${i+1}</span><div class="kt-c"><div class="kt-vi">${esc(x.vi)}</div><div class="kt-a">${a}</div></div><span class="kt-mk">${mk}</span></div>`;
   };
-  const wrong=its.filter(x=>x.ok===false);
-  const miss=blank?'':`<div class="sh-h green">TỪ CHƯA THUỘC – CON HỌC LẠI NHÉ</div>
+  const wrong=its.filter(x=>x.ok===false), graded=its.length>0&&its.every(x=>x.ok!=null);
+  // chấm xong và thuộc từ 80% trở lên thì đóng dấu, như ô BTVN của Phiếu học tập
+  const stamp=!blank&&graded&&kScore()/its.length>=.8;
+  // chưa chấm từ nào thì chưa hiện mục "từ chưa thuộc" (tránh khen nhầm khi con chưa làm)
+  const miss=blank||!its.some(x=>x.ok!=null)||(!wrong.length&&!graded)?'':`<div class="sh-h n2">TỪ CHƯA THUỘC – CON HỌC LẠI NHÉ</div>
     <div class="sw g"><div class="kt-miss">${wrong.length?wrong.map((x,i)=>`<div>${i+1}. <span class="hw">${esc(x.en)}</span> – ${esc(x.vi)}</div>`).join('')
-      +'<div class="nt">Con viết mỗi từ 3 lần và học thuộc, buổi sau cô khảo lại các từ này ạ.</div>'
-      :'<div class="ok"><span class="hw">Con thuộc hết các từ hôm nay. Giỏi lắm! 🎉</span></div>'}</div></div>`;
+      +'<div class="nt">Con viết mỗi từ 3 lần và học thuộc, buổi sau Ms khảo lại các từ này nhé.</div>'
+      :'<div class="ok"><span class="hw">Con thuộc hết các từ hôm nay. Giỏi lắm!</span></div>'}</div></div>`;
   const unit=(kt.unit||'').trim();
-  return `<div class="sheet kt ${db.cfg.font==='print'?'print':'f-'+db.cfg.font}">
+  return `<div class="sheet c2 kt f-lora${blank?' trong':''}">
    <img class="wm" src="${L}">
    <div class="in">
-    <div class="sh-top"><img class="logo" src="${L}"><div class="sh-motto">KIÊN TRÌ - YÊU THƯƠNG - TIẾN BỘ</div><div class="sh-tag">MS. MINH THƯ</div></div>
-    <div class="sh-title">📚 PHIẾU HỌC TẬP 📚</div>
+    <div class="sh-top"><img class="logo" src="logo-c2.png"><div class="sh-motto">KIÊN TRÌ - YÊU THƯƠNG - TIẾN BỘ</div><div class="sh-tag">MS. MINH THƯ</div></div>
+    <div class="sh-title">PHIẾU HỌC TẬP</div>
     <div class="sh-badge">2</div>
     <div class="sh-sub">THEO DÕI TIẾN ĐỘ HỌC TẬP VÀ ĐÁNH GIÁ CỦA HỌC VIÊN</div>
     <div class="sh-info">
-      <div><div class="sh-lab">HỌ TÊN HỌC VIÊN | LỚP</div><div class="sw o"><div class="sh-box"><span class="hw">${esc(s.name)}${s.cls?' | '+esc(s.cls):''}</span></div></div></div>
-      <div><div class="sh-lab">NGÀY HỌC</div><div class="sw o"><div class="sh-box"><span class="hw">${d}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${m}</span>&nbsp;<b>/ ${y||'2026'}</b></div></div></div>
-      <div><div class="sh-lab">SỐ BUỔI / 1 KHÓA</div><div class="sw o"><div class="sh-box"><span class="hw">${two(kt.no)}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${esc(s.total||'')}</span></div></div></div>
+      <div><div class="sh-lab">HỌ TÊN HỌC VIÊN | LỚP</div><div class="sw o"><div class="sh-box" data-to="kFind"><span class="hw">${esc(s.name)}${s.cls?' | '+esc(s.cls):''}</span></div></div></div>
+      <div><div class="sh-lab">NGÀY HỌC</div><div class="sw o"><div class="sh-box" data-to="k_date"><span class="hw">${d}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${m}</span>&nbsp;<b>/ ${y||'2026'}</b></div></div></div>
+      <div><div class="sh-lab">SỐ BUỔI / 1 KHÓA</div><div class="sw o"><div class="sh-box" data-to="k_no"><span class="hw">${esc(two(kt.no))}</span>&nbsp;<b>/</b>&nbsp;<span class="hw">${esc(s.total||'')}</span></div></div></div>
     </div>
-    <div class="sh-h navy">KHẢO TỪ VỰNG${unit&&unit!=='Unit'?` – <span class="hw" style="font-size:19px">${esc(unit)}</span>`:''}</div>
+    <div class="sh-h n1" data-to="k_unit"><span>KHẢO TỪ VỰNG${unitOk(unit)?' – '+esc(unit):''}</span></div>
     <div class="kt-sub">Đọc nghĩa tiếng Việt – viết từ tiếng Anh</div>
     <div class="sw p"><div class="kt-box">
-      <div class="kt-grid" style="grid-template-rows:repeat(${rows},auto)">${its.map(cell).join('')}</div>
-      <div class="kt-tot">TỔNG: <div class="sh-box"><span class="hw">${blank?'':kScore()}</span>&nbsp;<b>/ ${its.length}</b></div></div>
+      <div class="kt-grid" style="grid-template-rows:repeat(${rows},1fr)">${its.map(cell).join('')}</div>
+      <div class="kt-tot">TỔNG: <div class="sh-box"><span class="hw">${blank||!its.some(x=>x.ok!=null)?'....':kScore()}</span>&nbsp;<b>/ ${its.length}</b></div></div>
+      ${stamp?'<img class="stamp" src="stamp.png" alt="">':''}
     </div></div>
     ${miss}
    </div>
    <div class="sh-foot"><div><span>THÔNG TIN LIÊN HỆ</span><span>SĐT: 0966.101.957 (Ms. Minh Thư)</span><span>GROW WITH ENGLISH</span></div></div>
   </div>`;
 }
-function ktShrink(root){root.querySelectorAll('.one').forEach(el=>{let s=+el.dataset.max;el.style.fontSize=s+'px';
-  while(s>+el.dataset.min&&el.scrollWidth>el.clientWidth+.5){s-=.5;el.style.fontSize=s+'px';}});}
-function ktRender(blank){
-  const h=$('#ktExport'); h.innerHTML=ktSheetHTML(blank); ktShrink(h);
-  if(blank)return;
-  $('#kPrev').innerHTML=h.innerHTML; ktFitPrev();
+// chữ đều 14–15px; từ nào quá dài mới co nhẹ (không dưới 13px), vẫn dài thì xuống dòng
+function ktFitAll(root){root.querySelectorAll('.kt-vi,.kt-a').forEach(el=>{
+  const vi=el.classList.contains('kt-vi'),max=vi?14:15,line=vi?1.22:1.3,n=vi?2:1;
+  for(let s=max;s>=13;s-=.5){el.style.fontSize=s+'px';if(el.firstChild&&ktH(el)>s*line*n+2&&s>13)continue;break;}
+  if(ktH(el)>parseFloat(el.style.fontSize)*line*n+2)el.style.fontSize=max+'px';});}
+function ktH(el){const r=document.createRange();r.selectNodeContents(el);const b=r.getBoundingClientRect(),k=el.offsetWidth?el.getBoundingClientRect().width/el.offsetWidth:1;return b.height/(k||1);}
+function ktRender(){ktUnit();$('#kPrev').innerHTML=ktSheetHTML();ktFitPrev();ktPre();}
+// máy tính: phiếu xem trước luôn hiện TRỌN, đứng yên, to hết chiều cao màn hình (giống Phiếu học tập)
+function ktFitPrev(){
+  const wrap=$('#kPrevWrap'),el=$('#kPrev'),card=wrap.closest('.card'),big=innerWidth>900;
+  const w=wrap.parentElement.clientWidth-(big?152:0);if(w<=0)return; // 152 = cột nút bên phải
+  ktFitAll(el);
+  const sh=el.firstElementChild?el.firstElementChild.offsetHeight:0;let k=w/630;
+  if(big&&sh){const r=card.getBoundingClientRect(),other=wrap.getBoundingClientRect().top-r.top+12;k=Math.max(.4,Math.min(k,(innerHeight-76-8-other)/sh));}
+  wrap.style.width=630*k+'px';el.style.transform=`scale(${k})`;wrap.style.height=sh*k+'px';
 }
-function ktFitPrev(){const w=$('#kPrevWrap').clientWidth;if(!w)return;const k=w/630,el=$('#kPrev');el.style.transform=`scale(${k})`;
-  $('#kPrevWrap').style.height=(el.firstElementChild?el.firstElementChild.offsetHeight*k:0)+'px';}
 window.addEventListener('resize',ktFitPrev);
+// bấm vào ô nào trên phiếu xem trước thì tới đúng ô nhập
+function ktToi(el){if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});
+  el.classList.add('k-toi');setTimeout(()=>el.classList.remove('k-toi'),1800);}
+$('#kPrev').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const t=b.dataset.to;
+  ktToi(/^w\d+$/.test(t)?$(`#kTable .kr[data-i="${t.slice(1)}"] [data-k=ans]`):$('#'+t));});
 
 const ktName=blank=>{const s=stu(kt.studentId);const[d,m,y]=dmy(kt.date);
   return `${blank?'DeKhaoTu':'KhaoTu'}_${(s?s.name:'HS').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/\s+/g,'_')}_${d}-${m}-${y}.png`;};
-async function ktPNG(blank){
-  if(!window.html2canvas){toast('Chưa tải được công cụ chụp ảnh – kiểm tra mạng internet');throw new Error('no html2canvas');}
-  if(!kt.items.length){toast('Chưa có bài khảo');throw new Error('empty');}
-  if(!blank&&!ktSave())throw new Error('chưa lưu');
-  await document.fonts.ready; ktRender(blank);
-  const c=await html2canvas($('#ktExport .sheet'),{scale:2,backgroundColor:'#ffffff',logging:false});
-  if(blank)ktRender();
-  return new Promise(res=>c.toBlob(res,'image/png'));
+// ảnh dựng trong khung riêng (không đụng phiếu đang xem) và dựng sẵn ngầm → bấm sao chép là có ngay
+let ktCache={key:null,job:null};
+function ktImg(html){
+  if(ktCache.key===html)return ktCache.job;
+  const job=(async()=>{
+    const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';h.innerHTML=html;$('#ktExport').appendChild(h);
+    try{await document.fonts.ready;ktFitAll(h);await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+      const c=await html2canvas(h.firstElementChild,{scale:2,backgroundColor:'#ffffff',logging:false});
+      const s=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+      return new Blob([u],{type:'image/png'}); // toBlob có máy chậm 7 giây → dùng toDataURL
+    }finally{h.remove();}})();
+  ktCache={key:html,job}; job.catch(()=>{if(ktCache.job===job)ktCache={key:null,job:null};});
+  return job;
+}
+function ktPre(){clearTimeout(ktPre.t);ktPre.t=setTimeout(()=>{if(window.html2canvas&&kt.items.length)ktImg(ktSheetHTML());},800);}
+function ktReady(blank){ // kiểm tra + lưu ngay trong cú bấm, xong mới dựng ảnh
+  if(!window.html2canvas){toast('Chưa tải được công cụ chụp ảnh – kiểm tra mạng internet');return false;}
+  if(!kt.items.length){toast('Chưa có bài khảo');return false;}
+  return blank||!!ktSave();
+}
+// link nhóm Zalo: dùng chung link đã lưu ở trang Phiếu học tập trên máy này; chưa có thì hỏi 1 lần
+function ktZalo(){
+  let l=db.cfg.zalo;
+  if(!l)try{l=JSON.parse(localStorage.getItem('gwe-phieu-hoc-tap-v1')||'{}').cfg?.zalo;}catch(e){}
+  if(!l){l=(prompt('Dán link nhóm Zalo để sao chép ảnh xong tự mở nhóm (chỉ cần làm 1 lần):')||'').trim();
+    if(!/^https:\/\/zalo\.me\//.test(l)){if(l)toast('Link phải bắt đầu bằng https://zalo.me/');return;}
+    db.cfg.zalo=l;persist();}
+  if(!window.open(l,'_blank'))location.href=l;
 }
 function ktMsg(){const s=stu(kt.studentId)||{name:''};const[d,m]=dmy(kt.date);const w=kt.items.filter(x=>x.ok===false).length;
   return `Ms. Minh Thư gửi phụ huynh kết quả khảo từ vựng ngày ${d}/${m} của con ${s.name.split(' ').pop()}: đúng ${kScore()}/${kt.items.length} từ.`+
     (w?` ${w} từ con chưa thuộc cô ghi ở cuối phiếu, PH nhắc con học lại giúp cô ạ.`:' Con thuộc hết, PH khen con giúp cô nhé ạ!');}
-$('#kDown').onclick=async()=>{try{download(await ktPNG(),ktName());}catch(e){console.error(e);}};
-$('#kBlank').onclick=async()=>{try{download(await ktPNG(true),ktName(true));}catch(e){console.error(e);}};
-$('#kCopy').onclick=async()=>{try{const b=await ktPNG();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Đã sao chép ảnh – mở Zalo và bấm Ctrl+V');}
-  catch(e){console.error(e);if(e.message!=='chưa lưu'&&e.message!=='empty'){toast('Trình duyệt không cho sao chép ảnh – đã tải ảnh về máy');try{download(await ktPNG(),ktName());}catch(_){}}}};
-$('#kShare').onclick=async()=>{try{const b=await ktPNG();const f=new File([b],ktName(),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:ktMsg()});
+$('#kDown').onclick=async()=>{if(!ktReady())return;try{download(await ktImg(ktSheetHTML()),ktName());}catch(e){console.error(e);}};
+$('#kBlank').onclick=async()=>{if(!ktReady(true))return;try{download(await ktImg(ktSheetHTML(true)),ktName(true));}catch(e){console.error(e);}};
+$('#kCopy').onclick=async()=>{if(!ktReady())return;const job=ktImg(ktSheetHTML());
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':job})]);toast('Đã lưu và sao chép ảnh – vào nhóm Zalo bấm Ctrl+V');ktZalo();}
+  catch(e){console.error(e);toast('Trình duyệt không cho sao chép ảnh – đã tải ảnh về máy, kéo ảnh vào nhóm Zalo');try{download(await job,ktName());ktZalo();}catch(_){}}};
+// chỉ gửi ảnh, không kèm lời nhắn (giống Phiếu học tập)
+$('#kShare').onclick=async()=>{if(!ktReady())return;try{const b=await ktImg(ktSheetHTML());const f=new File([b],ktName(),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
   else{download(b,ktName());toast('Máy này không hỗ trợ chia sẻ trực tiếp – đã tải ảnh về');}}catch(e){if(e.name!=='AbortError')console.error(e);}};
 $('#kMsg').onclick=async()=>{try{await navigator.clipboard.writeText(ktMsg());toast('Đã sao chép lời nhắn');}catch(e){prompt('Sao chép lời nhắn:',ktMsg());}};
 

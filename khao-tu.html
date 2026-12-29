@@ -4,11 +4,11 @@
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=202611021041"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khảo Từ Vựng</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" href="logo.png"><link rel="preload" as="image" href="logo-c2.png">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
 <script src="logo.js?v=202611111700"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202611151000">
+<link rel="stylesheet" href="style.css?v=202612290900">
 <style>
 .ks{display:flex;gap:6px}.ks select{flex:1;min-width:0}.ks .btn{padding:8px 10px;white-space:nowrap}
 .sf{border:1px dashed var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:10px;background:#FFFCF7}
@@ -19,6 +19,33 @@
 .ku-it{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border-bottom:1px dashed #eee3d3;font-size:14px;cursor:pointer;opacity:.55}
 .ku-it.on{opacity:1}.ku-it input{flex:0 0 auto}
 .ku-n{color:var(--muted);min-width:18px}.ku-t{border:1px solid #d9d0c2;border-radius:6px;padding:0 6px;font-size:12px;white-space:nowrap}
+/* phiếu khảo từ: cùng mẫu với Phiếu học tập (.sheet.c2 trong style.css) – mục 1 xanh lá, mục 2 cam */
+.sheet.c2.kt .sh-h{max-width:100%;text-align:left}
+.sheet.c2.kt .sh-h::before{flex:none}
+.sheet.c2.kt .kt-sub{color:#5E8A52;font-size:13.5px;margin:-4px 0 11px}
+.sheet.c2.kt .kt-box{border:1.6px solid var(--g);border-radius:14px;padding:12px 10px 10px}
+.sheet.c2.kt .kt-grid{gap:6px 7px}
+.sheet.c2.kt .kt-it{position:relative;height:auto;min-height:48px;align-items:flex-start;gap:5px;border:1.4px solid #9CCB86;border-radius:10px;padding:4px 4px 2px 4px}
+.sheet.c2.kt .kt-n{width:19px;height:19px;background:var(--g);font-size:11px;margin-top:0}
+.sheet.c2.kt .kt-c{align-self:stretch;justify-content:space-between}
+.sheet.c2.kt .kt-vi{font-size:14px;line-height:1.22;white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
+.sheet.c2.kt .kt-a{font-size:15px;line-height:1.3;min-height:20px;white-space:normal;overflow-wrap:anywhere;margin-left:-20px;padding:0 15px 0 0}
+.sheet.c2.kt .kt-a .hw{white-space:normal;line-height:1.3}
+.sheet.c2.kt .hw.bl{color:#1E4FA8}
+.sheet.c2.kt .kt-mk{position:absolute;right:5px;bottom:2px;color:#C62828}
+.sheet.c2.kt.trong .kt-it{min-height:64px} /* đề trống: chừa chỗ viết tay */
+.sheet.c2.kt .kt-tot{justify-content:center;margin-top:11px;color:var(--g2);letter-spacing:.8px;min-height:34px}
+.sheet.c2.kt .kt-box .stamp{position:absolute;right:-20px;bottom:-46px;width:96px}
+.sheet.c2.kt .kt-miss{border:1.6px solid var(--g);border-radius:14px;font-size:14px;padding:10px 16px}
+.sheet.c2.kt .kt-miss .nt{font-size:13px;color:#5E8A52}
+.k-warn{display:none;color:#B23A12;font-size:13px;margin:6px 0 0}
+.kp{display:grid;gap:10px}
+:root{--pvt:76px}
+#kPrevWrap{margin:0 auto}
+@media(min-width:901px){.kp{grid-template-columns:minmax(0,1fr) 138px;gap:14px;align-items:start}.kp .btns{flex-direction:column;flex-wrap:nowrap;margin:0}.kp .btn{width:100%;padding:10px 8px;font-size:14px;line-height:1.3;white-space:normal}.kp-c{padding:10px 12px}.kp-c h3{margin:0 0 8px}}
+#kPrev [data-to]{cursor:pointer}
+@media(hover:hover){#kPrev [data-to]:hover{outline:3px solid #C65F1B;outline-offset:2px}}
+.k-toi{outline:3px solid #C65F1B!important;outline-offset:2px}
 .ku-vi{flex:1;min-width:0}.ku-en{color:#C62828;font-weight:700;text-align:right}
 </style>
 </head>
@@ -47,9 +74,10 @@
     </div>
     <div class="row">
       <div><label class="f">Ngày</label><input type="date" id="k_date"></div>
-      <div><label class="f">Buổi số</label><input type="number" id="k_no" min="1"></div>
+      <div><label class="f">Buổi số</label><input type="text" id="k_no" inputmode="tel" autocomplete="off"></div>
       <div><label class="f">Bài</label><input type="text" id="k_unit" placeholder="Unit 3"></div>
     </div>
+    <p class="k-warn" id="kUnitWarn">Ghi rõ bài khảo, ví dụ "Unit 5" – để trống hoặc chỉ ghi "Unit" thì chưa lưu được.</p>
    </div>
 
    <div class="card">
@@ -102,15 +130,15 @@
   </div>
 
   <div class="sticky">
-   <div class="card">
+   <div class="card kp-c">
     <h3>Xem trước mặt sau – khảo từ</h3>
-    <div id="kPrevWrap"><div id="kPrev"></div></div>
+    <div class="kp"><div id="kPrevWrap"><div id="kPrev"></div></div>
     <div class="btns">
+      <button class="btn" id="kCopy">📋 Sao chép ảnh + mở nhóm Zalo</button>
       <button class="btn n" id="kShare">📤 Gửi Zalo (điện thoại)</button>
-      <button class="btn" id="kCopy">📋 Sao chép ảnh (dán vào Zalo PC)</button>
       <button class="btn g" id="kDown">⬇️ Tải ảnh</button>
       <button class="btn g" id="kMsg">💬 Sao chép lời nhắn</button>
-    </div>
+    </div></div>
    </div>
   </div>
  </div>
@@ -149,7 +177,7 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 $('#appLogo').src=window.LOGO||'';
 </script>
 <script src="khao-link.js?v=202611131930"></script>
-<script src="khao-tu.js?v=202611132100"></script>
+<script src="khao-tu.js?v=202612291200"></script>
 <script src="kho-link-tu.js?v=202612211500"></script>
 </body>
 </html>
