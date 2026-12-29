@@ -462,7 +462,7 @@ $$('nav.tabs button').forEach(b=>b.onclick=()=>{
   $$('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
   if(b.dataset.v==='luu')renderSaved(); if(b.dataset.v==='hs')renderStudents(); if(b.dataset.v==='caidat'){loadCfg();if(window.tgLoad)tgLoad();} if(b.dataset.v==='lich')renderLich(); if(b.dataset.v==='lotrinh')renderPlan(); if(b.dataset.v==='cs'&&window.renderCs)renderCs();
-  if(b.dataset.v==='nhap')updatePreview();
+  if(b.dataset.v==='nhap')updatePreview();else tenThe();
 });
 
 /* ---------- Form ---------- */
@@ -927,7 +927,9 @@ function renderVp(){
   $('#vpList').innerHTML=`<b>❗ Cần cảnh cáo${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +`<div class="hint">Muốn ghi lên ảnh phiếu thì tích ô dưới đây${on?' (có thêm câu lưu ý vì buổi này con phạm thêm)':''}.</div>`;
 }
-function updatePreview(){tbVe();ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){tbVe();ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;tenThe();fitText();fitPreview();preRender();}
+// tên thẻ trình duyệt luôn là tên em đang hiện trên phiếu; ở trang khác thì chỉ ghi tên web (cô yêu cầu 2026-12-29)
+function tenThe(){const s=$('nav.tabs button[data-v=nhap]').classList.contains('on')&&stu($('#fStudent').value);document.title=(s?'✍️ '+s.name+' – ':'')+'Phiếu Học Tập';}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -2049,7 +2051,7 @@ const goLich=()=>{if(!lich.on)return;
   if(g||m){history.replaceState(null,'',location.pathname);ghiPhieu(g?decodeURIComponent(g[1]):'',g?g[2]:'',m?decodeURIComponent(m[1]):'');}};
 function ghiPhieu(sid,day,id){
   napDau=false; // mở đúng em được bấm, không tự mở phiếu dở của em khác
-  if(id){const x=db.sessions.find(y=>y.id===id);if(x){$('nav.tabs button[data-v=nhap]').click();ocrHide();writeForm(x);setEditing(x.id);updatePreview();nbGo();window.scrollTo({top:0});document.title='✍️ '+((stu(x.studentId)||{}).name||'')+' – Phiếu Học Tập';return;}
+  if(id){const x=db.sessions.find(y=>y.id===id);if(x){$('nav.tabs button[data-v=nhap]').click();ocrHide();writeForm(x);setEditing(x.id);updatePreview();nbGo();window.scrollTo({top:0});return;}
     toast('Không tìm thấy phiếu này');return;}
   const s=stu(sid);if(!s){toast('Không tìm thấy học sinh');return;}
   const p=sessOf(sid).filter(x=>x.fDate&&x.fDate<day).sort((a,b)=>(a.fDate+a.created).localeCompare(b.fDate+b.created)).pop();
@@ -2059,7 +2061,6 @@ function ghiPhieu(sid,day,id){
   // nội dung cô ghi trước ở Lịch học cho ngày này → điền vào ô Ngữ pháp
   const bai=baiGet(sid,day);if(bai.g)$('#fGram').value=bai.g;if(bai.n)$('#fNext').value=bai.n;if(bai.p)$('#fPrep').value=bai.p;
   updatePreview();window.scrollTo({top:0});nbDau();
-  document.title='✍️ '+s.name+' – Phiếu Học Tập';
 }
 if(lich.on&&(lich.alerts||[]).length)$('#navPlan').textContent='🧭 Lộ trình ('+lich.alerts.length+')';
 goLich();window.addEventListener('hashchange',goLich);
