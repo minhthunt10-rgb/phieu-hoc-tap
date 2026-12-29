@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612290900">
+<link rel="stylesheet" href="style.css?v=202612292300">
 </head>
 <body>
 <header class="app">
@@ -189,11 +189,6 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
     <div id="nuocBox" class="nuoc-box" style="display:none;margin:0 0 12px">
       <label class="nuoc-ck"><input type="checkbox" id="nuocCk"> 🥤 Uống nước hôm nay</label>
       <div id="nuocNote" class="nuoc-note"></div>
-    </div>
-    <!-- Chăm sóc PH: chỉ máy cô (lưu trong lich.cs, không lên phiếu, không đồng bộ) -->
-    <div id="csBox" class="nuoc-box cs-box" style="display:none;margin:0 0 12px">
-      <label class="nuoc-ck cs-ck"><input type="checkbox" id="csCk"> 📞 Đã gọi chăm sóc PH (tháng này)</label>
-      <div id="csNote" class="nuoc-note"></div>
     </div>
     <details class="nb-them"><summary>Cách ghi nhanh, lớp ghép và dán phiếu từ máy khác</summary>
     <p class="hint">Trên máy tính: gõ xong bấm <b>Enter</b> để đi tiếp ô cần ghi (phần trăm, điểm khảo, bài giao, đoạn từ, lưu). Ở ô giao bài, <b>Tab</b> sang số trang rồi sang bài kế; hết bài thì bấm Tab ở ô trống. <b>Ctrl + Enter</b> lưu và sang em tiếp, <b>Ctrl + S</b> lưu.</p>
@@ -394,14 +389,22 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 <!-- ================= CHĂM SÓC PHỤ HUYNH (chỉ máy cô) ================= -->
 <section class="view" id="v-cs">
  <div class="card">
-  <h3>📞 Chăm sóc phụ huynh</h3>
+  <h3>Chăm sóc phụ huynh</h3>
   <div id="csSum"></div>
+  <div id="csTuan" role="group" aria-label="Lịch gọi 7 ngày tới, bấm để chỉ xem một ngày"></div>
   <div class="cs-bar">
-   <input type="search" id="csFind" placeholder="🔍 Gõ tên học sinh…" autocomplete="off">
-   <select id="csFil"><option value="chua">Chưa chăm sóc tháng này</option><option value="can">Cần chú ý (có nhắc việc)</option><option value="all">Tất cả học sinh</option></select>
+   <input type="search" id="csFind" placeholder="Tìm tên học sinh" aria-label="Tìm tên học sinh" autocomplete="off">
+   <label class="cs-loc"><input type="checkbox" id="csChu"> Chỉ em cần chú ý</label>
+   <button type="button" class="btn g" id="csXepMo" data-a="xepmo" aria-expanded="false" aria-controls="csXep">Xếp lịch tự động</button>
+  </div>
+  <div id="csXep" hidden>
+   <div class="cs-g3"><label>Số PH mỗi ngày<input type="number" id="csXn" min="1" max="30" value="3"></label><label>Bắt đầu từ<input type="date" id="csXd"></label><label>Giờ gọi (không bắt buộc)<input type="time" id="csXg"></label></div>
+   <fieldset id="csXt"><legend>Gọi vào các ngày</legend><label><input type="checkbox" value="0" checked> T2</label><label><input type="checkbox" value="1" checked> T3</label><label><input type="checkbox" value="2" checked> T4</label><label><input type="checkbox" value="3" checked> T5</label><label><input type="checkbox" value="4" checked> T6</label><label><input type="checkbox" value="5" checked> T7</label><label><input type="checkbox" value="6" checked> CN</label></fieldset>
+   <p id="csXem" aria-live="polite"></p>
+   <button type="button" class="btn" id="csXok" data-a="xep">Xếp lịch</button>
   </div>
   <div id="csList"></div>
-  <p class="hint">Mỗi PH nên được chăm sóc <b>1 tháng 1 lần</b>. Web tự nhắc thêm khi em nghỉ 2 buổi liền, BTVN giảm, điểm kiểm tra thấp, sắp hết khóa hoặc lâu chưa có phiếu. Dữ liệu chỉ lưu trên máy này (đi kèm file Xuất lịch).</p>
+  <p class="hint">Mỗi phụ huynh nên được gọi 1 tháng 1 lần. Dữ liệu chỉ lưu trên máy này, đi kèm file Xuất lịch.</p>
  </div>
 </section>
 </main>
@@ -918,7 +921,7 @@ function renderVp(){
   $('#vpList').innerHTML=`<b>❗ Cần cảnh cáo${f}:</b><ul>${v.it.map(x=>`<li>${x.now?'<b>':''}${esc(x.sh[0].toUpperCase()+x.sh.slice(1))}${x.now?' – tính cả buổi này</b>':''}</li>`).join('')}</ul>`
     +`<div class="hint">Muốn ghi lên ảnh phiếu thì tích ô dưới đây${on?' (có thêm câu lưu ý vì buổi này con phạm thêm)':''}.</div>`;
 }
-function updatePreview(){tbVe();ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderCsBox)renderCsBox();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
+function updatePreview(){tbVe();ktCheck();checkUnits();renderPrevHw();renderVp();if(window.renderNuoc)renderNuoc();if(window.renderBaiBox)renderBaiBox();ltGuide();gnVe();tuVe();hqVe();chepVe();nbTom(readForm());const h=sheetHTML(readForm());$('#preview').innerHTML=h;$('#exportHolder').innerHTML=h;fitText();fitPreview();preRender();}
 // chữ ít thì phóng to cho vừa ô, chữ nhiều thì thu nhỏ để không tràn
 function fitText(){$$(".sheet .fit").forEach(el=>{
   if(!el.clientWidth)return; // ô đang ẩn (tab khác) – đo sẽ sai
@@ -1233,8 +1236,9 @@ const SYNC=createSync({app:'phieu',cols:['students','sessions','reports'],get:c=
   remap:(o,n)=>{$$('#fStudent option, #lStudent option').forEach(x=>{if(x.value===o)x.value=n;});
     // lịch học / uống nước / kế hoạch lưu theo id HS → chuyển theo id mới, không thì em biến khỏi lịch hoặc lấy phiếu cũ (2026-12-08)
     try{if(typeof lich==='object'&&lich){let ch=false;
-      for(const k of ['days','nuoc','plans'])if(lich[k]&&lich[k][o]!==undefined){if(lich[k][n]===undefined)lich[k][n]=lich[k][o];delete lich[k][o];ch=true;}
+      for(const k of ['days','nuoc','plans','csl'])if(lich[k]&&lich[k][o]!==undefined){if(lich[k][n]===undefined)lich[k][n]=lich[k][o];delete lich[k][o];ch=true;}
       if(lich.bai)for(const d in lich.bai)if(lich.bai[d][o]!==undefined){if(lich.bai[d][n]===undefined)lich.bai[d][n]=lich.bai[d][o];delete lich.bai[d][o];ch=true;}
+      if(lich.cs&&lich.cs[o]){lich.cs[n]=[...(lich.cs[n]||[]),...lich.cs[o]];delete lich.cs[o];ch=true;}
       if(ch)saveLich();}}catch(e){}},
   onChange:()=>{if(window.gopTheo)gopTheo();ltSync();const fresh=!$('#fStudent').value;fillStudentSelects();const v=($('nav.tabs button.on')||{}).dataset;
     if(v&&v.v==='hs')renderStudents(); if(v&&v.v==='luu')renderSaved();if(v&&v.v==='lotrinh'&&window.TG_MODE)renderPlan();
@@ -1243,7 +1247,7 @@ const SYNC=createSync({app:'phieu',cols:['students','sessions','reports'],get:c=
     // máy trợ giảng: kế hoạch cô vừa soạn kéo về thì hiện ngay (máy cô không vẽ lại để khỏi mất ô đang gõ)
     // phiếu trợ giảng vừa lưu kéo về → Lịch học lấy ngay phiếu mới nhất (cô yêu cầu 2026-12-08); máy cô đang gõ kế hoạch thì chờ gõ xong mới vẽ lại
     if(v&&v.v==='lich'){const a=document.activeElement;if(window.TG_MODE||!(a&&$('#lPrep').contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)))renderLich();else lichStale=true;}
-    if(window.renderBaiBox)renderBaiBox();tbVe(1);hqVe();}});
+    if(window.renderBaiBox)renderBaiBox();tbVe(1);hqVe();if(window.csDongBo)csDongBo();}});
 document.addEventListener('focusout',e=>{if(lichStale&&e.target.closest&&e.target.closest('#lPrep')){setTimeout(()=>{const a=document.activeElement;if(!(a&&$('#lPrep').contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName))){lichStale=false;renderLich();}},300);}});
 
 /* ---------- Lịch học: chỉ trên máy cô (khoá riêng, KHÔNG nằm trong db nên không đồng bộ) ---------- */
@@ -1298,7 +1302,7 @@ $('#nuocCk').onchange=e=>{const id=$('#fStudent').value;if(!id)return;const d=$(
 renderNuoc();
 
 /* 📞 Chăm sóc phụ huynh (cô yêu cầu 2026-11-26) – chỉ máy cô, lưu trong lich.cs[sid] = [{id,d,k,nd,ph,todo,han,done,quick}]
-   Mỗi PH 1 tháng 1 lần + web tự nhắc khi có chuyện cần báo PH. Không lên phiếu, không đồng bộ Sheet (ghi chú riêng tư về PH). */
+   lich.csl[sid] = {d,g,nd} lịch hẹn gọi (2026-12-29). Mỗi PH 1 tháng 1 lần + web tự nhắc khi có chuyện cần báo PH. Không lên phiếu, không đồng bộ Sheet (ghi chú riêng tư về PH). */
 if(lich.on)$('#navCs').style.display='';
 const CS_K=['Gọi điện','Nhắn Zalo','Gặp trực tiếp'];
 const CS_ND=['Báo tình hình học tháng này','Nhắc con làm BTVN','Báo điểm kiểm tra','Báo sắp hết khóa – gia hạn','Hỏi lý do con nghỉ','Lịch thi / lộ trình','Hỏi góp ý của PH'];
@@ -1320,66 +1324,8 @@ function csFlags(s){
   csLog(s.id).filter(x=>x.todo&&!x.done).forEach(x=>f.push([x.han&&x.han<=today()?'warn':'todo',`Việc hẹn PH: ${x.todo}${x.han?' (hạn '+csDm(x.han)+')':''}`]));
   return f;
 }
-function csNav(){const n=db.students.filter(s=>!csThis(s.id).length).length;$('#navCs').textContent='📞 Chăm sóc PH'+(n?' ('+n+')':'');}
-window.renderCsBox=()=>{
-  // cô bỏ ô này khỏi Nhập phiếu (2026-11-27) – chăm sóc PH ghi ở tab 📞 Chăm sóc PH
-  const box=$('#csBox'),id=$('#fStudent').value;box.style.display='none';if(!lich.on||!id||true)return;
-  const d=$('#fDate').value||today(),m=d.slice(0,7),th=csThis(id,m),s=stu(id),fl=s?csFlags(s):[];
-  $('#csCk').checked=th.length>0;$('#csCk').disabled=th.some(x=>!x.quick||x.d!==d);
-  $('#csNote').innerHTML=(th.length?`<span class="ok">✓ Tháng ${+m.slice(5)} đã chăm sóc PH: ${th.map(x=>csDm(x.d)+' '+x.k.toLowerCase()).join(', ')}.</span>`
-      :`<b>Mỗi PH 1 tháng 1 lần.</b> <span class="warn">Tháng ${+m.slice(5)} chưa chăm sóc PH em này.</span>`)
-    +(fl.length?`<div class="cs-fl">${fl.map(x=>`<span class="cs-f ${x[0]}">${esc(x[1])}</span>`).join('')}</div>`:'')
-    +` <a href="#" id="csGo">Ghi nội dung chi tiết ›</a>`;
-  $('#csGo').onclick=e=>{e.preventDefault();csOpen=id;$('#csFil').value='all';$('#csFind').value=s?s.name:'';$('#navCs').click();};
-};
-$('#csCk').onchange=e=>{const id=$('#fStudent').value;if(!id)return;const d=$('#fDate').value||today();lich.cs=lich.cs||{};let l=lich.cs[id]||[];
-  if(e.target.checked)l.push({id:uid(),d,k:'Gọi điện',nd:'',ph:'',todo:'',han:'',done:0,quick:1});else l=l.filter(x=>!(x.quick&&x.d===d));
-  if(l.length)lich.cs[id]=l;else delete lich.cs[id];saveLich();renderCsBox();csNav();toast(e.target.checked?'Đã ghi chăm sóc PH '+stu(id).name:'Đã bỏ tích chăm sóc PH');};
-let csOpen=null;
-window.renderCs=()=>{
-  const m=today().slice(0,7),q=$('#csFind').value.trim().toLowerCase(),fil=$('#csFil').value;
-  const all=db.students.slice().sort(byKhoi),done=all.filter(s=>csThis(s.id).length).length;
-  $('#csSum').innerHTML=`<div class="cs-sum"><b>Tháng ${+m.slice(5)}:</b> <span class="kt-tag cs-ok">${done}/${all.length} PH đã được chăm sóc</span>${done<all.length?` <span class="kt-tag cs-chua">${all.length-done} PH chưa</span>`:''}</div>`;
-  const rows=all.map(s=>({s,th:csThis(s.id),fl:csFlags(s)})).filter(r=>(!q||r.s.name.toLowerCase().includes(q))&&(fil==='all'||(fil==='chua'?!r.th.length:r.fl.length)));
-  rows.sort((a,b)=>(!!a.th.length-!!b.th.length)||(b.fl.length-a.fl.length));
-  $('#csList').innerHTML=rows.length?rows.map(({s,th,fl})=>{const lg=csLog(s.id),last=lg[lg.length-1];
-    return `<div class="cs-it${th.length?' ok':''}" data-id="${s.id}">
-    <div class="cs-h"><b>${esc(s.name)}</b><span class="hint">${esc(s.cls||'')}${s.parent?' · PH: '+esc(s.parent):''}</span>
-      ${th.length?`<span class="kt-tag cs-ok">✅ Đã chăm sóc ${th.map(x=>csDm(x.d)).join(', ')}</span>`:`<span class="kt-tag cs-chua">⏳ Chưa chăm sóc tháng ${+m.slice(5)}</span>`}</div>
-    ${fl.length?`<div class="cs-fl">${fl.map(x=>`<span class="cs-f ${x[0]}">${esc(x[1])}</span>`).join('')}</div>`:''}
-    ${last?`<div class="cs-last">Lần gần nhất: <b>${csDm(last.d)}/${last.d.slice(0,4)}</b> · ${esc(last.k)}${last.nd?' · '+esc(last.nd):''}${last.ph?' · <i>PH: '+esc(last.ph)+'</i>':''}</div>`:''}
-    <div class="btns"><button type="button" class="btn" data-a="add">📞 Ghi chăm sóc</button>${lg.length?`<button type="button" class="btn g" data-a="his">🕘 Lịch sử (${lg.length})</button>`:''}</div>
-    <div class="cs-form" data-f="add" ${csOpen===s.id?'':'hidden'}>
-      <div class="row"><div><label class="f">Ngày</label><input type="date" class="csD" value="${today()}"></div>
-      <div><label class="f">Hình thức</label><select class="csK">${CS_K.map(k=>`<option>${k}</option>`).join('')}</select></div></div>
-      <label class="f">Nội dung trao đổi</label><textarea class="csNd" rows="2" placeholder="VD: Báo con tiến bộ Part 5, nhắc ôn từ vựng"></textarea>
-      <div class="chips">${CS_ND.map(t=>`<button type="button">${esc(t)}</button>`).join('')}</div>
-      <label class="f">PH phản hồi / mong muốn</label><textarea class="csPh" rows="2" placeholder="VD: PH muốn con luyện thêm nói"></textarea>
-      <div class="row"><div><label class="f">Việc cần làm tiếp (nếu có)</label><input type="text" class="csTd" placeholder="VD: Gửi PH lịch thi thử"></div>
-      <div><label class="f">Hạn</label><input type="date" class="csHan"></div></div>
-      <div class="btns"><button type="button" class="btn" data-a="save">💾 Lưu</button><button type="button" class="btn g" data-a="close">Đóng</button></div>
-    </div>
-    <div class="cs-his" hidden>${lg.slice().reverse().map(x=>`<div class="cs-hi"><b>${csDm(x.d)}/${x.d.slice(0,4)}</b> · ${esc(x.k)}${x.nd?' · '+esc(x.nd):x.quick?' · <i>tích nhanh ở Nhập phiếu</i>':''}${x.ph?'<div><i>PH: '+esc(x.ph)+'</i></div>':''}
-      ${x.todo?`<div><label class="cs-td"><input type="checkbox" data-a="td" data-x="${x.id}" ${x.done?'checked':''}> Việc hẹn: ${esc(x.todo)}${x.han?' (hạn '+csDm(x.han)+')':''}</label></div>`:''}
-      <button type="button" class="cs-del" data-a="del" data-x="${x.id}" title="Xóa lần chăm sóc này">🗑</button></div>`).join('')}</div>
-  </div>`;}).join(''):`<p class="hint">${fil==='chua'?'🎉 Tháng này đã chăm sóc đủ PH.':'Không có học sinh phù hợp.'}</p>`;
-  csOpen=null;csNav();
-  $$('#csList .cs-it').forEach(it=>{const id=it.dataset.id,F=it.querySelector('.cs-form');
-    it.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const t=F.querySelector('.csNd');t.value=t.value.trim()?t.value.trim()+'; '+b.textContent:b.textContent;});
-    it.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,l=(lich.cs=lich.cs||{})[id]||[];
-      if(a==='add'){F.hidden=!F.hidden;if(!F.hidden)F.querySelector('.csNd').focus();}
-      if(a==='close')F.hidden=true;
-      if(a==='his'){const h=it.querySelector('.cs-his');h.hidden=!h.hidden;}
-      if(a==='save'){const v=c=>F.querySelector(c).value.trim(),d=v('.csD')||today();
-        const r={id:uid(),d,k:v('.csK'),nd:v('.csNd'),ph:v('.csPh'),todo:v('.csTd'),han:v('.csHan'),done:0};
-        const qi=l.findIndex(x=>x.quick&&x.d.slice(0,7)===d.slice(0,7)); // thay lần tích nhanh trong tháng bằng bản ghi chi tiết
-        if(qi>=0)l.splice(qi,1);l.push(r);lich.cs[id]=l;saveLich();toast('Đã lưu chăm sóc PH '+stu(id).name);renderCs();renderCsBox();}
-      if(a==='td'){const x=l.find(y=>y.id===b.dataset.x);if(x){x.done=b.checked?1:0;saveLich();renderCs();it.ownerDocument.querySelector(`.cs-it[data-id="${id}"] .cs-his`).hidden=false;}}
-      if(a==='del'){const x=l.find(y=>y.id===b.dataset.x);if(!x||!confirm(`Xóa lần chăm sóc ngày ${csDm(x.d)}?`))return;
-        lich.cs[id]=l.filter(y=>y!==x);if(!lich.cs[id].length)delete lich.cs[id];saveLich();renderCs();renderCsBox();}};});
-};
-$('#csFind').oninput=renderCs;$('#csFil').onchange=renderCs;
-if(lich.on)csNav();
+// số trên menu = số PH đến hẹn hôm nay hoặc quá hẹn; giao diện + thao tác nằm ở cham-soc.js
+function csNav(){const n=db.students.filter(s=>{const x=(lich.csl||{})[s.id];return x&&x.d<=today();}).length;$('#navCs').textContent='📞 Chăm sóc PH'+(n?' ('+n+')':'');}
 const dowOf=iso=>(new Date(iso+'T00:00:00').getDay()+6)%7;
 // ô lịch "Trâm 10 (ca 1)", "LAN ANH VIP 4", "HUY IELTS 11 (ca 2) - TEST" → học sinh khớp tên + khối
 function matchCell(cell){
@@ -1640,7 +1586,7 @@ $('#lMissN').addEventListener('change',renderLich);
 const nmKey=n=>String(n||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 $('#lExport').onclick=()=>{
   // kèm lộ trình từng em + khung mẫu (cùng nằm trên máy cô)
-  const rows=db.students.filter(s=>lich.days[s.id]||(lich.plans||{})[s.id]||(lich.nuoc||{})[s.id]).map(s=>({name:s.name,cls:s.cls||'',days:lich.days[s.id]||null,plan:(lich.plans||{})[s.id]||null,nuoc:(lich.nuoc||{})[s.id]||null}));
+  const rows=db.students.filter(s=>lich.days[s.id]||(lich.plans||{})[s.id]||(lich.nuoc||{})[s.id]||(lich.cs||{})[s.id]||(lich.csl||{})[s.id]).map(s=>({name:s.name,cls:s.cls||'',days:lich.days[s.id]||null,plan:(lich.plans||{})[s.id]||null,nuoc:(lich.nuoc||{})[s.id]||null,cs:(lich.cs||{})[s.id]||null,csl:(lich.csl||{})[s.id]||null}));
   if(!rows.length){toast('Chưa có lịch để xuất');return;}
   const done={};Object.entries(lich.done||{}).forEach(([d,o])=>{done[d]=Object.keys(o).map(id=>(stu(id)||{}).name).filter(Boolean);});
   download(new Blob([JSON.stringify({kind:'lich-hoc',rows,done,tpl:lich.tpl||null},null,1)],{type:'application/json'}),`LichHoc_${today()}.json`);
@@ -1648,12 +1594,13 @@ $('#lExport').onclick=()=>{
 $('#lImport').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.kind!=='lich-hoc'||!Array.isArray(o.rows))throw 0;
     const find=(n,c)=>{const l=db.students.filter(s=>nmKey(s.name)===nmKey(n));return l.find(s=>(s.cls||'')===c)||l[0];};
-    const days={},plans={},nuoc={},miss=[];o.rows.forEach(r=>{const s=find(r.name,r.cls);if(!s){miss.push(r.name+(r.cls?' – '+r.cls:''));return;}
-      if(r.days)days[s.id]=r.days;if(r.plan)plans[s.id]=r.plan;if(r.nuoc)nuoc[s.id]=r.nuoc;});
-    if(!Object.keys(days).length&&!Object.keys(plans).length){toast('Chưa ghép được học sinh nào – đợi đồng bộ xong danh sách HS rồi nhập lại');return;}
+    const days={},plans={},nuoc={},cs={},csl={},miss=[];o.rows.forEach(r=>{const s=find(r.name,r.cls);if(!s){miss.push(r.name+(r.cls?' – '+r.cls:''));return;}
+      if(r.days)days[s.id]=r.days;if(r.plan)plans[s.id]=r.plan;if(r.nuoc)nuoc[s.id]=r.nuoc;if(r.csl)csl[s.id]=r.csl;
+      if(r.cs){const cu=(lich.cs||{})[s.id]||[];cs[s.id]=[...cu,...r.cs.filter(x=>!cu.some(y=>y.id===x.id))];}});
+    if(![days,plans,cs,csl].some(x=>Object.keys(x).length)){toast('Chưa ghép được học sinh nào – đợi đồng bộ xong danh sách HS rồi nhập lại');return;}
     if(Object.keys(lich.days).length&&!confirm(`Nhập lịch của ${Object.keys(days).length} học sinh? Lịch hiện có trên trình duyệt này sẽ được thay.`))return;
     const done={};Object.entries(o.done||{}).forEach(([d,ns])=>{done[d]={};ns.forEach(n=>{const s=find(n,'');if(s)done[d][s.id]=1;});});
-    lich={...lich,on:true,days,done,plans:{...(lich.plans||{}),...plans},nuoc:{...(lich.nuoc||{}),...nuoc}};if(o.tpl)lich.tpl=o.tpl;
+    lich={...lich,on:true,days,done,plans:{...(lich.plans||{}),...plans},nuoc:{...(lich.nuoc||{}),...nuoc},cs:{...(lich.cs||{}),...cs},csl:{...(lich.csl||{}),...csl}};if(o.tpl)lich.tpl=o.tpl;
     saveLich();$('#navLich').style.display='';$('#navPlan').style.display='';$('#navCs').style.display='';renderLich();
     toast(`Đã nhập lịch của ${Object.keys(days).length} học sinh`+(miss.length?` – ${miss.length} em chưa có trong danh sách`:''));
     if(miss.length)$('#lMsg').innerHTML=`<p class="hint" style="color:#b23">⚠️ Chưa có trong danh sách học sinh nên chưa nhập lịch: ${miss.map(esc).join('; ')}</p>`;
@@ -2196,7 +2143,9 @@ $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)retu
   if(b.dataset.tg==='on')tgDo({action:'tgSave',user:a.user,ten:a.ten,on:!a.on},a.on?'Đã tắt – máy trợ giảng sẽ bị đăng xuất':'Đã bật lại tài khoản');
   if(b.dataset.tg==='del'&&confirm(`Xoá tài khoản "${a.user}" (${a.ten})? Máy trợ giảng sẽ bị đăng xuất. Phiếu đã ghi vẫn giữ nguyên.`))tgDo({action:'tgDel',user:a.user},'Đã xoá tài khoản');};
 </script>
-<script src="gop-hs.js?v=202612291100"></script>
+<script src="cham-soc.js?v=202612292300"></script>
+<script src="gop-hs.js?v=202612292300"></script>
 <script src="tao-tk.js?v=202612290600"></script>
+<script src="tg-mk.js?v=202612292100"></script>
 </body>
 </html>

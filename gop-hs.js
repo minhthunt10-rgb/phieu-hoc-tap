@@ -13,6 +13,7 @@
       delete lich[k][o];ch=true;}
     if(lich.nuoc&&lich.nuoc[o]){lich.nuoc[n]=[...new Set([...(lich.nuoc[n]||[]),...lich.nuoc[o]])].sort();delete lich.nuoc[o];ch=true;}
     if(lich.cs&&lich.cs[o]){lich.cs[n]=[...(lich.cs[n]||[]),...lich.cs[o]].sort((a,b)=>String(a.d).localeCompare(String(b.d)));delete lich.cs[o];ch=true;}
+    if(lich.csl&&lich.csl[o]){if(!lich.csl[n])lich.csl[n]=lich.csl[o];delete lich.csl[o];ch=true;}
     for(const k of ['bai','done'])for(const d in lich[k]||{}){const x=lich[k][d];if(x&&x[o]!==undefined){if(x[n]===undefined)x[n]=x[o];delete x[o];ch=true;}}
     (lich.alerts||[]).forEach(a=>{if(a.sid===o){a.sid=n;ch=true;}});
     return ch;}
