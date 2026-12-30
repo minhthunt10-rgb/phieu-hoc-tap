@@ -6,7 +6,7 @@
 const KHO = 'https://khobaitap.msminhthu.com/grow-with-english-kit/', K = window.KHO_LINK || {}, NHO = 'gwe-kt-tu', MOI = 30;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const so = o => Object.keys(o).sort((a, b) => a - b), nha = document.getElementById('kvNha');
-let mo = false, khoi = '', unit = '', bai = null, nhom = '', tu = 1, den = MOI, tron = false, che = '', ds = [], sai = new Set(), lo = new Set(), trongPhieu = false, lan = 0;
+let mo = false, khoi = '', unit = '', bai = null, nhom = '', tu = 1, den = MOI, tron = false, che = '', ds = [], sai = new Set(), lo = new Set(), trongPhieu = false, lan = 0, soTu = 0, rut = []; // soTu: số từ muốn khảo (0 = hết đoạn); rut: các từ đã rút ngẫu nhiên trong đoạn
 try { const n = JSON.parse(localStorage.getItem(NHO)) || {}; if (K[n.k] && K[n.k][n.u]) { khoi = n.k; unit = n.u; } } catch (e) {}
 
 const o = document.createElement('div'); o.id = 'kv';
@@ -43,11 +43,16 @@ async function lay() { // tải từ của Unit đang chọn
 function chonDoan(a, b) {
   const n = goc().length; a = Math.round(+a) || 1; b = Math.round(+b) || n; if (a > b) [a, b] = [b, a];
   if (a > n) { a = 1; b = Math.min(MOI, n); } // đoạn được giao không có trong Unit này
-  tu = Math.max(1, a); den = Math.min(n, b); sai.clear(); xep();
+  tu = Math.max(1, a); den = Math.min(n, b); rutTu();
 }
-function xep() { // xếp lại danh sách theo thứ tự hoặc xáo trộn (Fisher–Yates)
-  ds = []; for (let i = tu - 1; i < den; i++) ds.push(i);
-  if (tron) for (let i = ds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ds[i], ds[j]] = [ds[j], ds[i]]; }
+const xao = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }; // Fisher–Yates
+const tong = () => den - tu + 1, soKhao = () => soTu && soTu < tong() ? soTu : tong();
+function rutTu() { // rút ngẫu nhiên số từ cần khảo trong đoạn; đổi bộ từ thì bỏ các dấu Sai cũ
+  const a = []; for (let i = tu - 1; i < den; i++) a.push(i);
+  rut = (soKhao() < a.length ? xao(a).slice(0, soKhao()) : a).sort((x, y) => x - y); sai.clear(); xep();
+}
+function xep() { // chỉ đổi thứ tự, giữ nguyên bộ từ và dấu Sai
+  ds = tron ? xao([...rut]) : [...rut];
   lo.clear(); veBai(); veDs();
 }
 function veBai() {
@@ -55,8 +60,9 @@ function veBai() {
   const nut = (thuoc, chu, on) => `<button type="button" class="m${on ? ' on' : ''}" aria-pressed="${!!on}" ${thuoc}>${esc(chu)}</button>`;
   $('#kvBai').innerHTML = `<div class="kv-h">${doan.map(([a, b], i) => nut(`data-doan="${a}-${b}"`, i && a === 1 ? `Cả ${n} từ` : `${a}–${b}`, a === tu && b === den)).join('')}</div>
   <div class="kv-h kv-so"><label for="kvA">Từ số</label><input type="number" id="kvA" min="1" max="${n}" inputmode="numeric" value="${tu}"><label for="kvB">đến</label><input type="number" id="kvB" min="1" max="${n}" inputmode="numeric" value="${den}"></div>
+  <div class="kv-h kv-so"><label for="kvN">Số từ khảo</label>${[5, 10, 15, 20, 25].filter(x => x < tong()).map(x => nut(`data-n="${x}"`, x, x === soKhao())).join('')}${nut('data-n="0"', `Hết ${tong()} từ`, soKhao() === tong())}<input type="number" id="kvN" min="1" max="${tong()}" inputmode="numeric" value="${soKhao()}"></div>
   ${Object.keys(bai).length > 1 ? `<div class="kv-h">${Object.keys(bai).sort((a, b) => a ? b ? 0 : 1 : -1).map(t => nut(`data-nhom="${esc(t)}"`, t ? t[0].toUpperCase() + t.slice(1) : 'Từ vựng chính', t === nhom)).join('')}</div>` : ''}
-  <div class="kv-h kv-lam"><button type="button" class="c" data-tron="1">${tron ? 'Xáo trộn lại' : 'Xáo trộn'}</button>${tron ? '<button type="button" class="m" data-tron="0">Về thứ tự</button>' : ''}${nut('data-che="en"', 'Che tiếng Anh', che === 'en')}${nut('data-che="vi"', 'Che nghĩa', che === 'vi')}</div>`;
+  <div class="kv-h kv-lam"><button type="button" class="c" data-tron="1">${tron ? 'Xáo trộn lại' : 'Xáo trộn'}</button>${tron ? '<button type="button" class="m" data-tron="0">Về thứ tự</button>' : ''}${soKhao() < tong() ? '<button type="button" class="m" data-doi>Đổi từ khác</button>' : ''}${nut('data-che="en"', 'Che tiếng Anh', che === 'en')}${nut('data-che="vi"', 'Che nghĩa', che === 'vi')}</div>`;
 }
 function veDs() {
   const g = goc(), chu = (i, cot, lop, t) => che === cot && !lo.has(i) ? `<button type="button" class="${lop} kv-che" data-lo="${i}">Bấm để xem</button>` : `<span class="${lop}">${t}</span>`;
@@ -72,6 +78,7 @@ o.addEventListener('change', e => {
   if (t.id === 'kvK') { khoi = t.value; unit = ''; nhom = ''; tu = 1; den = MOI; veUnit(); lay(); }
   else if (t.id === 'kvU') { unit = t.value; nhom = ''; tu = 1; den = MOI; lay(); }
   else if (t.id === 'kvA' || t.id === 'kvB') chonDoan($('#kvA').value, $('#kvB').value);
+  else if (t.id === 'kvN') { soTu = Math.max(0, Math.round(+t.value) || 0); rutTu(); }
 });
 o.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -80,6 +87,8 @@ o.addEventListener('click', e => {
   else if ('lai' in d) lay();
   else if (d.doan) { chonDoan(...d.doan.split('-')); tra(`[data-doan="${d.doan}"]`); }
   else if (d.nhom != null) { nhom = d.nhom; chonDoan(1, nhom ? goc().length : MOI); }
+  else if (d.n) { soTu = +d.n; rutTu(); tra(`[data-n="${d.n}"]`); }
+  else if ('doi' in d) { rutTu(); tra('[data-doi]'); }
   else if (d.tron) { tron = d.tron === '1'; xep(); tra('[data-tron="1"]'); }
   else if (d.che) { che = che === d.che ? '' : d.che; lo.clear(); veBai(); veDs(); tra(`[data-che="${d.che}"]`); }
   else if (d.lo) { lo.add(+d.lo); veDs(); tra(`[data-sai="${d.lo}"]`); }
@@ -94,7 +103,7 @@ window.KTu = {
     cho.append(o); trongPhieu = true; sai.clear();
     const k = (/\d+/.exec(lop || '') || [])[0], u = (/unit\s*(\d+)/i.exec(giao || '') || [])[1], r = /từ (\d+)\s*[–-]\s*(\d+)/.exec(giao || ''), n = +(/^Khảo (\d+)/.exec(giao || '') || [])[1] || MOI;
     if (K[k]) { if (k !== khoi) unit = ''; khoi = k; if (K[k][u]) unit = u; }
-    nhom = ''; tu = r ? +r[1] : 1; den = r ? +r[2] : n; tron = false;
+    nhom = ''; tu = r ? +r[1] : 1; den = r ? +r[2] : n; tron = false; soTu = r && n < den - tu + 1 ? n : 0;
     bai = null; if (mo) { veUnit(); lay(); }
   }
 };
