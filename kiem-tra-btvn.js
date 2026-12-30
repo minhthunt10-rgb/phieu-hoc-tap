@@ -61,7 +61,7 @@ function moEm(x) {
   const tu = ((x.kt && x.kt.thieu) || []).map(t => RE_TU.exec(t)).find(Boolean), giao = /^Khảo (\d+) từ vựng bài (.+)$/.exec(p && p.khao || '');
   let i = 0; const viec = p ? [p.khao, ...String(p.prep || '').split('\n')].map(t => t.trim()).filter(Boolean) : [];
   const ten = (n, a) => (n.t ? n.t.replace(/^Làm BT /, '').replace(/^./, c => c.toUpperCase()) + ' ' : '') + a;
-  $('#the').hidden = false;
+  $('#the').hidden = false; KTu.ve(); // cất bảng từ ra ngoài trước khi vẽ lại phiếu
   $('#the').innerHTML = `<h2>${esc(x.ten)} ${x.lop ? `<small>lớp ${esc(x.lop)}</small>` : ''}</h2>
    <p class="buoi">${p ? `<b>Bài về nhà buổi ${esc(p.buoi)}${p.ngay ? ' – ' + thuNgay(p.ngay) : ''}</b>` : 'Em chưa có phiếu buổi trước.'}${k ? `<br>${esc(k.tg)} đã ghi hôm nay, lưu lại sẽ thay bản đó.` : ''}</p>
    ${nh.length ? nh.map(n => `<div class="nhom">${n.t ? `<b>${esc(n.t)}</b>` : ''}<div class="o">${n.a.map(a => `<label><input type="checkbox" data-b="${esc(ten(n, a))}" ${k && !thieu.has(ten(n, a)) && k.hw !== 'none' && (k.thieu || []).length ? 'checked' : k && +k.pct === 100 ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}</div></div>`).join('') + '<button type="button" class="het" id="het">Em làm đủ hết</button>' : p ? '<p>Buổi trước không giao bài về nhà.</p>' : ''}
@@ -69,9 +69,10 @@ function moEm(x) {
    <div class="o tt">${[['done', 'Hoàn thành'], ['not', 'Chưa hoàn thành'], ['none', 'Không có bài']].map(([v, t]) => `<label><input type="radio" name="hw" value="${v}"><span>${t}</span></label>`).join('')}</div></div>
    <div class="phu"><label class="t" for="nx">Nhận xét bài về nhà</label><textarea id="nx" maxlength="400"></textarea><div class="mau">
     <button type="button" class="m">Con hoàn thành đầy đủ BTVN. Tiếp tục phát huy!</button><button type="button" class="m">Con làm bài cẩn thận, đúng gần hết.</button><button type="button" class="m">Con còn sai một số câu, cần xem lại.</button><button type="button" class="m" id="lThieu" data-thieu hidden>Ghi các bài con làm thiếu</button><button type="button" class="m">Con quên mang BTVN, buổi sau con mang đầy đủ ạ.</button></div></div>
-   <div class="phu"><label class="t" for="tuD">Khảo từ vựng${giao ? ': ' + esc(giao[2]) : ''}</label><div class="pc tu"><input type="number" id="tuD" min="0" step="1" inputmode="numeric" aria-label="Số từ đúng" placeholder="Đúng"><b>/</b><input type="number" id="tuT" min="1" step="1" inputmode="numeric" aria-label="Tổng số từ" placeholder="Tổng" value="${tu ? tu[2] : giao ? esc(giao[1]) : 30}"><span>từ</span><span id="tuP"></span></div><p class="ghi">Chưa khảo thì để trống ô số từ đúng.</p></div>
+   <div class="phu"><label class="t" for="tuD">Khảo từ vựng${giao ? ': ' + esc(giao[2]) : ''}</label><div class="pc tu"><input type="number" id="tuD" min="0" step="1" inputmode="numeric" aria-label="Số từ đúng" placeholder="Đúng"><b>/</b><input type="number" id="tuT" min="1" step="1" inputmode="numeric" aria-label="Tổng số từ" placeholder="Tổng" value="${tu ? tu[2] : giao ? esc(giao[1]) : 30}"><span>từ</span><span id="tuP"></span></div><p class="ghi">Chưa khảo thì để trống ô số từ đúng.</p><div id="kvCho"></div></div>
    ${viec.length ? `<div class="phu"><b class="t">Hôm nay cần làm với em</b><ul class="viec">${viec.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
    <button type="button" class="c" id="luu">Lưu phiếu</button>`;
+  KTu.vao($('#kvCho'), { lop: x.lop, giao: p && p.khao });
   if (k) { $('#pc').value = k.pct; datTt(k.hw); $('#nx').value = k.nx || ''; ghim = true; } else if (p && !nh.length) datTt('none');
   const tuP = () => { const d = $('#tuD').value, t = +$('#tuT').value; $('#tuP').textContent = d !== '' && t > 0 && +d <= t ? '= ' + Math.round(+d / t * 100) + '%' : ''; };
   if (tu) $('#tuD').value = tu[1]; $('#tuD').oninput = $('#tuT').oninput = tuP; tuP();
@@ -98,7 +99,7 @@ async function luu() {
     if (!r.ok || r.saved === 0) throw r;
     const ul = $('#xong ul'), cuLi = [...ul.children].find(l => l.dataset.id === em.id); if (cuLi) cuLi.remove();
     const li = document.createElement('li'); li.dataset.id = em.id; li.innerHTML = `<span>${esc(em.ten)}</span><b>${hw === 'none' ? 'Không có bài' : esc(kt.pct) + '%'}${tu ? ' · ' + tu + ' từ' : ''}</b>`; ul.prepend(li); $('#xong').hidden = false;
-    noi('Đã gửi phiếu của ' + em.ten + ' cho Ms. Minh Thư.', 'ok'); em = null; dangCo = null; $('#the').hidden = true; $('#q').value = ''; $('#q').focus(); scrollTo({ top: 0 });
+    noi('Đã gửi phiếu của ' + em.ten + ' cho Ms. Minh Thư.', 'ok'); em = null; dangCo = null; KTu.ve(); $('#the').hidden = true; $('#q').value = ''; $('#q').focus(); scrollTo({ top: 0 });
   } catch (e) { b.disabled = false; b.textContent = 'Lưu phiếu'; noi('Chưa gửi được. Kiểm tra mạng rồi bấm Lưu phiếu lại nhé, nội dung vẫn còn đây.', 'no'); $('#msg').scrollIntoView({ block: 'center' }); }
 }
 /* Gõ tới đâu hiện tên + lớp tới đó để chọn (Ms yêu cầu 2026-12-28). Không hiện danh sách khi chưa gõ, không báo tổng số em. */
@@ -111,7 +112,7 @@ function hien(r, q) {
   document.querySelectorAll('#chon button').forEach(z => z.onclick = () => { const x = r.items[+z.dataset.i]; luot++; $('#q').value = x.ten; moEm(x); });
 }
 async function tim(enter) {
-  clearTimeout(hen); const q = $('#q').value.trim(), k = kd(q), lan = ++luot; $('#the').hidden = true; em = null;
+  clearTimeout(hen); const q = $('#q').value.trim(), k = kd(q), lan = ++luot; KTu.ve(); $('#the').hidden = true; em = null;
   if (k.replace(/ /g, '').length < 2) { $('#chon').innerHTML = ''; noi(enter ? 'Gõ ít nhất 2 chữ cái của tên nhé.' : '', enter ? 'no' : ''); return; }
   let r = null; const w = k.split(' ');
   if (dangCo && !dangCo.r.many && k.startsWith(dangCo.k) && Date.now() - dangCo.luc < 60000) r = { ...dangCo.r, items: dangCo.r.items.filter(x => khop(x.ten, w)).sort((a, b) => khop(b.ten, w) - khop(a.ten, w)) };

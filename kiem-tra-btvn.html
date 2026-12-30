@@ -46,6 +46,18 @@ textarea{min-height:78px;resize:vertical}
 #luu{width:100%;margin-top:18px;padding:14px;font-size:17px;background:var(--cam)}
 .viec{margin:0;padding-left:20px}
 #xong{margin-top:22px}#xong ul{list-style:none;margin:0;padding:0}#xong li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #DDE5D9}
+#kvNha{margin-top:18px}#kvNha:has(#kvThan:not([hidden])){background:#fff;border:1px solid var(--vien);border-radius:14px;padding:16px}
+#the #kv{margin-top:12px}.kv-mo{font-weight:600;color:var(--g);border-color:var(--g);width:100%;text-align:center;padding:11px}
+.kv-chon{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.kv-chon label{font-weight:600}
+.kv-chon select{font:inherit;color:inherit;display:block;width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--vien);border-radius:10px;background:#fff}
+.kv-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.kv-h .m.on{border-color:var(--g);background:#EAF4E5;color:var(--g2);font-weight:600}
+.kv-so input{width:76px!important;text-align:center;padding:8px!important}.kv-lam{border-top:1px solid #E3EADF;padding-top:12px}.kv-lam .c{padding:9px 16px}
+.kv-ds{list-style:none;margin:8px 0 0;padding:0}.kv-ds li{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #E3EADF}
+.kv-ds i{font-style:normal;color:var(--mo);min-width:24px;text-align:right;font-size:14px}.kv-ds div{flex:1;min-width:0;overflow-wrap:anywhere}
+.kv-en,.kv-vi{display:block}.kv-en b{font-size:18px}.kv-en small{color:var(--mo);font-size:14px;display:inline-block}
+.kv-che{font:inherit;font-size:14px;color:var(--mo);background:#EEF2EC;border:0;border-radius:7px;padding:4px 12px;margin:2px 0;cursor:pointer}
+.kv-sai{flex:none;padding:9px 14px}.kv-ds .sai{background:#FCEDEB}.kv-ds .sai .kv-sai{background:var(--do);border-color:var(--do);color:#fff;font-weight:600}
+.kv-kq{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 6px;background:#fff;border-top:1.5px solid var(--vien)}.kv-kq b{font-size:20px;color:var(--g)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -57,6 +69,7 @@ textarea{min-height:78px;resize:vertical}
  <p id="msg" role="status"></p>
  <div id="chon"></div>
  <section id="the" hidden></section>
+ <section id="kvNha" aria-label="Bảng từ để khảo"></section>
  <section id="xong" hidden><b class="t">Đã gửi hôm nay</b><ul></ul></section>
 </main>
 <script>/* Trang này đăng nhập riêng (mật khẩu kiểm tra bài), không chung với trang ghi phiếu. Máy đang đăng nhập tài khoản Cô thì vào thẳng. */
@@ -64,7 +77,9 @@ textarea{min-height:78px;resize:vertical}
 if(!a||!localStorage.getItem(k[1])){const c=doc('gwe-tg');if(c&&c.role==='co'){a=c;k=['gwe-tg','gwe-sync-code'];}}
 window.KT_ACC=a;window.KT_KEYS=k;window.SYNC_CODE_KEY=k[1];})();</script>
 <script src="sync.js?v=202612292000"></script>
-<script src="kiem-tra-btvn.js?v=202612292000"></script>
+<script src="kho-link.js?v=202612290600"></script>
+<script src="khao-tg.js?v=202612301100"></script>
+<script src="kiem-tra-btvn.js?v=202612301100"></script>
 <script>
 /* Ô số chỉ đổi khi tự gõ: chặn lăn chuột và phím mũi tên lên/xuống */
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&e.target===a)a.blur()},{passive:true,capture:true});
