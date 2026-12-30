@@ -6,7 +6,7 @@
 (() => {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ACC = window.KT_ACC; // đăng nhập riêng gwe-kt / gwe-kt-code (kiem-tra-btvn.html), tách khỏi trang ghi phiếu từ 29/12/2026
-const vaoLai = het => location.replace('tro-giang.html?' + (het ? 'het=1&' : '') + 've=kiem-tra-btvn.html');
+const vaoLai = het => (window.KT_BAN2 ? parent : window).location.replace('tro-giang.html?' + (het ? 'het=1&' : '') + 've=kiem-tra-btvn.html');
 if (!ACC || !localStorage.getItem(KT_KEYS[1])) { vaoLai(); return; }
 $('#ai').textContent = ACC.ten || ACC.user;
 const homNay = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
@@ -72,6 +72,7 @@ function moEm(x) {
    <div class="phu"><label class="t" for="tuD">Khảo từ vựng${giao ? ': ' + esc(giao[2]) : ''}</label><div class="pc tu"><input type="number" id="tuD" min="0" step="1" inputmode="numeric" aria-label="Số từ đúng" placeholder="Đúng"><b>/</b><input type="number" id="tuT" min="1" step="1" inputmode="numeric" aria-label="Tổng số từ" placeholder="Tổng" value="${tu ? tu[2] : giao ? esc(giao[1]) : 30}"><span>từ</span><span id="tuP"></span></div><p class="ghi">Chưa khảo thì để trống ô số từ đúng.</p><div id="kvCho"></div></div>
    ${viec.length ? `<div class="phu"><b class="t">Hôm nay cần làm với em</b><ul class="viec">${viec.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
    <button type="button" class="c" id="luu">Lưu phiếu</button>`;
+  window.ktMo && ktMo(x.ten);
   KTu.vao($('#kvCho'), { lop: x.lop, giao: p && p.khao });
   if (k) { $('#pc').value = k.pct; datTt(k.hw); $('#nx').value = k.nx || ''; ghim = true; } else if (p && !nh.length) datTt('none');
   const tuP = () => { const d = $('#tuD').value, t = +$('#tuT').value; $('#tuP').textContent = d !== '' && t > 0 && +d <= t ? '= ' + Math.round(+d / t * 100) + '%' : ''; };
@@ -99,7 +100,7 @@ async function luu() {
     if (!r.ok || r.saved === 0) throw r;
     const ul = $('#xong ul'), cuLi = [...ul.children].find(l => l.dataset.id === em.id); if (cuLi) cuLi.remove();
     const li = document.createElement('li'); li.dataset.id = em.id; li.innerHTML = `<span>${esc(em.ten)}</span><b>${hw === 'none' ? 'Không có bài' : esc(kt.pct) + '%'}${tu ? ' · ' + tu + ' từ' : ''}</b>`; ul.prepend(li); $('#xong').hidden = false;
-    noi('Đã gửi phiếu của ' + em.ten + ' cho Ms. Minh Thư.', 'ok'); em = null; dangCo = null; KTu.ve(); $('#the').hidden = true; $('#q').value = ''; $('#q').focus(); scrollTo({ top: 0 });
+    noi('Đã gửi phiếu của ' + em.ten + ' cho Ms. Minh Thư.', 'ok'); em = null; dangCo = null; window.ktMo && ktMo(''); $('main').scrollTop = 0; KTu.ve(); $('#the').hidden = true; $('#q').value = ''; $('#q').focus(); scrollTo({ top: 0 });
   } catch (e) { b.disabled = false; b.textContent = 'Lưu phiếu'; noi('Chưa gửi được. Kiểm tra mạng rồi bấm Lưu phiếu lại nhé, nội dung vẫn còn đây.', 'no'); $('#msg').scrollIntoView({ block: 'center' }); }
 }
 /* Gõ tới đâu hiện tên + lớp tới đó để chọn (Ms yêu cầu 2026-12-28). Không hiện danh sách khi chưa gõ, không báo tổng số em. */
@@ -112,7 +113,7 @@ function hien(r, q) {
   document.querySelectorAll('#chon button').forEach(z => z.onclick = () => { const x = r.items[+z.dataset.i]; luot++; $('#q').value = x.ten; moEm(x); });
 }
 async function tim(enter) {
-  clearTimeout(hen); const q = $('#q').value.trim(), k = kd(q), lan = ++luot; KTu.ve(); $('#the').hidden = true; em = null;
+  clearTimeout(hen); const q = $('#q').value.trim(), k = kd(q), lan = ++luot; window.ktMo && ktMo(''); KTu.ve(); $('#the').hidden = true; em = null;
   if (k.replace(/ /g, '').length < 2) { $('#chon').innerHTML = ''; noi(enter ? 'Gõ ít nhất 2 chữ cái của tên nhé.' : '', enter ? 'no' : ''); return; }
   let r = null; const w = k.split(' ');
   if (dangCo && !dangCo.r.many && k.startsWith(dangCo.k) && Date.now() - dangCo.luc < 60000) r = { ...dangCo.r, items: dangCo.r.items.filter(x => khop(x.ten, w)).sort((a, b) => khop(b.ten, w) - khop(a.ten, w)) };

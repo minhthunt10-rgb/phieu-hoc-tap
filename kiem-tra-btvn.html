@@ -46,6 +46,15 @@ textarea{min-height:78px;resize:vertical}
 #luu{width:100%;margin-top:18px;padding:14px;font-size:17px;background:var(--cam)}
 .viec{margin:0;padding-left:20px}
 #xong{margin-top:22px}#xong ul{list-style:none;margin:0;padding:0}#xong li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #DDE5D9}
+/* Khảo 2 bạn: phiếu bạn 1 là chính trang này, bạn 2 là một bản nữa của trang trong khung; máy tính nằm cạnh nhau, điện thoại bấm tab để đổi */
+#khung2{border:0;background:var(--nen)}#tab2{display:none}header #b2{margin-left:auto;font-weight:600}header #b2+button{margin-left:0}header #b2[aria-pressed=true]{background:#fff;color:var(--g2)}
+.doi{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.doi header{flex:none}.doi #hai{flex:1;min-height:0;display:flex}
+.doi main,.doi #khung2{flex:1 1 0;width:0;min-width:0;height:100%;margin:0;overflow-y:auto}.doi main{border-right:3px solid var(--vien)}
+.ban2 header{display:none}
+@media(max-width:899px){.doi #tab2{display:flex;flex:none;background:#fff;border-bottom:1px solid var(--vien)}.doi main{border:0}
+ #tab2 button{flex:1;min-width:0;font:inherit;font-weight:600;color:var(--mo);background:none;border:0;border-bottom:3px solid transparent;padding:11px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+ #tab2 button[aria-pressed=true]{color:var(--g2);border-color:var(--cam)}.doi[data-ban="1"] #khung2,.doi[data-ban="2"] main{display:none}}
+@media(max-width:480px){header{gap:8px;padding:10px 12px}header img{display:none}header button{padding:8px 9px;font-size:13px}header h1{font-size:16px}}
 #kvNha{margin-top:18px}#kvNha:has(#kvThan:not([hidden])){background:#fff;border:1px solid var(--vien);border-radius:14px;padding:16px}
 #the #kv{margin-top:12px}.kv-mo{font-weight:600;color:var(--g);border-color:var(--g);width:100%;text-align:center;padding:11px}
 .kv-chon{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.kv-chon label{font-weight:600}
@@ -62,7 +71,9 @@ textarea{min-height:78px;resize:vertical}
 </style>
 </head>
 <body>
-<header><img src="logo.png" alt=""><h1>Kiểm tra bài về nhà<small id="ai"></small></h1><button type="button" id="ra">Đăng xuất</button></header>
+<header><img src="logo.png" alt=""><h1>Kiểm tra bài về nhà<small id="ai"></small></h1><button type="button" id="b2" aria-pressed="false">Khảo 2 bạn</button><button type="button" id="ra">Đăng xuất</button></header>
+<div id="tab2"><button type="button" data-ban="1" aria-pressed="true">Bạn 1</button><button type="button" data-ban="2" aria-pressed="false">Bạn 2</button></div>
+<div id="hai">
 <main>
  <form id="f"><label class="t" for="q">Tên học sinh</label>
   <div class="tim"><input type="text" id="q" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ví dụ: Quỳnh Anh"><button class="c" id="bTim">Tìm</button></div></form>
@@ -72,14 +83,16 @@ textarea{min-height:78px;resize:vertical}
  <section id="kvNha" aria-label="Bảng từ để khảo"></section>
  <section id="xong" hidden><b class="t">Đã gửi hôm nay</b><ul></ul></section>
 </main>
+</div>
 <script>/* Trang này đăng nhập riêng (mật khẩu kiểm tra bài), không chung với trang ghi phiếu. Máy đang đăng nhập tài khoản Cô thì vào thẳng. */
 (()=>{const doc=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};let a=doc('gwe-kt'),k=['gwe-kt','gwe-kt-code'];
 if(!a||!localStorage.getItem(k[1])){const c=doc('gwe-tg');if(c&&c.role==='co'){a=c;k=['gwe-tg','gwe-sync-code'];}}
-window.KT_ACC=a;window.KT_KEYS=k;window.SYNC_CODE_KEY=k[1];})();</script>
+window.KT_BAN2=/[?&]ban=2/.test(location.search)&&parent!==window;if(KT_BAN2)document.body.classList.add('ban2');window.KT_ACC=a;window.KT_KEYS=k;window.SYNC_CODE_KEY=k[1];})();</script>
 <script src="sync.js?v=202612292000"></script>
 <script src="kho-link.js?v=202612290600"></script>
 <script src="khao-tg.js?v=202612301200"></script>
-<script src="kiem-tra-btvn.js?v=202612301100"></script>
+<script src="kiem-tra-btvn.js?v=202612301400"></script>
+<script src="khao-2-ban.js?v=202612301400"></script>
 <script>
 /* Ô số chỉ đổi khi tự gõ: chặn lăn chuột và phím mũi tên lên/xuống */
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&e.target===a)a.blur()},{passive:true,capture:true});
