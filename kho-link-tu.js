@@ -1,6 +1,8 @@
 /* Khảo từ: dán link bài tập trên Kho (khobaitap.msminhthu.com) → đọc dữ liệu từ của trang đó → tick chọn từ → đưa vào danh sách khảo.
    Hỗ trợ: Word Form (window.WF, ?m=N → 20 câu nghĩa phần B như trên trang), Kho flashcard / FCE / idioms… (mảng bài có items {w, vi}, ?b=N). */
 (function(){
+/* Link /exec của trạm apps-script/tram-lay-tu.gs. Để trống = dùng cách chép – dán dữ liệu. */
+const TRAM_LAY_TU='';
 const box=$('#kUrlBox');
 let found=null; // {title, unit, items:[{en,vi,tag,on}]}
 
@@ -51,6 +53,29 @@ function fromLessons({u,W}){
   return {title,unit:uname?uname.split('·')[0].trim():'',items};
 }
 
+/* yourhomework.net/vocab/<mã>: trang đó chặn đọc thẳng từ web khác → đọc qua trạm Apps Script, trạm lỗi thì chép – dán */
+const yhId=l=>(String(l).match(/^(?:https?:\/\/)?(?:www\.)?yourhomework\.net\/(?:[^?#]*\/)?vocab\/(\d+)/i)||[])[1];
+function fromYH(j){
+  const items=((j&&j.items)||[]).filter(x=>x&&x.word&&x.meaning)
+    .map(x=>({en:String(x.word).trim(),vi:String(x.meaning).trim(),tag:'',on:true}));
+  if(!items.length)throw new Error('Không thấy từ nào có nghĩa trong dữ liệu này');
+  const t=String(j.vocabTitle||'yourhomework').trim();
+  return {title:t+' – '+items.length+' từ',unit:(t.match(/^C\d+T\d+(?:P\d+)?/i)||[t])[0],items};
+}
+async function loadYH(id){
+  if(!TRAM_LAY_TU)return null;
+  try{const j=JSON.parse(await getText(TRAM_LAY_TU+'?id='+id));return j.ok?fromYH(j):null;}catch(e){return null;}
+}
+function askPaste(id){
+  box.innerHTML=`<p class="hint">Link yourhomework cần thêm một bước:<br>1. Mở <a href="https://yourhomework.net/api/v1/vocab/${id}/activity-data" target="_blank" rel="noopener">trang dữ liệu của bộ từ</a>, bấm Ctrl+A rồi Ctrl+C.<br>2. Quay lại đây, dán (Ctrl+V) vào ô dưới.</p>
+   <textarea id="kYh" rows="3" placeholder="Dán dữ liệu vào đây"></textarea><p class="hint" id="kYhErr" style="color:#b0391a"></p>`;
+  $('#kYh').addEventListener('input',e=>{
+    const v=e.target.value,a=v.indexOf('{'),b=v.lastIndexOf('}');
+    try{found=fromYH(JSON.parse(v.slice(a,b+1)));render();}
+    catch(err){$('#kYhErr').textContent=v.trim()?'Dữ liệu chưa đủ, Ms chép lại cả trang giúp nhé':'';}
+  });
+}
+
 function render(){
   if(!found){box.innerHTML='';return;}
   const n=found.items.filter(x=>x.on).length;
@@ -84,6 +109,8 @@ $('#kUrlGo').onclick=async()=>{
   if(!link){toast('Dán link bài tập trên Kho vào ô trước ạ');return;}
   const btn=$('#kUrlGo');btn.disabled=true;btn.textContent='⏳ Đang đọc…';
   try{
+    const yid=yhId(link);
+    if(yid){found=await loadYH(yid);if(found)render();else askPaste(yid);return;}
     const pg=await loadPage(link);
     found=fromWF(pg)||fromLessons(pg);
     if(!found||!found.items.length)throw new Error('Trang này chưa có dạng từ mà web đọc được (đang đọc được: Word Form, Kho flashcard, FCE, Idioms…)');
