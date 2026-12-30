@@ -32,6 +32,35 @@
 .month{display:flex;gap:8px;align-items:center}.month input{max-width:180px}
 .luong{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;color:#7a3d12}
 .luong b.tien{display:block;font-size:22px;color:var(--orange);margin:2px 0}
+/* Danh sách gọn: mỗi buổi 1 dòng, gom theo ngày */
+.cohead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.cohead nav.tabs{padding:0}.cohead .btns{margin:0}.cohead .btn{padding:7px 12px;font-size:13.5px}
+nav.tabs button.on .pill{background:#fff;color:#3F6E2A}
+.bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.bar .chips{margin:0;flex:1}.bar .chips button{border-style:solid;border-color:var(--line);background:#fff;color:var(--ink);padding:6px 12px;font-size:13.5px}
+.bar .chips button.on{background:#E3F1DA;border-color:var(--green);color:#3F6E2A;font-weight:700}
+.bar label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;padding:6px 0}
+.dong input[type=checkbox],.bar input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);margin:0;cursor:pointer;flex:none}
+.ngay{font-size:13.5px;font-weight:700;color:var(--muted);padding:14px 0 4px}
+.dong{display:flex;align-items:center;gap:4px 12px;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dong.chon{background:#F3F8EF}
+.dong .ten{display:flex;align-items:center;gap:10px;font-weight:700;color:#3F6E2A;min-width:130px;cursor:pointer}
+.dong .ten.d{color:var(--ink);cursor:default}
+.dong .g{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.dong .g i{font-style:normal;color:var(--muted);font-weight:400;padding:0 3px}
+.dong .nd{flex:1;min-width:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.dong .btns{margin:0 0 0 auto;flex-wrap:nowrap}.dong .btns .btn{padding:8px 13px;font-size:13.5px}
+.tuchoi{flex-basis:100%;display:flex;gap:8px;padding-top:6px;flex-wrap:wrap}.tuchoi input{flex:1;min-width:200px;width:auto!important}
+.tuchoi .btn{padding:8px 13px;font-size:13.5px}
+.luu{font-size:13px;color:var(--muted)}.luu:empty{display:none}
+.hoantac{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:98;background:#222;color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:14px;max-width:92vw}
+.hoantac[hidden]{display:none}.hoantac button{border:0;border-radius:8px;background:#444;color:#FFD9A8;font-weight:700;padding:7px 12px;cursor:pointer;white-space:nowrap}
+@media (max-width:640px){
+  .dong{padding:10px 2px}.dong .nd:empty{display:none}.dong .nd{flex-basis:100%;order:3}
+  .dong .btns{order:4;flex-basis:100%;margin:4px 0 0}.dong .btns .btn{flex:1;padding:10px}
+  .dong .g{margin-left:auto}.dong .ten{min-width:0}
+  .bar{position:sticky;top:67px;background:#fff;z-index:5;padding-top:6px}.bar #duyetNhieu{flex:1}.bar .chips{flex-basis:100%;order:-1}.bar .chips:empty{display:none}
+  .tuchoi{order:5}.tuchoi input{flex-basis:100%}.tuchoi .btn{flex:1;padding:10px}
+}
 </style>
 </head>
 <body>
@@ -56,6 +85,8 @@
   </div>
   <div class="foot"><a href="#" id="toCo">Dành cho cô Minh Thư (duyệt điểm danh)</a><a href="#" id="toTA" hidden>← Về trang trợ giảng</a></div>
 </section>
+
+<section class="view" id="v-load"><div class="card login empty">Đang tải dữ liệu…</div></section>
 
 <!-- TRỢ GIẢNG -->
 <section class="view" id="v-ta">
@@ -91,8 +122,10 @@
 
 <!-- CÔ DUYỆT -->
 <section class="view" id="v-co">
-  <div class="card who"><div><b>Cô Minh Thư</b> – duyệt điểm danh</div><div class="btns" style="margin:0"><button class="btn g" id="coReload" type="button">🔄 Tải lại</button><button class="btn g" id="coOut" type="button">Đăng xuất</button></div></div>
-  <nav class="tabs" style="padding:0 0 10px"><button class="on" data-t="t-wait">Chờ duyệt <span class="pill" id="nWait">0</span></button><button data-t="t-sum">Bảng công tháng</button><button data-t="t-luong">💰 Tính lương</button><button data-t="t-ta">Tài khoản trợ giảng</button></nav>
+  <div class="cohead">
+    <nav class="tabs"><button class="on" data-t="t-wait">Chờ duyệt <span class="pill" id="nWait">0</span></button><button data-t="t-sum">Bảng công tháng</button><button data-t="t-luong">Tính lương</button><button data-t="t-ta">Tài khoản trợ giảng</button></nav>
+    <div class="btns"><span class="luu" id="luu" role="status" style="align-self:center"></span><button class="btn g" id="coReload" type="button">Tải lại</button><button class="btn g" id="coOut" type="button">Đăng xuất</button></div>
+  </div>
   <div class="card cot" id="t-wait"><div id="coWait"></div></div>
   <div class="card cot" id="t-sum" hidden>
     <div class="month"><label class="f" style="margin:0">Tháng</label><input type="month" id="coMonth"><select id="coTA" style="max-width:220px"></select></div>
@@ -117,8 +150,9 @@
   </div>
 </section>
 </main>
+<div class="hoantac" id="hoantac" role="status" hidden><span id="htMsg"></span><button type="button" id="htBtn">Hoàn tác</button></div>
 <div class="toast" id="toast"></div>
 <script src="luong.js?v=202612011700"></script>
-<script src="diem-danh.js?v=202612111000"></script>
+<script src="diem-danh.js?v=202612301000"></script>
 </body>
 </html>

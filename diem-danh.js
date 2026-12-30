@@ -22,7 +22,7 @@
   function thu(s) { var p = String(s).split('-'); if (p.length !== 3) return ''; return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; }
   function viThu(s) { var t = thu(s); return (t ? t + ', ' : '') + viDate(s); }
   var SO_NGAY_LUI = 2;   // trợ giảng chỉ điểm danh được hôm nay và 2 ngày trước
-  function show(v) { ['v-login', 'v-ta', 'v-co'].forEach(function (x) { $(x).classList.toggle('on', x === v); }); }
+  function show(v) { ['v-login', 'v-load', 'v-ta', 'v-co'].forEach(function (x) { $(x).classList.toggle('on', x === v); }); }
 
   // ---------- Gọi máy chủ (Apps Script) hoặc bản thử trong máy ----------
   function api(action, data) {
@@ -164,16 +164,21 @@
   function byDate(a, b) { return (a.date + a.tin) < (b.date + b.tin) ? 1 : -1; }
   // Ghi chú trong Sheet có sẵn "Muộn N phút." – trên thẻ đã có nhãn đỏ nên bỏ đi
   function noteOf(x) { return String(x.note || '').replace(/^Muộn \d+ phút\.\s*/, '').trim(); }
-  function card(x, extra) {
-    var cls = x.status === 'Đã duyệt' ? 'ok' : x.status === 'Từ chối' ? 'no' : 'cho';
-    return '<div class="item"><div class="t"><div><b>' + esc(viThu(x.date)) + '</b>' +
-      (extra && extra.name ? ' – <b style="color:var(--green)">' + esc(x.name) + '</b>' : '') + '</div><span class="st ' + cls + '">' + esc(x.status) + '</span></div>' +
-      '<div class="gio"><span>Giờ vào <b>' + esc(x.tin) + '</b></span><span>Giờ ra <b>' + esc(x.tout) + '</b></span><span>' + x.hours + ' giờ</span>' +
-      (lateMin(x.tin) ? '<span class="late">Muộn ' + lateMin(x.tin) + ' phút</span>' : '') + '</div>' +
-      (x.lop ? '<div class="m">' + esc(x.lop) + '</div>' : '') +
-      (noteOf(x) ? '<div class="m">📝 ' + esc(noteOf(x)) + '</div>' : '') +
-      (x.reason ? '<div class="m" style="color:#b42318">Lý do: ' + esc(x.reason) + '</div>' : '') +
-      (extra && extra.btns ? '<div class="btns"><button class="btn" data-ok="' + esc(x.id) + '">✓ Duyệt</button><button class="btn r" data-no="' + esc(x.id) + '">✗ Từ chối</button></div>' : '') +
+  // Một buổi = một dòng. co = true: dòng chờ duyệt của cô (ô chọn, tên, nút); false: dòng của trợ giảng
+  function dong(x, co) {
+    var id = esc(x.id), l = lateMin(x.tin), on = co && chon[x.id];
+    var nd = [x.lop, noteOf(x)].filter(Boolean).map(esc).join(' · ');
+    if (x.reason) nd += (nd ? '<br>' : '') + '<span style="color:#b42318">Lý do: ' + esc(x.reason) + '</span>';
+    return '<div class="dong' + (on ? ' chon' : '') + '">' +
+      (co ? '<label class="ten"><input type="checkbox" data-chon="' + id + '"' + (on ? ' checked' : '') + '>' + esc(x.name) + '</label>'
+        : '<span class="ten d">' + esc(viThu(x.date)) + '</span>') +
+      '<span class="g">' + esc(x.tin) + '<i>–</i>' + esc(x.tout) + '</span>' +
+      (l ? '<span class="st no">Muộn ' + l + ' phút</span>' : '') +
+      (+x.hours !== SO_GIO ? '<span class="st cho">' + esc(x.hours) + ' giờ</span>' : '') +
+      (!co && x.status !== 'Đã duyệt' ? '<span class="st ' + (x.status === 'Từ chối' ? 'no' : 'cho') + '">' + esc(x.status) + '</span>' : '') +
+      '<div class="nd">' + nd + '</div>' +
+      (co && !(tuChoi && tuChoi.id === x.id) ? '<div class="btns"><button class="btn" data-ok="' + id + '">Duyệt</button><button class="btn r" data-no="' + id + '">Từ chối</button></div>' : '') +
+      (co && tuChoi && tuChoi.id === x.id ? '<div class="tuchoi"><input type="text" id="lyDo" aria-label="Lý do từ chối" placeholder="Lý do từ chối (trợ giảng sẽ thấy)" value="' + esc(tuChoi.text) + '"><button class="btn r" data-gui="1">Gửi từ chối</button><button class="btn g" data-huy="1">Huỷ</button></div>' : '') +
       '</div>';
   }
   function renderMine() {
@@ -184,8 +189,8 @@
     $('sGio').textContent = Math.round(ok.reduce(function (s, x) { return s + (+x.hours || 0); }, 0) * 100) / 100;
     $('sCho').textContent = wait.filter(function (x) { return x.status === 'Chờ duyệt'; }).length;
     // Lương KHÔNG hiện cho trợ giảng (cô chốt 2026-12-02) – chỉ cô xem ở tai-chinh.html#luong
-    $('taOk').innerHTML = ok.length ? ok.map(function (x) { return card(x); }).join('') : '<div class="empty">Tháng này chưa có buổi nào được duyệt.</div>';
-    $('taWait').innerHTML = wait.length ? wait.map(function (x) { return card(x); }).join('') : '<div class="empty">Không có buổi nào đang chờ.</div>';
+    $('taOk').innerHTML = ok.length ? ok.map(function (x) { return dong(x); }).join('') : '<div class="empty">Tháng này chưa có buổi nào được duyệt.</div>';
+    $('taWait').innerHTML = wait.length ? wait.map(function (x) { return dong(x); }).join('') : '<div class="empty">Không có buổi nào đang chờ.</div>';
   }
   $('mMonth').onchange = renderMine;
 
@@ -211,14 +216,59 @@
     if (!$('coMonth').value) $('coMonth').value = today().slice(0, 7);
     renderCo();
   }
-  function reloadCo() { return api('admin', { pw: co.pw }).then(function (r) { coData = r; renderCo(); }).catch(function (e) { toast(e.message); }); }
-  $('coReload').onclick = function () { reloadCo().then(function () { toast('Đã tải lại'); }); };
+  // Chờ lưu xong các lượt duyệt rồi mới tải, để dữ liệu cũ không đè lên
+  function reloadCo() {
+    return hang.then(function () { return co && api('admin', { pw: co.pw }); })
+      .then(function (r) { if (r && co) { coData = r; renderCo(); } return true; })
+      .catch(function (e) { toast(e.message); return false; });
+  }
+  $('coReload').onclick = function () {
+    var btn = this; busy(btn, true);
+    reloadCo().then(function (ok) { busy(btn, false); if (ok) toast('Đã tải lại'); });
+  };
+
+  // ---------- Danh sách chờ duyệt ----------
+  var chon = {}, loc = '', tuChoi = null;
+  function dangCho() { return coData.records.filter(function (x) { return x.status === 'Chờ duyệt'; }).sort(function (a, b) { return -byDate(a, b); }); }
+  function dangHien() { return dangCho().filter(function (x) { return !loc || norm(x.name) === loc; }); }
+  function daChon() { return dangHien().filter(function (x) { return chon[x.id]; }); }
+  function renderWait() {
+    var all = dangCho(), dem = {}, ten = {};
+    all.forEach(function (x) { var k = norm(x.name); dem[k] = (dem[k] || 0) + 1; ten[k] = x.name; });
+    if (loc && !dem[loc]) loc = '';
+    $('nWait').textContent = all.length;
+    if (!all.length) { $('coWait').innerHTML = '<div class="empty">Không có buổi nào chờ duyệt.</div>'; return; }
+    var list = dangHien(), n = daChon().length, keys = Object.keys(dem).sort(), ngay = '';
+    var chip = function (k, t, c) { return '<button type="button" data-loc="' + esc(k) + '" class="' + (loc === k ? 'on' : '') + '" aria-pressed="' + (loc === k) + '">' + esc(t) + ' (' + c + ')</button>'; };
+    $('coWait').innerHTML = '<div class="bar"><label><input type="checkbox" id="chonHet"' + (n === list.length ? ' checked' : '') + '> Chọn hết</label>' +
+      '<div class="chips">' + (keys.length > 1 ? chip('', 'Tất cả', all.length) + keys.map(function (k) { return chip(k, ten[k], dem[k]); }).join('') : '') + '</div>' +
+      '<button class="btn" type="button" id="duyetNhieu">' + (n ? 'Duyệt ' + n + ' buổi đã chọn' : 'Duyệt tất cả ' + list.length + ' buổi') + '</button></div>' +
+      list.map(function (x) {
+        var h = x.date !== ngay ? '<div class="ngay">' + esc(viThu(x.date)) + '</div>' : '';
+        ngay = x.date; return h + dong(x, true);
+      }).join('');
+    $('chonHet').indeterminate = n > 0 && n < list.length;
+  }
+  $('coWait').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'chonHet') dangHien().forEach(function (x) { if (t.checked) chon[x.id] = 1; else delete chon[x.id]; });
+    else if (t.dataset.chon) { if (t.checked) chon[t.dataset.chon] = 1; else delete chon[t.dataset.chon]; }
+    else return;
+    var id = t.dataset.chon; renderWait();
+    // vẽ lại xong trả con trỏ bàn phím về đúng ô vừa bấm
+    var o = id ? [].filter.call(document.querySelectorAll('[data-chon]'), function (b) { return b.dataset.chon === id; })[0] : $('chonHet');
+    if (o) o.focus({ preventScroll: true });
+  });
+  $('coWait').addEventListener('input', function (e) { if (e.target.id === 'lyDo') tuChoi.text = e.target.value; });
+  $('coWait').addEventListener('keydown', function (e) {
+    if (e.target.id !== 'lyDo') return;
+    if (e.key === 'Enter' && !e.isComposing) guiTuChoi(); else if (e.key === 'Escape') { tuChoi = null; renderWait(); }
+  });
+  function guiTuChoi() { var t = tuChoi; tuChoi = null; review([t.id], 'Từ chối', t.text.trim()); }
 
   function renderCo() {
     var recs = coData.records;
-    var wait = recs.filter(function (x) { return x.status === 'Chờ duyệt'; }).sort(function (a, b) { return -byDate(a, b); });
-    $('nWait').textContent = wait.length;
-    $('coWait').innerHTML = wait.length ? wait.map(function (x) { return card(x, { name: 1, btns: 1 }); }).join('') : '<div class="empty">Không có buổi nào chờ duyệt. 🎉</div>';
+    renderWait();
 
     var sel = $('coTA'), cur = sel.value;
     sel.innerHTML = '<option value="">Tất cả trợ giảng</option>' + coData.tas.map(function (t) { return '<option>' + esc(t.name) + '</option>'; }).join('');
@@ -256,17 +306,52 @@
     [].forEach.call(document.querySelectorAll('.cot'), function (c) { c.hidden = c.id !== b.dataset.t; });
   };
 
-  function review(id, status, reason) {
-    return api('review', { pw: co.pw, id: id, status: status, reason: reason || '' }).then(function () {
-      coData.records.forEach(function (x) { if (x.id === id) { x.status = status; x.reason = reason || ''; } });
-      renderCo(); toast(status === 'Đã duyệt' ? 'Đã duyệt' : status === 'Từ chối' ? 'Đã từ chối' : 'Đã chuyển về chờ duyệt');
-    }).catch(function (e) { toast(e.message); });
+  // Duyệt: đổi trên màn hình ngay, gửi lên Sheet lần lượt ở phía sau (Apps Script chậm).
+  // Lượt nào lỗi thì tải lại từ Sheet để màn hình luôn đúng với dữ liệu thật.
+  var hang = Promise.resolve(), conLai = 0, soLoi = 0;
+  function hienLuu() { $('luu').textContent = conLai ? 'Đang lưu, còn ' + conLai + ' buổi…' : ''; }
+  function gui(id, status, reason) {
+    var pw = co.pw;
+    conLai++; hienLuu();
+    hang = hang.then(function () { return api('review', { pw: pw, id: id, status: status, reason: reason }); })
+      .catch(function () { soLoi++; })
+      .then(function () {
+        conLai--; hienLuu();
+        if (conLai || !soLoi) return;
+        var n = soLoi; soLoi = 0; anHoanTac();
+        setTimeout(function () {
+          reloadCo().then(function (ok) { toast(n + ' buổi chưa lưu được. ' + (ok ? 'Danh sách đã cập nhật lại, cô kiểm tra và duyệt lại.' : 'Kiểm tra mạng rồi bấm Tải lại.')); });
+        }, 0);
+      });
+  }
+  window.addEventListener('beforeunload', function (e) { if (conLai) { e.preventDefault(); e.returnValue = ''; } });
+
+  function doiTrangThai(ds) {   // ds: [{id, status, reason}]
+    ds.forEach(function (d) {
+      coData.records.forEach(function (x) { if (x.id === d.id) { x.status = d.status; x.reason = d.reason; } });
+      delete chon[d.id]; gui(d.id, d.status, d.reason);
+    });
+    renderCo();
+  }
+  function anHoanTac() { $('hoantac').hidden = true; clearTimeout(anHoanTac.h); }
+  function review(ids, status, reason) {
+    var cu = coData.records.filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return { id: x.id, status: x.status, reason: x.reason || '' }; });
+    if (!cu.length) return;
+    doiTrangThai(cu.map(function (x) { return { id: x.id, status: status, reason: reason || '' }; }));
+    $('htMsg').textContent = (status === 'Đã duyệt' ? 'Đã duyệt ' : status === 'Từ chối' ? 'Đã từ chối ' : 'Đã chuyển về chờ duyệt ') + cu.length + ' buổi';
+    $('hoantac').hidden = false;
+    $('htBtn').onclick = function () { anHoanTac(); doiTrangThai(cu); };
+    clearTimeout(anHoanTac.h); anHoanTac.h = setTimeout(anHoanTac, 8000);
   }
   $('v-co').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.ok) { busy(t, true); review(t.dataset.ok, 'Đã duyệt'); }
-    else if (t.dataset.no) { var why = prompt('Lý do từ chối (trợ giảng sẽ thấy):', ''); if (why !== null) review(t.dataset.no, 'Từ chối', why); }
-    else if (t.dataset.undo) { if (confirm('Chuyển buổi này về "Chờ duyệt"?')) review(t.dataset.undo, 'Chờ duyệt'); }
+    if (t.dataset.ok) review([t.dataset.ok], 'Đã duyệt');
+    else if (t.id === 'duyetNhieu') { var ds = daChon(); review((ds.length ? ds : dangHien()).map(function (x) { return x.id; }), 'Đã duyệt'); }
+    else if (t.dataset.loc != null) { loc = t.dataset.loc; chon = {}; renderWait(); }
+    else if (t.dataset.no) { tuChoi = { id: t.dataset.no, text: '' }; renderWait(); $('lyDo').focus(); }
+    else if (t.dataset.gui) guiTuChoi();
+    else if (t.dataset.huy) { tuChoi = null; renderWait(); }
+    else if (t.dataset.undo) review([t.dataset.undo], 'Chờ duyệt');
     else if (t.dataset.tg) {
       api('ta_status', { pw: co.pw, name: t.dataset.tg, status: t.dataset.s }).then(reloadCo).catch(function (er) { toast(er.message); });
     }
@@ -279,11 +364,21 @@
       toast('Đã lưu tài khoản ' + n); $('nName').value = ''; $('nPw').value = ''; return reloadCo();
     }).catch(function (e) { toast(e.message); }).then(function () { busy(btn, false); });
   };
-  $('coOut').onclick = function () { co = null; save(LS_CO, null); setMode('ta'); show('v-login'); };
+  $('coOut').onclick = function () {
+    if (conLai) return toast('Đang lưu, chờ một chút rồi đăng xuất.');
+    anHoanTac(); chon = {}; loc = ''; tuChoi = null; co = null; save(LS_CO, null); setMode('ta'); show('v-login'); };
 
   // ---------- Mở trang: tự đăng nhập nếu đã ghi nhớ ----------
   var savedCo = load(LS_CO), savedTA = load(LS_TA);
   if (location.hash === '#co') setMode('co');
-  if (savedCo && location.hash === '#co') { co = savedCo; api('admin', { pw: co.pw }).then(openCo).catch(function () { save(LS_CO, null); }); }
-  else if (savedTA) { me = savedTA; api('login', { name: me.name, pw: me.pw }).then(openTA).catch(function () { save(LS_TA, null); }); }
+  // Chỉ quên đăng nhập khi sai mật khẩu / bị khoá; rớt mạng thì vẫn giữ để lần sau vào lại
+  function hong(key) {
+    return function (e) {
+      if (/^Sai |tạm khoá/.test(e.message)) { save(key, null); toast(e.message); }
+      else toast('Chưa tải được dữ liệu. Kiểm tra mạng rồi mở lại trang.');
+      show('v-login');
+    };
+  }
+  if (savedCo && location.hash === '#co') { co = savedCo; show('v-load'); api('admin', { pw: co.pw }).then(openCo).catch(hong(LS_CO)); }
+  else if (savedTA) { me = savedTA; show('v-load'); api('login', { name: me.name, pw: me.pw }).then(openTA).catch(hong(LS_TA)); }
 })();
