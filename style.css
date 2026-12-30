@@ -887,3 +887,42 @@ header.app :is(.tg-who button,.sync-btn){padding-top:4px;padding-bottom:4px}
 .mn-ray em{position:absolute;top:3px;left:calc(50% + 7px);font-style:normal;font-size:11px;line-height:16px;font-weight:700;min-width:17px;padding:0 4px;color:#fff;background:#C0521A;border-radius:999px}}
 @media(min-width:1100px) and (max-height:640px){.mn-ray button{padding:4px 1px;gap:1px}}
 @media print{.mn-ray{display:none!important}.co-menu body{padding-left:0!important}}
+
+/* tab Phiếu đã lưu (2026-12-30) – phieu-luu.js */
+#v-luu{--g:#2C5E27;--l:#E3E0D8;--s:#5E5A52}#v-luu .card{padding:16px 18px}
+.pl-loc{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(170px,1fr) auto;gap:10px 14px;align-items:end}
+#v-luu label.f{margin:0 0 4px;color:var(--s)}#v-luu input,#v-luu select{height:42px;font-size:15px}
+#v-luu input[type=month]{width:214px;border:1px solid #d9d0c2;border-radius:10px;padding:8px 10px;background:#fff}
+.pl-th{display:flex;gap:8px;align-items:center}.pl-th>span{color:var(--s)}
+.pl-h2{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 6px}
+#v-luu .chips{margin:0;gap:0;flex-wrap:nowrap;border:1px solid #CBD6C3;border-radius:10px;overflow:hidden}
+#v-luu .chips button{border:0;border-radius:0;background:#fff;color:#3A4636;padding:8px 13px;font-size:14px;font-weight:600;white-space:nowrap}#v-luu .chips button+button{border-left:1px solid #CBD6C3}
+#v-luu .chips button:hover{background:#F1F6ED}#v-luu .chips button[aria-pressed=true]{background:var(--g);color:#fff}
+.pl-k{display:flex;flex-wrap:wrap;gap:6px}
+.pl-k button{font:inherit;font-size:14px;font-weight:500;color:#3A4636;background:#F6F4EF;border:1px solid transparent;border-radius:10px;padding:7px 12px;cursor:pointer}
+.pl-k button:hover{background:#EEEBE3}.pl-k button[aria-pressed=true]{background:#E4F0DD;border-color:#8FB37F;color:#234C1F;font-weight:600}
+.pl-tk{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;background:#F2F8EF;border-radius:10px;padding:10px 14px;margin:10px 0 4px;font-size:15px}.pl-tk[hidden]{display:none}.pl-tk>b{color:var(--g);font-size:16px}.pl-tk>b span{font-weight:500;font-size:14px;color:var(--s)}
+#lTable{font-size:15px;font-variant-numeric:tabular-nums}#lTable td{padding:9px 8px;vertical-align:middle;border-color:#EDEAE2}#lTable thead th{padding:8px;font-size:13px;font-weight:600;color:var(--s)}
+#lTable td:not(.pl-ten):not(.pl-nut){white-space:nowrap}
+#lTable small{display:block;font-size:13px;color:var(--s);font-weight:400}#lTable i{font-style:normal;color:var(--s)}
+.pl-ten{font-weight:600}.pl-mo{color:#6E6A61}.pl-do{color:#A83A0E}.pl-bu{color:#1F5FA0}
+#lTable .pl-n th{background:#F6F4EF;color:#33402E;font-size:14.5px;font-weight:700;padding:8px;border:0}.pl-n span{font-weight:500;color:var(--s);margin-left:8px}
+.pl-r{cursor:pointer}.pl-r:hover td{background:#F7FAF4}.pl-r.pl-vua td{background:#FFF6E4}
+#lTable .pl-nut{text-align:right;white-space:nowrap}#lTable .pl-nut small{display:inline-block;margin-left:8px}
+.pl-m,.pl-x{font:inherit;font-size:14px;font-weight:600;border-radius:9px;padding:6px 14px;min-height:36px;cursor:pointer}
+.pl-m{color:var(--g);background:#fff;border:1px solid #A9BF9F}.pl-m:hover{background:var(--g);color:#fff}
+.pl-x{color:#A33;background:none;border:0;margin-left:4px;padding:6px 10px}.pl-x:hover{background:#FBE9E7}
+.pl-trong{text-align:center;padding:36px 12px!important;color:var(--s)}.pl-trong button{margin-top:12px}
+.pl-them{display:block;margin:14px auto 2px}.pl-them[hidden]{display:none}
+.pl-an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#v-luu button:focus-visible{outline:2px solid #1F5FA0;outline-offset:2px}#v-luu .chips button:focus-visible{outline-offset:-3px}
+@media(max-width:1000px){.pl-loc{grid-template-columns:1fr 1fr}.pl-loc>:last-child{grid-column:1/-1}}
+@media(max-width:700px){#v-luu .card{padding:14px 12px}.pl-loc{grid-template-columns:minmax(0,1fr)}#v-luu input,#v-luu select{font-size:16px;height:44px}#v-luu input[type=month]{width:auto;flex:1;min-width:0}
+#v-luu .chips{width:100%}#v-luu .chips button{flex:1;padding:11px 4px}.pl-k button{padding:10px 12px}
+#lTable,#lTable tbody{display:block}#lTable thead{display:none}#lTable .pl-n,#lTable .pl-n th{display:block}
+#lTable .pl-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 12px;padding:11px 6px;border-bottom:1px solid #EDEAE2}#lTable .pl-r td{border:0;padding:0;background:none}
+#lTable .pl-r.pl-vua{background:#FFF6E4}#lTable .pl-r .pl-ten,#lTable .pl-r .pl-nut{grid-column:1/-1}#lTable .pl-r td:not(.pl-ten):not(.pl-nut){white-space:normal}
+#lTable td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--s)}#lTable .pl-nut{text-align:left;margin-top:4px}.pl-m,.pl-x{min-height:44px}.pl-m{padding:6px 24px}
+#lTable tr:has(.pl-trong),#lTable .pl-trong{display:block}}
+@media(max-width:700px){.pl-th{flex-wrap:wrap}.pl-th>span{display:none}#v-luu input[type=month]{flex:1 0 100%}
+#lTable .pl-r .pl-ten{grid-column:1/-1;grid-row:1;padding-right:150px;min-height:44px}#lTable .pl-r .pl-nut{grid-column:1/-1;grid-row:1;justify-self:end;align-self:start;margin:0;text-align:right;max-width:150px;white-space:normal}#lTable .pl-nut .pl-m{padding:6px 16px}#lTable .pl-nut small{display:block;margin:2px 0 0}}

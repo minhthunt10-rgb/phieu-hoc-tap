@@ -21,7 +21,7 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 @media(max-width:520px){.tg-who .nm{display:none}.tg-who .lg{display:none}.tg-who .sm{display:inline}header.app{gap:8px}header.app h1{font-size:16px;white-space:nowrap}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202612292300">
+<link rel="stylesheet" href="style.css?v=202612301100">
 </head>
 <body>
 <header class="app">
@@ -321,14 +321,18 @@ html.tg #navCs,html.tg nav.tabs a,html.tg #ptCard,html.tg .pt-row,html.tg #tgCar
 
 <section class="view" id="v-luu">
  <div class="card">
-  <div class="row">
-   <div><label class="f">Học sinh</label><input type="search" id="lFind" placeholder="🔍 Gõ tên để tìm học sinh…" autocomplete="off" style="margin-bottom:6px"><select id="lStudent"></select></div>
-   <div><label class="f">Từ tháng</label><input type="month" id="lMonth"></div>
-   <div><label class="f">Đến tháng <span class="hint">(để trống = 1 tháng)</span></label><input type="month" id="lMonth2"></div>
+  <div class="pl-loc">
+   <div><label class="f" for="lFind">Tìm theo tên</label><input type="search" id="lFind" placeholder="Gõ tên, không cần dấu" autocomplete="off"></div>
+   <div><label class="f" for="lStudent">Học sinh</label><select id="lStudent"></select></div>
+   <div><label class="f" for="lMonth">Từ tháng – đến tháng</label><div class="pl-th"><input type="month" id="lMonth"><span>–</span><input type="month" id="lMonth2" aria-label="Đến tháng (để trống = 1 tháng)"></div></div>
   </div>
-  <div class="chips" id="lMonChips"><button type="button" data-n="1">Tháng này</button><button type="button" data-n="2">2 tháng gần nhất</button><button type="button" data-n="0">Tất cả</button></div>
+  <div class="pl-h2">
+   <div class="chips" id="lMonChips" role="group" aria-label="Khoảng thời gian"><button type="button" data-n="1">Tháng này</button><button type="button" data-n="2">2 tháng gần nhất</button><button type="button" data-n="0">Mọi tháng</button></div>
+   <div class="pl-k" id="lLoc" role="group" aria-label="Lọc phiếu"></div>
+  </div>
+  <div class="pl-tk" id="lTong" hidden></div>
   <div class="tbl-wrap"><table class="list" id="lTable"></table></div>
-  <p class="hint">Dữ liệu từng buổi (điểm khảo, BTVN, tinh thần) được giữ lại để làm <b>phiếu tổng tháng</b> sau này.</p>
+  <button type="button" class="pl-m pl-them" id="lThem" hidden></button>
  </div>
 </section>
 
@@ -535,15 +539,11 @@ const opt=s=>`<option value="${s.id}">${vpMark(s)}${esc(s.name)}${s.cls?' – '+
 function fillStudentSelects(tim){
   const all=db.students.slice().sort(byKhoi), q=boDau($('#fFind').value);
   const found=q?all.filter(s=>khop(s,q)):all;
-  const opts=all.map(opt).join('');
-  const v1=$('#fStudent').value, v2=$('#lStudent').value;
+  const v1=$('#fStudent').value;
   $('#fStudent').innerHTML=!all.length?'<option value="">(Chưa có học sinh – thêm ở tab Học sinh)</option>'
     :found.length?found.map(opt).join(''):'<option value="">(Không tìm thấy học sinh)</option>';
-  // tab Phiếu đã lưu: ô tìm riêng (lFind) lọc danh sách chọn HS
-  const q2=boDau($('#lFind').value), found2=q2?all.filter(s=>khop(s,q2)):all;
-  $('#lStudent').innerHTML=`<option value="">${q2?`Tất cả HS khớp "${esc($('#lFind').value.trim())}" (${found2.length})`:'Tất cả'}</option>`+found2.map(opt).join('');
   if(!tim&&v1&&stu(v1)&&!$$('#fStudent option').some(o=>o.value===v1))$('#fStudent').insertAdjacentHTML('afterbegin',opt(stu(v1)));
-  if($$('#fStudent option').some(o=>o.value===v1))$('#fStudent').value=v1; if(v2===''||found2.some(s=>s.id===v2))$('#lStudent').value=v2;
+  if($$('#fStudent option').some(o=>o.value===v1))$('#fStudent').value=v1;
 }
 // lớp ghép: đã bấm "Lưu & sang HS tiếp" thì chọn HS khác vẫn giữ nội dung chung (tới khi bấm Phiếu mới)
 let keepShared=false;
@@ -1171,35 +1171,7 @@ function renderPortal(){
 }
 ['ptFind','ptShow','ptMissing'].forEach(i=>$('#'+i).addEventListener(i==='ptFind'?'input':'change',renderPortal));
 
-/* ---------- Phiếu đã lưu ---------- */
-function renderSaved(){
-  fillStudentSelects();
-  // lọc theo khoảng tháng (HS bắt đầu giữa tháng thì xem 2 tháng – cô yêu cầu 2026-11-13)
-  const sid=$('#lStudent').value;let m1=$('#lMonth').value,m2=$('#lMonth2').value||m1;if(m1&&m2<m1)[m1,m2]=[m2,m1];
-  const q=boDau($('#lFind').value), ok=q?new Set(db.students.filter(s=>khop(s,q)).map(s=>s.id)):null;
-  const list=db.sessions.filter(x=>{const m=String(x.fDate||'').slice(0,7);return (sid?x.studentId===sid:(!ok||ok.has(x.studentId)))&&(!m1||(m>=m1&&m<=m2));})
-    .sort((a,b)=>b.fDate.localeCompare(a.fDate)||b.created.localeCompare(a.created));
-  const att={tot:'Tốt',kha:'Khá',cct:'Cần cải thiện'}, hw={done:'Hoàn thành',not:'Chưa HT',none:'Không có'};
-  $('#lTable').innerHTML='<tr><th>Ngày</th><th>Học sinh</th><th>Buổi</th><th>BTVN</th><th>Khảo từ</th><th>Tinh thần</th><th></th></tr>'+
-   (list.length?list.map(x=>{const s=stu(x.studentId)||{name:'?'};const[d,m]=dmy(x.fDate);
-    return `<tr><td>${d}/${m}</td><td>${esc(s.name)}</td><td>${esc(x.fNo)}/${esc(x.fTotal)}</td><td>${x.abs?`<b style="color:#B23A12">${x.abs==='cp'?'Nghỉ có phép':'Nghỉ không phép'}</b>${x.fMakeup?`<div class="hint">bù: ${esc(x.fMakeup)}</div>`:''}`:`${x.bu?'<b style="color:#1F5FA0">Học bù</b> ':''}${hw[x.hw]||''}${x.fPct?` (${esc(x.fPct)}%)`:''}`}</td>
-     <td>${x.fVScore!==''&&x.fVScore!=null?esc(x.fVScore)+'/'+esc(x.fVNum):'—'}</td><td>${att[x.att]||''}</td>
-     <td style="white-space:nowrap">${tgOwn(x)?`<button class="btn" data-a="op" data-id="${x.id}" style="padding:5px 9px">Mở</button>
-     <button class="btn r" data-a="del" data-id="${x.id}" style="padding:5px 9px">Xóa</button>`:coToday(x)?`<button class="btn" data-a="op" data-id="${x.id}" style="padding:5px 9px">Mở</button>
-     <span class="hint" style="font-size:12px">✏️ Cô ghi hôm nay – sửa được</span>`:`<button class="btn ghost" data-a="op" data-id="${x.id}" style="padding:5px 9px" title="Phiếu cô ghi – chỉ xem">👁 Xem</button>
-     <span class="hint" style="font-size:12px">🔒 Cô ghi</span>`}</td></tr>`;}).join('')
-    :'<tr><td colspan="7" class="hint">Chưa có phiếu nào.</td></tr>');
-  $$('#lTable button').forEach(b=>b.onclick=()=>{
-    const x=db.sessions.find(y=>y.id===b.dataset.id);
-    if(b.dataset.a==='op'){$('nav.tabs button[data-v=nhap]').click();writeForm(x);setEditing(x.id);updatePreview();nbGo();window.scrollTo({top:0});if(!tgCanEdit(x))toast('Phiếu cô ghi – chỉ xem, không sửa được');else if(!tgOwn(x))toast('Phiếu cô ghi hôm nay – bạn sửa được, bấm Lưu như bình thường');}
-    if(b.dataset.a==='del'&&tgOwn(x)&&confirm('Xóa phiếu này?')){SYNC.remove('sessions',x.id);db.sessions=db.sessions.filter(y=>y.id!==x.id);persist();if(editingId===x.id)setEditing(null);renderSaved();}
-  });
-}
-$('#lStudent').onchange=renderSaved; $('#lFind').addEventListener('input',renderSaved); $('#lMonth').onchange=renderSaved; $('#lMonth2').onchange=renderSaved;
-$$('#lMonChips button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,cur=today().slice(0,7);
-  if(!n){$('#lMonth').value='';$('#lMonth2').value='';}
-  else{const [y,m]=cur.split('-').map(Number),d=new Date(y,m-n,1);$('#lMonth').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;$('#lMonth2').value=n>1?cur:'';}
-  renderSaved();});
+/* ---------- Phiếu đã lưu: phieu-luu.js ---------- */
 
 /* ---------- Cài đặt / sao lưu ---------- */
 const LISTS={hw:'cHw',att:'cAtt',gram:'cGram',next:'cNext',prep:'cPrep'};
@@ -2146,6 +2118,7 @@ $('#tgTable').onclick=async e=>{const b=e.target.closest('[data-tg]');if(!b)retu
 <script src="gop-hs.js?v=202612292300"></script>
 <script src="tao-tk.js?v=202612290600"></script>
 <script src="tg-mk.js?v=202612292330"></script>
+<script src="phieu-luu.js?v=202612301100"></script>
 <script>/* Menu ở trang Báo cáo tháng mở thẳng một mục: index.html#tab=hs, #tab=luu… */
 {const mo=()=>{const m=/^#tab=(\w+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname);const b=document.querySelector('nav.tabs button[data-v='+m[1]+']');if(b&&getComputedStyle(b).display!=='none'){b.click();scrollTo({top:0});}};mo();addEventListener('hashchange',mo);}</script>
 </body>
