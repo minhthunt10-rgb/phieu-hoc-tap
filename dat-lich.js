@@ -45,8 +45,10 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
       $('cuagio').textContent = viNgay(cua.ngay); $('cuagio').append(el('b', '', cua.tu + '–' + cua.den));
       $('cuaten').textContent = cua.ten + ' · ' + cua.sdt;
       $('cuahoi').hidden = !cua.hoi; $('cuahoi').textContent = 'Câu hỏi của em: ' + cua.hoi;
-      $('cuameet').hidden = !laMeet(cua.meet);
-      if (laMeet(cua.meet)) { $('linkmeet').href = cua.meet; $('chumeet').textContent = cua.meet; }
+      // Link Meet chỉ hiện cho ứng viên từ 2 tiếng trước giờ hẹn
+      var moLink = laMeet(cua.meet) && Date.now() >= new Date(cua.ngay + 'T' + cua.tu + ':00+07:00') - 2 * 36e5;
+      $('cuameet').hidden = !moLink; $('cualink').hidden = moLink;
+      if (moLink) { $('linkmeet').href = cua.meet; $('chumeet').textContent = cua.meet; }
       $('cuanhan').textContent = r.ghichu || 'Lịch phỏng vấn sẽ online qua Google Meet, em vui lòng bật cam, mic và vào đúng giờ nhé.';
       if (!$('ten').value) { $('ten').value = cua.ten; $('sdt').value = cua.sdt; }
     }
@@ -142,7 +144,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     navigator.clipboard.writeText(t).then(function () { bao('Đã chép, Ms dán vào Zalo.'); }, function () { prompt('Ms chép tin này:', t); });
   }
   function tinMeet(r) {
-    return 'Chào ' + r.ten + ', Ms xác nhận lịch phỏng vấn trợ giảng của em nhé.\n\nThời gian: ' + r.tu + '–' + r.den + ', ' + viNgay(r.ngay) +
+    return 'Chào ' + r.ten + ', Ms gửi em link phỏng vấn trợ giảng nhé.\n\nThời gian: ' + r.tu + '–' + r.den + ', ' + viNgay(r.ngay) +
       '\nHình thức: online qua Google Meet\nLink vào phòng: ' + r.meet +
       '\n\nĐến giờ hẹn, em bấm vào link rồi chờ Ms duyệt vào phòng. Em vui lòng bật cam, mic và vào đúng giờ giúp Ms nhé.\n\nNếu bận đột xuất, em nhắn Ms sớm để đổi giờ. Hẹn gặp em!';
   }
