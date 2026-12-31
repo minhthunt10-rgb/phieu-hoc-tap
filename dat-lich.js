@@ -6,7 +6,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var K = 'gwe-dl-may', KM = 'gwe-dl-mk', KU = 'gwe-dl-mkuv', PHUT = 20;
-  var may, chon = null, lich = [], cua = null, mk = '', mkuv = doc(KU) || '', msLich = [], ngayChon = [], mkChung = '', ngayXem = '', hen;
+  var may, chon = null, lich = [], cua = null, mk = '', mkuv = doc(KU) || '', msLich = [], ngayChon = [], mkChung = '', ngayXem = '', coMeet = false, hen;
 
   function luu(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   function doc(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -27,13 +27,16 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     if (!DL_URL) return Promise.reject(new Error('Trang chưa mở. Em nhắn Zalo cho Ms nhé.'));
     return fetch(DL_URL, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); })
       .catch(function () { throw new Error('Chưa kết nối được. Kiểm tra mạng rồi thử lại nhé.'); })
-      .then(function (r) { if (!r.ok) throw new Error(r.error.replace('em mở lại link trên máy đã đặt, hoặc nhắn', 'em nhắn')); return r; });
+      .then(function (r) { if (!r.ok) throw new Error(r.error); return r; });
   }
+
+  function laMeet(u) { return /^https:\/\/meet\.google\.com\//.test(u || ''); }
 
   // ---------- Ứng viên ----------
   function nhan(r) {
     $('cong').hidden = true; $('than').hidden = false;
     lich = r.lich; cua = r.cua;
+    $('ohoi').hidden = !(r.v >= 2);   // máy chủ bản cũ chưa lưu được câu hỏi
     if (chon && !lich.some(function (x) { return x.id === chon.id && x.trong; })) chon = null;
     $('cua').hidden = !cua;
     $('tieude').textContent = cua ? 'Em đã chốt lịch' : 'Chọn lịch phỏng\u00a0vấn';
@@ -41,6 +44,9 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     if (cua) {
       $('cuagio').textContent = viNgay(cua.ngay); $('cuagio').append(el('b', '', cua.tu + '–' + cua.den));
       $('cuaten').textContent = cua.ten + ' · ' + cua.sdt;
+      $('cuahoi').hidden = !cua.hoi; $('cuahoi').textContent = 'Câu hỏi của em: ' + cua.hoi;
+      $('cuameet').hidden = !laMeet(cua.meet);
+      if (laMeet(cua.meet)) { $('linkmeet').href = cua.meet; $('chumeet').textContent = cua.meet; }
       $('cuanhan').textContent = r.ghichu || 'Lịch phỏng vấn sẽ online qua Google Meet, em vui lòng bật cam, mic và vào đúng giờ nhé.';
       if (!$('ten').value) { $('ten').value = cua.ten; $('sdt').value = cua.sdt; }
     }
@@ -109,7 +115,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     $('form').onsubmit = function (e) {
       e.preventDefault(); if (!chon) return;
       var b = $('chot'); b.disabled = true; b.textContent = 'Đang chốt…'; loi('loi');
-      api('dat', { id: chon.id, ten: $('ten').value, sdt: $('sdt').value, may: may, mk: mkuv }).then(function (r) {
+      api('dat', { id: chon.id, ten: $('ten').value, sdt: $('sdt').value, hoi: $('hoi').value, may: may, mk: mkuv }).then(function (r) {
         $('bao').hidden = true; chon = null; nhan(r); scrollTo({ top: 0, behavior: 'smooth' });
       }).catch(function (er) {
         loi('loi', er.message);
@@ -120,7 +126,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
 
   // ---------- Ms ----------
   function nhanMs(r) {
-    msLich = r.lich;
+    msLich = r.lich; coMeet = r.v >= 2;
     if (document.activeElement !== $('note')) $('note').value = r.ghichu;
     $('vao').hidden = true; $('trong').hidden = false;
     mkChung = r.mkuv; if (document.activeElement !== $('mkchung')) $('mkchung').value = mkChung;
@@ -138,7 +144,18 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
       h.append(el('h3', '', viNgay(ng)));
       g[ng].forEach(function (r) {
         var o = el('div', 'dong' + (r.dat ? ' co' : ''));
-        o.append(el('time', '', r.tu + '–' + r.den), el('span', r.dat ? '' : 'mu', r.dat ? r.ten + ' · ' + r.sdt : 'Còn trống'));
+        var tt = el('span', r.dat ? '' : 'mu', r.dat ? r.ten + ' · ' + r.sdt : 'Còn trống');
+        if (r.dat && r.hoi) tt.append(el('small', '', 'Hỏi: ' + r.hoi));
+        if (laMeet(r.meet)) {
+          var sm = el('small'), a = el('a', '', 'Vào Google Meet'); a.href = r.meet; a.target = '_blank'; a.rel = 'noopener';
+          sm.append(a); tt.append(sm);
+        }
+        o.append(el('time', '', r.tu + '–' + r.den), tt);
+        if (r.dat && !r.qua && !r.meet && coMeet) {
+          var bm = el('button', 'tao', 'Tạo link Meet');
+          bm.onclick = function () { bm.disabled = true; goi('taomeet', { id: r.id }, 'Đã tạo link Meet.').then(function () { bm.disabled = false; }); };
+          o.append(bm);
+        }
         if (!r.qua) {
           var b = el('button', '', r.dat ? 'Hủy lịch' : 'Đóng');
           b.setAttribute('aria-label', b.textContent + ' ' + r.tu + ' ' + viNgay(ng));

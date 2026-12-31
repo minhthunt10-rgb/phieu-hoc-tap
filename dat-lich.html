@@ -48,6 +48,8 @@ textarea{min-height:104px;resize:vertical}
 .nut{min-height:52px;border:0;border-radius:14px;padding:10px 22px;background:var(--o);color:#fff;font-weight:700;cursor:pointer}.nut:hover{background:#234F15}
 #form .nut,#cong .nut{width:100%}
 .nut.p{background:#fff;color:var(--g);border:1.5px solid #A8D293;font-weight:600}.nut.p:hover{background:var(--g2)}
+a.nut{display:inline-flex;align-items:center;text-decoration:none}#chumeet{display:block;margin-top:8px;overflow-wrap:anywhere}
+.dong small{display:block;font-size:14px;color:var(--mu);white-space:pre-line}.dong small a{color:var(--g);font-weight:700}
 .nut:disabled{opacity:.55;cursor:default}.hang{display:flex;flex-wrap:wrap;gap:10px}
 .loi{color:var(--red);font-weight:600}
 .xong{max-width:620px;padding:0;overflow:hidden;border:0;box-shadow:0 10px 30px #3f7d2726}
@@ -65,6 +67,7 @@ footer{background:linear-gradient(90deg,#2C5C1E,#4A8F31);color:#fff;padding:20px
 .dong{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--l)}
 .dong time{font-weight:700;min-width:108px}.dong span{flex:1;overflow-wrap:anywhere}
 .dong button{min-height:44px;border:1px solid var(--l);background:#fff;border-radius:10px;padding:4px 14px;cursor:pointer;color:var(--red);font-size:15px}
+.dong .tao{color:var(--g)}
 .dong.co{display:flex;background:var(--g2);border-radius:12px;border-bottom-color:transparent}
 #bao{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#fff;padding:12px 18px;border-radius:12px;max-width:92vw;width:max-content;z-index:9;box-shadow:0 6px 24px #0004}
 @media(max-width:860px){.dat{grid-template-columns:minmax(0,1fr)}#trong{grid-template-columns:minmax(0,1fr);grid-template-areas:'a' 'm' 'd' 'k'}.k{margin-top:22px}.trong{grid-template-columns:minmax(0,1fr) 260px}}
@@ -91,7 +94,7 @@ footer{background:linear-gradient(90deg,#2C5C1E,#4A8F31);color:#fff;padding:20px
   <div id="than">
     <div class="o xong" id="cua" hidden>
       <p class="to" id="cuagio"></p>
-      <div class="duoi"><p id="cuaten"></p><p class="nhan" id="cuanhan"></p><p class="mu" style="margin:0">Cần đổi giờ, em nhắn Zalo cho Ms nhé.</p></div>
+      <div class="duoi"><p id="cuaten"></p><p id="cuahoi" class="nhan" hidden></p><p id="cuameet" hidden><a class="nut" id="linkmeet" target="_blank" rel="noopener">Vào Google Meet</a><span class="mu" id="chumeet"></span></p><p class="nhan" id="cuanhan"></p><p class="mu" style="margin:0">Cần đổi giờ, em nhắn Zalo cho Ms nhé.</p></div>
     </div>
     <div class="dat mot" id="dat">
       <div id="ds"><p class="mu">Đang tải lịch…</p></div>
@@ -99,6 +102,7 @@ footer{background:linear-gradient(90deg,#2C5C1E,#4A8F31);color:#fff;padding:20px
         <h2 id="chon"></h2>
         <label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label>
         <label>Số Zalo<input id="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required></label>
+        <label id="ohoi" hidden>Câu hỏi thắc mắc (nếu có)<textarea id="hoi" maxlength="500"></textarea></label>
         <p class="loi" id="loi" role="alert" hidden></p>
         <button class="nut" id="chot">Chốt lịch</button>
       </form>
@@ -151,6 +155,6 @@ footer{background:linear-gradient(90deg,#2C5C1E,#4A8F31);color:#fff;padding:20px
 </main>
 <footer><p>Cần Ms hỗ trợ, em nhắn Zalo <a href="https://zalo.me/0966101957">0966.101.957</a></p></footer>
 <div id="bao" role="status" hidden></div>
-<script src="dat-lich.js?v=202612311600"></script>
+<script src="dat-lich.js?v=202612311700"></script>
 </body>
 </html>
