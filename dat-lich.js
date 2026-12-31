@@ -1,0 +1,204 @@
+// ĐẶT LỊCH PHỎNG VẤN. Trang ứng viên: dat-lich.html · Trang của Ms: dat-lich.html#co
+// DL_URL = link Ứng dụng web của Apps Script (apps-script/dat-lich.gs)
+var DL_URL = 'https://script.google.com/macros/s/AKfycbxt44BiqemK0ZW9NkM9w0dPpKq7KTgm0AotDDD9pAiuuU5GseZ0x8LtGAxY4xxkuErk/exec';
+if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên máy
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = 'gwe-dl-may', KM = 'gwe-dl-mk', KU = 'gwe-dl-mkuv', PHUT = 20;
+  var may, chon = null, doiGio = false, lich = [], cua = null, mk = '', mkuv = doc(KU) || '', msLich = [], ngayChon = [], mkChung = '', hen;
+
+  function luu(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function doc(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function p2(n) { return ('0' + n).slice(-2); }
+  function ngayObj(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function thu(s) { return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][ngayObj(s).getDay()]; }
+  function viNgay(s) { var p = s.split('-'); return thu(s) + ', ' + p[2] + '/' + p[1]; }
+  function bao(m) { $('bao').textContent = m; $('bao').hidden = false; clearTimeout(hen); hen = setTimeout(function () { $('bao').hidden = true; }, 3200); }
+  function loi(id, m) { $(id).textContent = m || ''; $(id).hidden = !m; }
+  function theoNgay(ds) {
+    var g = {};
+    ds.slice().sort(function (a, b) { return a.ngay + a.tu < b.ngay + b.tu ? -1 : 1; }).forEach(function (r) { (g[r.ngay] = g[r.ngay] || []).push(r); });
+    return g;
+  }
+  function api(action, d) {
+    d = d || {}; d.action = action;
+    if (!DL_URL) return Promise.reject(new Error('Trang chưa mở. Em nhắn Zalo cho Ms nhé.'));
+    return fetch(DL_URL, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('Chưa kết nối được. Kiểm tra mạng rồi thử lại nhé.'); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error); return r; });
+  }
+
+  // ---------- Ứng viên ----------
+  function nhan(r) {
+    $('cong').hidden = true; $('than').hidden = false;
+    lich = r.lich; cua = r.cua;
+    if (chon && !lich.some(function (x) { return x.id === chon.id && x.trong; })) chon = null;
+    $('cua').hidden = !cua;
+    $('tieude').textContent = cua ? 'Em đã chốt lịch' : 'Chọn giờ phỏng vấn';
+    $('dan').hidden = !!cua;
+    if (cua) {
+      $('cuagio').textContent = cua.tu + '–' + cua.den + ', ' + viNgay(cua.ngay);
+      $('cuaten').textContent = cua.ten + ' · ' + cua.sdt;
+      $('cuanhan').textContent = r.ghichu || 'Hẹn gặp em. Có gì thay đổi, em nhắn Zalo cho Ms nhé.';
+      if (!$('ten').value) { $('ten').value = cua.ten; $('sdt').value = cua.sdt; }
+    } else doiGio = false;
+    ve();
+  }
+  function ve() {
+    var h = $('ds'); h.textContent = '';
+    h.hidden = !!cua && !doiGio;
+    $('doi').textContent = doiGio ? 'Giữ giờ cũ' : 'Đổi giờ khác';
+    if (!lich.some(function (x) { return x.trong; }))
+      h.append(el('p', 'o', cua ? 'Hiện không còn giờ trống nào khác.' : 'Hiện các giờ đã kín hoặc Ms chưa mở lịch mới. Em nhắn Zalo cho Ms để được xếp thêm giờ nhé.'));
+    var g = theoNgay(lich);
+    Object.keys(g).forEach(function (ng) {
+      h.append(el('h3', '', viNgay(ng)));
+      var o = el('div', 'gio');
+      g[ng].forEach(function (r) {
+        var b = el('button'); b.type = 'button';
+        if (r.trong) { b.textContent = r.tu; b.setAttribute('aria-pressed', !!chon && chon.id === r.id); b.onclick = function () { chon = r; loi('loi'); ve(); $('form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; }
+        else { b.disabled = true; b.append(el('s', '', r.tu), el('small', '', cua && cua.id === r.id ? 'Giờ của em' : 'Đã kín')); }
+        o.append(b);
+      });
+      h.append(o);
+    });
+    $('form').hidden = !chon || h.hidden;
+    if (chon) $('chon').textContent = chon.tu + '–' + chon.den + ', ' + viNgay(chon.ngay);
+  }
+  function tai() {
+    return api('xem', { may: may, mk: mkuv }).then(nhan).catch(function (e) {
+      if (/mật khẩu|chưa mở/.test(e.message)) { hoiMk(mkuv ? e.message : ''); return; }
+      if (!lich.length) { $('ds').textContent = ''; $('ds').append(el('p', 'o loi', e.message)); }
+    });
+  }
+  function dangXem() { return !document.hidden && !$('chot').disabled && $('cong').hidden; }
+  function hoiMk(m) { $('than').hidden = true; $('cong').hidden = false; loi('loicong', m); }
+  function moUV() {
+    $('cong').onsubmit = function (e) {
+      e.preventDefault();
+      var b = $('cong').querySelector('button'); mkuv = $('mkuv').value.trim(); b.disabled = true; loi('loicong');
+      api('xem', { may: may, mk: mkuv }).then(function (r) { luu(KU, mkuv); nhan(r); })
+        .catch(function (er) { mkuv = ''; loi('loicong', er.message); }).then(function () { b.disabled = false; });
+    };
+    may = doc(K);
+    if (!may) { may = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); luu(K, may); }
+    tai();
+    setInterval(function () { if (dangXem()) tai(); }, 30000);
+    document.addEventListener('visibilitychange', function () { if (dangXem()) tai(); });
+    $('form').onsubmit = function (e) {
+      e.preventDefault(); if (!chon) return;
+      var b = $('chot'); b.disabled = true; b.textContent = 'Đang chốt…'; loi('loi');
+      api('dat', { id: chon.id, ten: $('ten').value, sdt: $('sdt').value, may: may, mk: mkuv }).then(function (r) {
+        $('bao').hidden = true; chon = null; doiGio = false; nhan(r); scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function (er) {
+        loi('loi', er.message);
+        return tai().then(function () { if (!chon) bao(er.message); });
+      }).then(function () { b.disabled = false; b.textContent = 'Chốt lịch'; });
+    };
+    $('doi').onclick = function () { doiGio = !doiGio; chon = null; ve(); };
+    $('huy').onclick = function () {
+      if (!confirm('Hủy lịch ' + cua.tu + ', ' + viNgay(cua.ngay) + '?')) return;
+      $('huy').disabled = true;
+      api('huy', { may: may, mk: mkuv }).then(function (r) { nhan(r); bao('Đã hủy lịch.'); }).catch(function (e) { bao(e.message); }).then(function () { $('huy').disabled = false; });
+    };
+  }
+
+  // ---------- Ms ----------
+  function nhanMs(r) {
+    msLich = r.lich;
+    if (document.activeElement !== $('note')) $('note').value = r.ghichu;
+    $('vao').hidden = true; $('trong').hidden = false;
+    mkChung = r.mkuv; if (document.activeElement !== $('mkchung')) $('mkchung').value = mkChung;
+    var sap = msLich.filter(function (x) { return !x.qua; }), d = sap.filter(function (x) { return x.dat; }).length;
+    $('dem').textContent = sap.length ? d + ' bạn đã chốt, còn ' + (sap.length - d) + ' giờ trống.' : 'Chưa có giờ nào đang mở. Ms chọn ngày và khoảng giờ bên dưới để mở.';
+    var h = $('dsms'); h.textContent = '';
+    nhom(h, sap);
+    var qua = msLich.filter(function (x) { return x.qua && x.dat; });
+    if (qua.length) { var de = el('details'); de.append(el('summary', '', 'Lịch đã qua (' + qua.length + ')')); nhom(de, qua); h.append(de); }
+    xemTruoc();
+  }
+  function nhom(h, ds) {
+    var g = theoNgay(ds);
+    Object.keys(g).forEach(function (ng) {
+      h.append(el('h3', '', viNgay(ng)));
+      g[ng].forEach(function (r) {
+        var o = el('div', 'dong' + (r.dat ? ' co' : ''));
+        o.append(el('time', '', r.tu + '–' + r.den), el('span', r.dat ? '' : 'mu', r.dat ? r.ten + ' · ' + r.sdt : 'Còn trống'));
+        if (!r.qua) {
+          var b = el('button', '', r.dat ? 'Hủy lịch' : 'Đóng');
+          b.setAttribute('aria-label', b.textContent + ' ' + r.tu + ' ' + viNgay(ng));
+          b.onclick = function () {
+            if (r.dat && !confirm('Hủy lịch của ' + r.ten + '? Giờ này sẽ trống lại, Ms nhớ nhắn cho bạn ấy.')) return;
+            b.disabled = true; goi(r.dat ? 'tra' : 'dong', r.dat ? { id: r.id } : { ids: [r.id] }).then(function (ok) { if (!ok) b.disabled = false; });
+          };
+          o.append(b);
+        }
+        h.append(o);
+      });
+    });
+  }
+  function goi(a, d, m) {
+    d = d || {}; d.pw = mk;
+    return api(a, d).then(function (r) { nhanMs(r); if (m) bao(typeof m === 'function' ? m(r) : m); return true; })
+      .catch(function (e) { bao(e.message); return false; });
+  }
+  function m2(s) { return +s.slice(0, 2) * 60 + +s.slice(3); }
+  function g2(m) { return p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+  function xemTruoc() {
+    var a = m2($('tu').value), b = m2($('den').value), n = +$('nghi').value, t = [];
+    for (var m = a; m + PHUT <= b; m += PHUT + n) t.push(g2(m));
+    $('xemtruoc').textContent = !t.length ? 'Giờ kết thúc phải sau giờ bắt đầu ít nhất 20 phút.' : 'Mỗi ngày ' + t.length + ' lịch: ' + t.join(', ') + '.';
+    $('nutmo').disabled = !t.length || !ngayChon.length;
+  }
+  function moMs() {
+    $('uv').hidden = true; $('ms').hidden = false; document.title = 'Lịch phỏng vấn (Ms)';
+    for (var m = 7 * 60; m <= 22 * 60; m += 10) { $('tu').add(new Option(g2(m))); $('den').add(new Option(g2(m))); }
+    $('tu').value = '14:00'; $('den').value = '16:00';
+    for (var i = 0; i < 14; i++) (function () {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var s = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), b = el('button');
+      b.type = 'button'; b.setAttribute('aria-pressed', false); b.setAttribute('aria-label', viNgay(s));
+      b.append(el('b', '', d.getDay() ? 'T' + (d.getDay() + 1) : 'CN'), d.getDate() + '/' + (d.getMonth() + 1));
+      b.onclick = function () {
+        var k = ngayChon.indexOf(s); k < 0 ? ngayChon.push(s) : ngayChon.splice(k, 1);
+        b.setAttribute('aria-pressed', k < 0); xemTruoc();
+      };
+      $('ngay').append(b);
+    })();
+    ['tu', 'den', 'nghi'].forEach(function (x) { $(x).onchange = xemTruoc; });
+    xemTruoc();
+    $('mo').onsubmit = function (e) {
+      e.preventDefault(); $('nutmo').disabled = true; $('nutmo').textContent = 'Đang mở…';
+      goi('mo', { ngay: ngayChon, tu: $('tu').value, den: $('den').value, nghi: $('nghi').value }, function (r) {
+        return r.them ? 'Đã mở ' + r.them + ' lịch.' : 'Không mở thêm: các giờ này đã có sẵn hoặc đã qua.';
+      }).then(function (ok) {
+        if (ok) { ngayChon = []; document.querySelectorAll('#ngay button').forEach(function (b) { b.setAttribute('aria-pressed', false); }); }
+        $('nutmo').textContent = 'Mở lịch'; xemTruoc();
+      });
+    };
+    $('fnote').onsubmit = function (e) { e.preventDefault(); $('note').blur(); goi('ghichu', { ghichu: $('note').value }, 'Đã lưu lời nhắn.'); };
+    $('lai').onclick = function () { goi('co', {}, 'Đã tải lại.'); };
+    $('fmkuv').onsubmit = function (e) { e.preventDefault(); goi('doimkuv', { moi: $('mkchung').value }, 'Đã lưu mật khẩu trợ giảng.'); };
+    $('fmkco').onsubmit = function (e) {
+      e.preventDefault(); var m = $('mkmoi').value;
+      if (m !== $('mkmoi2').value) return bao('Hai lần nhập chưa giống nhau.');
+      goi('doimkco', { moi: m }, function () { mk = m; luu(KM, m); $('fmkco').reset(); return 'Đã đổi mật khẩu của Ms.'; });
+    };
+    $('chep').onclick = function () {
+      if (!mkChung) { $('mkchung').focus(); return bao('Ms đặt mật khẩu trợ giảng trước nhé.'); }
+      var t = 'Chào em, Ms đã xem CV và muốn trò chuyện thêm với em về vị trí trợ giảng. Buổi phỏng vấn khoảng 20 phút.\n\nEm bấm vào link này để chọn giờ phù hợp với em nhé:\n' + location.href.split('#')[0] + '\nMật khẩu: ' + mkChung + '\n\nGiờ nào đã có bạn chọn thì sẽ không bấm được nữa. Nếu không có giờ nào hợp, em nhắn lại cho Ms nhé.';
+      navigator.clipboard.writeText(t).then(function () { bao('Đã chép, Ms dán vào Zalo.'); }, function () { prompt('Ms chép tin này:', t); });
+    };
+    function vao(p, im) {
+      return api('co', { pw: p }).then(function (r) { mk = p; luu(KM, p); nhanMs(r); })
+        .catch(function (e) { if (/mật khẩu/.test(e.message)) luu(KM, null); if (!im || !/Sai/.test(e.message)) loi('loimk', e.message); });
+    }
+    $('vao').onsubmit = function (e) { e.preventDefault(); loi('loimk'); vao($('mk').value); };
+    if (doc(KM)) vao(doc(KM), true);
+  }
+
+  if (location.hash === '#co') moMs(); else moUV();
+  addEventListener('hashchange', function () { location.reload(); });
+})();
