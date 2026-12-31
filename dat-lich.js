@@ -36,7 +36,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     lich = r.lich; cua = r.cua;
     if (chon && !lich.some(function (x) { return x.id === chon.id && x.trong; })) chon = null;
     $('cua').hidden = !cua;
-    $('tieude').textContent = cua ? 'Em đã chốt lịch' : 'Chọn giờ phỏng\u00a0vấn trợ\u00a0giảng';
+    $('tieude').textContent = cua ? 'Em đã chốt lịch' : 'Chọn lịch phỏng\u00a0vấn';
     $('dan').textContent = cua ? 'Ms hẹn gặp em trên Google Meet nhé.' : 'Lịch phỏng vấn sẽ online qua Google Meet, khoảng 20 phút. Em vui lòng bật cam, mic và vào đúng giờ nhé.';
     if (cua) {
       $('cuagio').textContent = viNgay(cua.ngay); $('cuagio').append(el('b', '', cua.tu + '–' + cua.den));
