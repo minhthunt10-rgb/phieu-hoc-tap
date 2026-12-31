@@ -6,7 +6,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var K = 'gwe-dl-may', KM = 'gwe-dl-mk', KU = 'gwe-dl-mkuv', PHUT = 20;
-  var may, chon = null, doiGio = false, lich = [], cua = null, mk = '', mkuv = doc(KU) || '', msLich = [], ngayChon = [], mkChung = '', hen;
+  var may, chon = null, lich = [], cua = null, mk = '', mkuv = doc(KU) || '', msLich = [], ngayChon = [], mkChung = '', ngayXem = '', hen;
 
   function luu(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   function doc(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -27,7 +27,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     if (!DL_URL) return Promise.reject(new Error('Trang chưa mở. Em nhắn Zalo cho Ms nhé.'));
     return fetch(DL_URL, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); })
       .catch(function () { throw new Error('Chưa kết nối được. Kiểm tra mạng rồi thử lại nhé.'); })
-      .then(function (r) { if (!r.ok) throw new Error(r.error); return r; });
+      .then(function (r) { if (!r.ok) throw new Error(r.error.replace('em mở lại link trên máy đã đặt, hoặc nhắn', 'em nhắn')); return r; });
   }
 
   // ---------- Ứng viên ----------
@@ -36,35 +36,54 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     lich = r.lich; cua = r.cua;
     if (chon && !lich.some(function (x) { return x.id === chon.id && x.trong; })) chon = null;
     $('cua').hidden = !cua;
-    $('tieude').textContent = cua ? 'Em đã chốt lịch' : 'Chọn giờ phỏng vấn';
-    $('dan').hidden = !!cua;
+    $('tieude').textContent = cua ? 'Em đã chốt lịch' : 'Chọn giờ phỏng\u00a0vấn trợ\u00a0giảng';
+    $('dan').textContent = cua ? 'Ms hẹn gặp em trên Google Meet nhé.' : 'Buổi phỏng vấn online qua Google Meet, khoảng 20 phút.';
     if (cua) {
-      $('cuagio').textContent = cua.tu + '–' + cua.den + ', ' + viNgay(cua.ngay);
+      $('cuagio').textContent = viNgay(cua.ngay); $('cuagio').append(el('b', '', cua.tu + '–' + cua.den));
       $('cuaten').textContent = cua.ten + ' · ' + cua.sdt;
-      $('cuanhan').textContent = r.ghichu || 'Hẹn gặp em. Có gì thay đổi, em nhắn Zalo cho Ms nhé.';
+      $('cuanhan').textContent = r.ghichu || 'Lịch phỏng vấn sẽ online qua Google Meet, em vui lòng bật cam, mic và vào đúng giờ nhé.';
       if (!$('ten').value) { $('ten').value = cua.ten; $('sdt').value = cua.sdt; }
-    } else doiGio = false;
+    }
     ve();
   }
   function ve() {
-    var h = $('ds'); h.textContent = '';
-    h.hidden = !!cua && !doiGio;
-    $('doi').textContent = doiGio ? 'Giữ giờ cũ' : 'Đổi giờ khác';
-    if (!lich.some(function (x) { return x.trong; }))
-      h.append(el('p', 'o', cua ? 'Hiện không còn giờ trống nào khác.' : 'Hiện các giờ đã kín hoặc Ms chưa mở lịch mới. Em nhắn Zalo cho Ms để được xếp thêm giờ nhé.'));
-    var g = theoNgay(lich);
-    Object.keys(g).forEach(function (ng) {
-      h.append(el('h3', '', viNgay(ng)));
-      var o = el('div', 'gio');
-      g[ng].forEach(function (r) {
-        var b = el('button'); b.type = 'button';
-        if (r.trong) { b.textContent = r.tu; b.setAttribute('aria-pressed', !!chon && chon.id === r.id); b.onclick = function () { chon = r; loi('loi'); ve(); $('form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; }
-        else { b.disabled = true; b.append(el('s', '', r.tu), el('small', '', cua && cua.id === r.id ? 'Giờ của em' : 'Đã kín')); }
-        o.append(b);
-      });
+    var h = $('ds'), g = theoNgay(lich), cacNgay = Object.keys(g), cuon = h.querySelector('.tuan'), x0 = cuon ? cuon.scrollLeft : 0;
+    h.textContent = '';
+    $('dat').hidden = !!cua;
+    var con = function (ng) { return g[ng].filter(function (r) { return r.trong; }).length; };
+    if (!cacNgay.some(con)) {
+      var o = el('div', 'o');
+      o.append(el('h2', '', 'Hiện chưa có giờ trống'), el('p', '', 'Các giờ đã kín hoặc Ms chưa mở lịch mới. Em nhắn Zalo cho Ms để được xếp thêm giờ nhé.'));
       h.append(o);
-    });
-    $('form').hidden = !chon || h.hidden;
+    } else {
+      if (!g[ngayXem]) ngayXem = cacNgay.filter(con)[0];
+      h.append(el('h2', '', 'Chọn ngày'));
+      var t = el('div', 'tuan');
+      cacNgay.forEach(function (ng) {
+        var b = el('button'), p = ng.split('-'), n = con(ng);
+        b.type = 'button'; b.setAttribute('aria-pressed', ng === ngayXem);
+        b.append(thu(ng), el('b', '', p[2] + '/' + p[1]), el('small', '', n ? 'Còn ' + n + ' giờ' : 'Đã kín'));
+        b.onclick = function () { ngayXem = ng; if (chon && chon.ngay !== ng) chon = null; ve(); };
+        t.append(b);
+      });
+      h.append(t); t.scrollLeft = x0;
+      [['Buổi sáng', '00:00', '12:00'], ['Buổi chiều', '12:00', '18:00'], ['Buổi tối', '18:00', '24:00']].forEach(function (k) {
+        var ds = g[ngayXem].filter(function (r) { return r.tu >= k[1] && r.tu < k[2]; });
+        if (!ds.length) return;
+        var o = el('div', 'gio');
+        ds.forEach(function (r) {
+          var b = el('button'); b.type = 'button';
+          if (r.trong) {
+            b.textContent = r.tu; b.setAttribute('aria-pressed', !!chon && chon.id === r.id);
+            b.onclick = function () { chon = r; loi('loi'); ve(); $('form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+          } else { b.disabled = true; b.append(el('s', '', r.tu), el('small', '', 'Đã kín')); }
+          o.append(b);
+        });
+        h.append(el('h3', '', k[0]), o);
+      });
+    }
+    $('form').hidden = !chon;
+    $('dat').className = chon ? 'dat' : 'dat mot';
     if (chon) $('chon').textContent = chon.tu + '–' + chon.den + ', ' + viNgay(chon.ngay);
   }
   function tai() {
@@ -91,17 +110,11 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
       e.preventDefault(); if (!chon) return;
       var b = $('chot'); b.disabled = true; b.textContent = 'Đang chốt…'; loi('loi');
       api('dat', { id: chon.id, ten: $('ten').value, sdt: $('sdt').value, may: may, mk: mkuv }).then(function (r) {
-        $('bao').hidden = true; chon = null; doiGio = false; nhan(r); scrollTo({ top: 0, behavior: 'smooth' });
+        $('bao').hidden = true; chon = null; nhan(r); scrollTo({ top: 0, behavior: 'smooth' });
       }).catch(function (er) {
         loi('loi', er.message);
         return tai().then(function () { if (!chon) bao(er.message); });
       }).then(function () { b.disabled = false; b.textContent = 'Chốt lịch'; });
-    };
-    $('doi').onclick = function () { doiGio = !doiGio; chon = null; ve(); };
-    $('huy').onclick = function () {
-      if (!confirm('Hủy lịch ' + cua.tu + ', ' + viNgay(cua.ngay) + '?')) return;
-      $('huy').disabled = true;
-      api('huy', { may: may, mk: mkuv }).then(function (r) { nhan(r); bao('Đã hủy lịch.'); }).catch(function (e) { bao(e.message); }).then(function () { $('huy').disabled = false; });
     };
   }
 
@@ -153,7 +166,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     $('nutmo').disabled = !t.length || !ngayChon.length;
   }
   function moMs() {
-    $('uv').hidden = true; $('ms').hidden = false; document.title = 'Lịch phỏng vấn (Ms)';
+    $('uv').hidden = true; $('ms').hidden = false; document.body.className = 'co'; $('tieude').textContent = 'Lịch phỏng vấn'; $('dan').textContent = 'Trang riêng của Ms: mở giờ rảnh và xem ai đã chọn.'; document.title = 'Lịch phỏng vấn (Ms)';
     for (var m = 7 * 60; m <= 22 * 60; m += 10) { $('tu').add(new Option(g2(m))); $('den').add(new Option(g2(m))); }
     $('tu').value = '14:00'; $('den').value = '16:00';
     for (var i = 0; i < 14; i++) (function () {
@@ -188,7 +201,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     };
     $('chep').onclick = function () {
       if (!mkChung) { $('mkchung').focus(); return bao('Ms đặt mật khẩu trợ giảng trước nhé.'); }
-      var t = 'Chào em, Ms đã xem CV và muốn trò chuyện thêm với em về vị trí trợ giảng. Buổi phỏng vấn khoảng 20 phút.\n\nEm bấm vào link này để chọn giờ phù hợp với em nhé:\n' + location.href.split('#')[0] + '\nMật khẩu: ' + mkChung + '\n\nGiờ nào đã có bạn chọn thì sẽ không bấm được nữa. Nếu không có giờ nào hợp, em nhắn lại cho Ms nhé.';
+      var t = 'Chào em, Ms đã xem CV và muốn trò chuyện thêm với em về vị trí trợ giảng. Buổi phỏng vấn online qua Google Meet, khoảng 20 phút.\n\nEm bấm vào link này để chọn giờ phù hợp với em nhé:\n' + location.href.split('#')[0] + '\nMật khẩu: ' + mkChung + '\n\nGiờ nào đã có bạn chọn thì sẽ không bấm được nữa. Nếu không có giờ nào hợp, em nhắn lại cho Ms nhé.\n\nĐến giờ hẹn, em vui lòng bật cam, mic và vào đúng giờ giúp Ms nhé.';
       navigator.clipboard.writeText(t).then(function () { bao('Đã chép, Ms dán vào Zalo.'); }, function () { prompt('Ms chép tin này:', t); });
     };
     function vao(p, im) {
