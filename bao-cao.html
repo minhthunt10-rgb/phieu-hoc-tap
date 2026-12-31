@@ -12,7 +12,11 @@
 <style>
 #bcPrevWrap{width:100%;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#fff}
 #bcPrev{transform-origin:top left}
-#bcExport,#bwExport{position:fixed;left:-10000px;top:0}
+#bcExport,#bwExport,#bsExport{position:fixed;left:-10000px;top:0}
+#bsBox{position:fixed;inset:0;z-index:98;background:rgba(20,30,20,.7);display:flex;align-items:center;justify-content:center;padding:12px}#bsBox[hidden]{display:none}
+.bs-in{background:#fff;border-radius:14px;padding:12px;width:100%;max-width:600px;max-height:100%;display:flex;flex-direction:column;gap:8px}
+.bs-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.bs-b{overflow:auto;min-height:120px;flex:1 1 auto}.bs-b img{display:block;width:100%;height:auto}
+.bs-in .btn:disabled{opacity:.5}
 #bwPrevWrap{width:100%;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#fff}
 #bwPrev{transform-origin:top left}
 .wc-row{display:grid;grid-template-columns:minmax(0,1.7fr) 70px 46px minmax(0,1.2fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
@@ -334,6 +338,12 @@ table.gs .num[data-l]::before{content:attr(data-l) ": ";color:var(--s);font-weig
     <div class="btns"><button class="btn" id="pSave">Lưu nhận xét</button></div>
     <p class="hint">Số buổi, ngày học, % BTVN, số từ thuộc, điểm kiểm tra được <b>tự tổng hợp</b> từ phiếu từng buổi, bài khảo từ và điểm kiểm tra – cô chỉ cần viết nhận xét.</p>
    </div>
+   <div class="card">
+    <h3>Báo cáo đã lưu</h3>
+    <input type="search" id="bsFind" placeholder="Gõ tên học sinh để tìm…" aria-label="Tìm báo cáo đã lưu" autocomplete="off">
+    <div id="bsList" style="margin-top:8px"></div>
+    <p class="hint" style="margin:6px 0 0">Bản đã lưu giữ nguyên số liệu và nhận xét lúc lưu, dù sau này sửa phiếu buổi hoặc điểm.</p>
+   </div>
   </div>
   <div class="sticky">
    <div class="card pv-b">
@@ -343,6 +353,7 @@ table.gs .num[data-l]::before{content:attr(data-l) ": ";color:var(--s);font-weig
       <button class="btn n" id="bShare">Gửi Zalo (điện thoại)</button>
       <button class="btn" id="bCopy">Sao chép ảnh + mở nhóm Zalo</button>
       <button class="btn g" id="bDown">Tải ảnh</button>
+      <button class="btn o" id="bSave">Lưu báo cáo</button>
     </div>
     <p class="hint">Trên điện thoại: bấm <b>Gửi Zalo</b> → chọn Zalo → chọn phụ huynh. Trên máy tính: bấm <b>Sao chép ảnh</b> rồi Ctrl+V vào khung chat Zalo.</p>
    </div>
@@ -394,10 +405,15 @@ table.gs .num[data-l]::before{content:attr(data-l) ": ";color:var(--s);font-weig
 </section>
 </main>
 
-<div id="bcExport"></div><div id="bwExport"></div>
+<div id="bsBox" role="dialog" aria-modal="true" aria-labelledby="bsTit" hidden>
+ <div class="bs-in"><div class="bs-h"><b id="bsTit"></b><button type="button" class="btn g" id="bsX">Đóng</button></div>
+  <div class="bs-b"><img id="bsImg" alt="Đang tạo ảnh báo cáo…"></div>
+  <div class="btns"><button type="button" class="btn n" id="bsShare" data-can>Gửi Zalo (điện thoại)</button><button type="button" class="btn" id="bsCopy" data-can>Sao chép ảnh</button><button type="button" class="btn g" id="bsDown" data-can>Tải ảnh</button></div></div>
+</div>
+<div id="bsExport"></div><div id="bcExport"></div><div id="bwExport"></div>
 <div class="toast" id="toast"></div>
 <script src="sync.js?v=202612292000"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="bao-cao.js?v=202612312030"></script>
+<script src="bao-cao.js?v=202612312100"></script>
 </body>
 </html>

@@ -240,27 +240,30 @@ const soBuoi=M=>{const r=db.reports.find(x=>x.id===kRepId())||{};return {hoc:r.n
   const id=kRepId();let r=db.reports.find(x=>x.id===id);
   if(!r){if(v==='')return;r={id,studentId:ptSid,month:'K'+curK().a,cmt:''};db.reports.push(r);}
   r[f]=v===''?null:+v;SYNC.touch('reports',r);persist();drawPT();}));
-function renderPT(){fillPT();if(!cmtDirty)loadCmt();drawPT();}
+function renderPT(){fillPT();if(!cmtDirty)loadCmt();drawPT();renderBs();}
 
-function sheetHTML(){
-  const s=stu(ptSid),k=curK();if(!s||!k)return '';
-  const M=summary(s,'',{a:k.a,b:k.b}),L=window.LOGO||'',end=kEnd(s,k);
-  const cmt=$('#pCmt').value.trim();
-  const dl=xs=>xs.map(x=>{const[d,mm]=dmy(x.fDate);return d+'/'+mm;}).join(', ');
-  const nghiCp=M.caList.filter(x=>x.abs==='cp'),nghiKp=M.caList.filter(x=>x.abs==='kp'),bu=M.buList;
-  const uniq=xs=>xs.filter((x,i)=>xs.indexOf(x)===i);
+/* Số liệu của 1 báo cáo khóa (chữ + số, gọn ~1KB): vừa để vẽ phiếu, vừa để lưu lại đúng bản đã gửi (Ms yêu cầu 2026-12-31) */
+function khoaData(){
+  const s=stu(ptSid),k=curK();if(!s||!k)return null;
+  const M=summary(s,'',{a:k.a,b:k.b}),sb=soBuoi(M),ng=xs=>[...new Set(xs.map(x=>x.fDate))];
+  return {ten:s.name,lop:s.cls||'',i:k.i,a:k.a,end:kEnd(s,k),words:M.words,asked:M.asked,nTests:M.nTests,hwAvg:M.hwAvg,hw:M.hwS.map(x=>[x.fDate,+x.fPct]),att:M.att,
+    ck:M.checks.map(c=>[c.date,c.name,c.score,c.max,c.note||'']),hoc:sb.hoc,tong:sb.tong,
+    cp:ng(M.caList.filter(x=>x.abs==='cp')),kp:ng(M.caList.filter(x=>x.abs==='kp')),bu:ng(M.buList),cmt:$('#pCmt').value.trim()};
+}
+function sheetHTML(D=khoaData()){
+  if(!D)return '';
+  const L=window.LOGO||'',cmt=D.cmt,dl=ds=>ds.map(dmS).join(', ');
   // chuyên cần gọn: số buổi + (nếu có) ngày nghỉ, buổi học bù
-  const sb=soBuoi(M);
-  const cc=`<div class="bm-cc"><span>Số buổi học: <span class="hw">${two(sb.hoc)}</span> / <b>${two(sb.tong)}</b></span>`
-    +(nghiCp.length?`<span class="no">Nghỉ có phép: <b>${uniq(nghiCp).length}</b> buổi (${dl(uniq(nghiCp))})</span>`:'')
-    +(nghiKp.length?`<span class="no">Nghỉ không phép: <b>${uniq(nghiKp).length}</b> buổi (${dl(uniq(nghiKp))})</span>`:'')
-    +(bu.length?`<span>Học bù: <b>${bu.length}</b> buổi (${dl(bu)})</span>`:'')+'</div>';
-  const att=attTop(M.att);
-  const bars=M.hwS.length?`<div class="bc-chart" style="margin-top:0"><div class="t">TRUNG BÌNH ${M.hwAvg}% · ${M.hwS.length} BUỔI</div>
-    <div class="bc-bars">${M.hwS.map(x=>`<div class="bc-bar"><span class="v">${+x.fPct}%</span><div class="b${+x.fPct<80?' lo':''}" style="height:${Math.max(3,+x.fPct*.46)}px"></div></div>`).join('')}</div>
-    <div class="bc-lbl">${M.hwS.map(x=>{const[d,mm]=dmy(x.fDate);return `<span>${d}/${mm}</span>`;}).join('')}</div></div>`:'<div class="bc-none">Tháng này chưa có BTVN.</div>';
-  const checks=M.checks.length?`<table class="bc-tbl"><tr><th style="width:70px">Ngày</th><th>Bài kiểm tra</th><th style="width:78px">Điểm</th><th>Nhận xét</th></tr>`
-    +M.checks.map(c=>{const[d,mm]=dmy(c.date);return `<tr><td class="c">${d}/${mm}</td><td>${esc(c.name)}</td><td class="c"><span class="hw">${esc(c.score)}</span>/${esc(c.max)}</td><td>${c.note?`<span class="hw">${esc(c.note)}</span>`:''}</td></tr>`;}).join('')+'</table>'
+  const cc=`<div class="bm-cc"><span>Số buổi học: <span class="hw">${two(D.hoc)}</span> / <b>${two(D.tong)}</b></span>`
+    +(D.cp.length?`<span class="no">Nghỉ có phép: <b>${D.cp.length}</b> buổi (${dl(D.cp)})</span>`:'')
+    +(D.kp.length?`<span class="no">Nghỉ không phép: <b>${D.kp.length}</b> buổi (${dl(D.kp)})</span>`:'')
+    +(D.bu.length?`<span>Học bù: <b>${D.bu.length}</b> buổi (${dl(D.bu)})</span>`:'')+'</div>';
+  const att=attTop(D.att);
+  const bars=D.hw.length?`<div class="bc-chart" style="margin-top:0"><div class="t">TRUNG BÌNH ${D.hwAvg}% · ${D.hw.length} BUỔI</div>
+    <div class="bc-bars">${D.hw.map(([,p])=>`<div class="bc-bar"><span class="v">${p}%</span><div class="b${p<80?' lo':''}" style="height:${Math.max(3,p*.46)}px"></div></div>`).join('')}</div>
+    <div class="bc-lbl">${D.hw.map(([d])=>`<span>${dmS(d)}</span>`).join('')}</div></div>`:'<div class="bc-none">Tháng này chưa có BTVN.</div>';
+  const checks=D.ck.length?`<table class="bc-tbl"><tr><th style="width:70px">Ngày</th><th>Bài kiểm tra</th><th style="width:78px">Điểm</th><th>Nhận xét</th></tr>`
+    +D.ck.map(([d,n,sc,mx,nt])=>`<tr><td class="c">${dmS(d)}</td><td>${esc(n)}</td><td class="c"><span class="hw">${esc(sc)}</span>/${esc(mx)}</td><td>${nt?`<span class="hw">${esc(nt)}</span>`:''}</td></tr>`).join('')+'</table>'
     :'<div class="bc-none">Tháng này con chưa có bài kiểm tra định kỳ.</div>';
   return `<div class="sheet c2 rm bc f-lora">
    <img class="wm" src="${L}">
@@ -269,14 +272,14 @@ function sheetHTML(){
     <div class="sh-title">BÁO CÁO KHÓA</div>
     <div class="sh-sub">KẾT QUẢ HỌC TẬP CẢ KHÓA – GỬI PHỤ HUYNH HỌC VIÊN</div>
     <div class="sh-info">
-      <div><div class="sh-lab">HỌ TÊN HỌC VIÊN | LỚP</div><div class="sw o"><div class="sh-box"><span class="hw">${esc(s.name)}${s.cls?' | '+esc(s.cls):''}</span></div></div></div>
-      <div><div class="sh-lab">THỜI GIAN KHÓA</div><div class="sw o"><div class="sh-box" style="white-space:nowrap"><span class="hw">${dmS(k.a)}</span>&nbsp;<b>–</b>&nbsp;<span class="hw">${dmS(end)}</span><b>/${end.slice(0,4)}</b></div></div></div>
+      <div><div class="sh-lab">HỌ TÊN HỌC VIÊN | LỚP</div><div class="sw o"><div class="sh-box"><span class="hw">${esc(D.ten)}${D.lop?' | '+esc(D.lop):''}</span></div></div></div>
+      <div><div class="sh-lab">THỜI GIAN KHÓA</div><div class="sw o"><div class="sh-box" style="white-space:nowrap"><span class="hw">${dmS(D.a)}</span>&nbsp;<b>–</b>&nbsp;<span class="hw">${dmS(D.end)}</span><b>/${D.end.slice(0,4)}</b></div></div></div>
     </div>
     <div class="sh-h n1">KẾT QUẢ HỌC TẬP</div>
     <div class="bc-stats">
-      <div class="sw p"><div class="bc-st"><div class="t">TỪ VỰNG THUỘC (TB)</div><div class="big">${M.asked?Math.round(M.words/M.asked*100)+'<small>%</small>':'—'}</div><div class="s">${M.asked?`${M.words}/${M.asked} từ · ${M.nTests} lần khảo`:'Chưa khảo từ'}</div></div></div>
-      <div class="sw p"><div class="bc-st"><div class="t">HOÀN THÀNH BTVN</div><div class="big">${M.hwAvg==null?'—':M.hwAvg+'<small>%</small>'}</div><div class="s">${M.hwS.length?`trung bình ${M.hwS.length} buổi`:'Chưa có BTVN'}</div></div></div>
-      <div class="sw p"><div class="bc-st"><div class="t">TINH THẦN HỌC TẬP</div><div class="big" style="font-size:${att&&att.length>4?19:24}px">${att||'—'}</div><div class="s">${att?[['tot','tốt'],['kha','khá'],['cct','cần cố gắng']].filter(([k])=>M.att[k]).map(([k,t])=>`${M.att[k]} buổi ${t}`).join(' · '):''}</div></div></div>
+      <div class="sw p"><div class="bc-st"><div class="t">TỪ VỰNG THUỘC (TB)</div><div class="big">${D.asked?Math.round(D.words/D.asked*100)+'<small>%</small>':'—'}</div><div class="s">${D.asked?`${D.words}/${D.asked} từ · ${D.nTests} lần khảo`:'Chưa khảo từ'}</div></div></div>
+      <div class="sw p"><div class="bc-st"><div class="t">HOÀN THÀNH BTVN</div><div class="big">${D.hwAvg==null?'—':D.hwAvg+'<small>%</small>'}</div><div class="s">${D.hw.length?`trung bình ${D.hw.length} buổi`:'Chưa có BTVN'}</div></div></div>
+      <div class="sw p"><div class="bc-st"><div class="t">TINH THẦN HỌC TẬP</div><div class="big" style="font-size:${att&&att.length>4?19:24}px">${att||'—'}</div><div class="s">${att?[['tot','tốt'],['kha','khá'],['cct','cần cố gắng']].filter(([k])=>D.att[k]).map(([k,t])=>`${D.att[k]} buổi ${t}`).join(' · '):''}</div></div></div>
     </div>
     <div class="sh-h n2">ĐIỂM KIỂM TRA</div>
     ${checks}
@@ -367,6 +370,50 @@ $('#bCopy').onclick=async()=>{if(!stu(ptSid)){toast('Chọn học sinh trước 
 $('#bShare').onclick=async()=>{try{const b=await makePNG(),f=new File([b],pngName(),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
   else{download(b,pngName());toast('Máy này không hỗ trợ chia sẻ trực tiếp – đã tải ảnh về');}}catch(e){if(e.name!=='AbortError')console.error(e);}};
+
+/* ---------- Báo cáo khóa đã lưu (Ms yêu cầu 2026-12-31) ----------
+   Mỗi lần bấm Lưu báo cáo = 1 bản ghi reports {id:'<hs>_KL<giờ lưu>', month:'KL', bcAt, bc:{số liệu khoaData}} – giữ nguyên bản đã gửi dù sau này sửa phiếu.
+   cmt để trống để cổng học viên không hiện trùng nhận xét. */
+const bsLive=()=>db.reports.filter(r=>r.month==='KL'&&r.bc&&!r.deleted).sort((a,b)=>(b.bcAt||0)-(a.bcAt||0));
+const gioLuu=t=>{const d=new Date(t);return dmS(isoD(d))+'/'+d.getFullYear()+' '+two(d.getHours())+':'+two(d.getMinutes());};
+$('#bSave').onclick=()=>{
+  if(cmtDirty)saveCmt(true);const D=khoaData();if(!D){toast('Chưa có báo cáo để lưu');return;}
+  const cu=bsLive().find(r=>r.studentId===ptSid&&r.bc.a===D.a);
+  if(cu&&JSON.stringify(cu.bc)===JSON.stringify(D)){toast('Bản này đã lưu lúc '+gioLuu(cu.bcAt));return;}
+  const now=Date.now(),r={id:ptSid+'_KL'+now.toString(36),studentId:ptSid,month:'KL',cmt:'',bcAt:now,bc:D};
+  db.reports.push(r);SYNC.touch('reports',r);persist();renderBs();toast('Đã lưu báo cáo của '+D.ten);};
+function renderBs(){
+  const q=boDau($('#bsFind').value),A=bsLive().filter(r=>!q||khop({name:r.bc.ten,cls:r.bc.lop},q)),L=A.slice(0,50);
+  $('#bsList').innerHTML=L.length?L.map(r=>{const D=r.bc;return `<div class="pck"><div class="pck-h" style="flex-wrap:wrap"><span style="flex:1 1 170px"><b>${esc(D.ten)}</b>${D.lop?' – '+esc(D.lop):''}<br><small>Khóa ${esc(D.i)}: ${dmS(D.a)} – ${dmS(D.end)} · lưu ${gioLuu(r.bcAt)}</small></span>
+    <button type="button" class="btn g" data-bso="${esc(r.id)}" style="padding:6px 14px">Mở</button><button type="button" class="pck-del" style="margin-left:0;min-height:36px" data-bsx="${esc(r.id)}">Xóa</button></div></div>`;}).join('')
+      +(A.length>50?`<p class="hint">Đang hiện 50 bản mới nhất trong ${A.length} bản. Gõ tên để tìm bản cũ hơn.</p>`:'')
+    :`<p class="hint" style="margin:6px 0 0">${q?'Không thấy báo cáo của học sinh này.':'Chưa có báo cáo nào. Bấm Lưu báo cáo dưới phiếu xem trước để lưu.'}</p>`;}
+$('#bsFind').addEventListener('input',renderBs);
+$('#bsList').onclick=e=>{const o=e.target.closest('[data-bso]'),x=e.target.closest('[data-bsx]');
+  if(o)bsOpen(o.dataset.bso);
+  if(x){const r=db.reports.find(y=>y.id===x.dataset.bsx);if(!r||!confirm(`Xóa báo cáo đã lưu của ${r.bc.ten} (lưu ${gioLuu(r.bcAt)})?`))return;
+    db.reports=db.reports.filter(y=>y!==r);SYNC.remove('reports',r.id);persist();renderBs();toast('Đã xóa báo cáo');}};
+let bsBlob=null,bsName='',bsLan=0;
+const bsClose=()=>{bsLan++;$('#bsBox').hidden=true;};
+async function bsOpen(id){
+  const r=bsLive().find(x=>x.id===id);if(!r)return;
+  if(!window.html2canvas){toast('Chưa tải được công cụ chụp ảnh – kiểm tra mạng internet');return;}
+  const lan=++bsLan,D=r.bc,im=$('#bsImg');bsBlob=null;im.removeAttribute('src');
+  $('#bsTit').textContent=`${D.ten} – Khóa ${D.i}, lưu ${gioLuu(r.bcAt)}`;$('#bsBox').hidden=false;$('#bsX').focus();
+  $$('#bsBox [data-can]').forEach(b=>b.disabled=true);
+  try{await document.fonts.ready;const ex=$('#bsExport');ex.innerHTML=sheetHTML(D);fitCmt(ex);
+    const c=await html2canvas(ex.querySelector('.sheet'),{scale:2,backgroundColor:'#ffffff',logging:false}),b=await new Promise(res=>c.toBlob(res,'image/png'));
+    if(lan!==bsLan)return;
+    bsBlob=b;bsName=`BaoCaoKhoa_${fileSafe(D.ten)}_K${D.i}.png`;if(im._u)URL.revokeObjectURL(im._u);im.src=im._u=URL.createObjectURL(b);
+    $$('#bsBox [data-can]').forEach(b=>b.disabled=false);
+  }catch(e){console.error(e);if(lan===bsLan){bsClose();toast('Không tạo được ảnh – tải lại trang rồi thử lại');}}}
+$('#bsX').onclick=bsClose;$('#bsBox').onclick=e=>{if(e.target.id==='bsBox')bsClose();};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bsBox').hidden)bsClose();});
+$('#bsDown').onclick=()=>{if(bsBlob)download(bsBlob,bsName);};
+$('#bsCopy').onclick=async()=>{if(!bsBlob)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':bsBlob})]);toast('Đã sao chép ảnh – vào nhóm Zalo bấm Ctrl+V');}
+  catch(e){download(bsBlob,bsName);toast('Trình duyệt không cho sao chép ảnh – đã tải ảnh về máy');}};
+$('#bsShare').onclick=async()=>{if(!bsBlob)return;const f=new File([bsBlob],bsName,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{download(bsBlob,bsName);toast('Máy này không hỗ trợ chia sẻ trực tiếp – đã tải ảnh về');}}catch(e){if(e.name!=='AbortError')console.error(e);}};
 
 /* ---------- 4. Báo cáo tuần (kiểm tra sát, gửi PH mỗi tuần) ----------
    Điểm kiểm tra sát lưu vào checks (như điểm KT thường → phiếu tháng cũng thấy).
