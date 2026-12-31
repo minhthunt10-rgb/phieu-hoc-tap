@@ -233,7 +233,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     };
     $('chep').onclick = function () {
       if (!mkChung) { $('mkchung').focus(); return bao('Ms đặt mật khẩu trợ giảng trước nhé.'); }
-      var t = 'Chào em, Ms đã xem CV và muốn trò chuyện thêm với em về vị trí trợ giảng. Buổi phỏng vấn online qua Google Meet, khoảng 20 phút.\n\nEm bấm vào link này để chọn giờ phù hợp với em nhé:\n' + location.href.split('#')[0] + '\nMật khẩu: ' + mkChung + '\n\nGiờ nào đã có bạn chọn thì sẽ không bấm được nữa. Nếu không có giờ nào hợp, em nhắn lại cho Ms nhé.\n\nĐến giờ hẹn, em vui lòng bật cam, mic và vào đúng giờ giúp Ms nhé.';
+      var t = 'Chào em, Ms đã đọc CV của em và muốn trao đổi với em thêm. Buổi phỏng vấn sẽ diễn ra online qua Google Meet khoảng 20 phút, em cứ thoải mái nhé.\n\nEm chọn giờ nào tiện cho mình ở link này giúp Ms:\n' + location.href.split(/[?#]/)[0] + '\nMật khẩu: ' + mkChung + '\n\nEm chọn giúp Ms trước 22h tối nay nhé, vì bạn nào chọn trước sẽ được giữ giờ trước. Nếu chưa có giờ nào hợp, em nhắn Ms để Ms sắp xếp thêm giờ nha.';
       chepTin(t);
     };
     function vao(p, im) {
