@@ -138,6 +138,14 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     if (qua.length) { var de = el('details'); de.append(el('summary', '', 'Lịch đã qua (' + qua.length + ')')); nhom(de, qua); h.append(de); }
     xemTruoc();
   }
+  function chepTin(t) {
+    navigator.clipboard.writeText(t).then(function () { bao('Đã chép, Ms dán vào Zalo.'); }, function () { prompt('Ms chép tin này:', t); });
+  }
+  function tinMeet(r) {
+    return 'Chào ' + r.ten + ', Ms xác nhận lịch phỏng vấn trợ giảng của em nhé.\n\nThời gian: ' + r.tu + '–' + r.den + ', ' + viNgay(r.ngay) +
+      '\nHình thức: online qua Google Meet\nLink vào phòng: ' + r.meet +
+      '\n\nĐến giờ hẹn, em bấm vào link rồi chờ Ms duyệt vào phòng. Em vui lòng bật cam, mic và vào đúng giờ giúp Ms nhé.\n\nNếu bận đột xuất, em nhắn Ms sớm để đổi giờ. Hẹn gặp em!';
+  }
   function nhom(h, ds) {
     var g = theoNgay(ds);
     Object.keys(g).forEach(function (ng) {
@@ -149,6 +157,11 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
         if (laMeet(r.meet)) {
           var sm = el('small'), a = el('a', '', 'Vào Google Meet'); a.href = r.meet; a.target = '_blank'; a.rel = 'noopener';
           sm.append(a); tt.append(sm);
+          if (!r.qua) {
+            var bc = el('button', 'tao chep', 'Chép tin nhắn'); bc.setAttribute('aria-label', 'Chép tin nhắn gửi ' + r.ten);
+            bc.onclick = function () { chepTin(tinMeet(r)); };
+            tt.append(bc);
+          }
         }
         o.append(el('time', '', r.tu + '–' + r.den), tt);
         if (r.dat && !r.qua && !r.meet && coMeet) {
@@ -219,7 +232,7 @@ if (location.hostname === 'localhost') DL_URL = '/api';   // chạy thử trên 
     $('chep').onclick = function () {
       if (!mkChung) { $('mkchung').focus(); return bao('Ms đặt mật khẩu trợ giảng trước nhé.'); }
       var t = 'Chào em, Ms đã xem CV và muốn trò chuyện thêm với em về vị trí trợ giảng. Buổi phỏng vấn online qua Google Meet, khoảng 20 phút.\n\nEm bấm vào link này để chọn giờ phù hợp với em nhé:\n' + location.href.split('#')[0] + '\nMật khẩu: ' + mkChung + '\n\nGiờ nào đã có bạn chọn thì sẽ không bấm được nữa. Nếu không có giờ nào hợp, em nhắn lại cho Ms nhé.\n\nĐến giờ hẹn, em vui lòng bật cam, mic và vào đúng giờ giúp Ms nhé.';
-      navigator.clipboard.writeText(t).then(function () { bao('Đã chép, Ms dán vào Zalo.'); }, function () { prompt('Ms chép tin này:', t); });
+      chepTin(t);
     };
     function vao(p, im) {
       return api('co', { pw: p }).then(function (r) { mk = p; luu(KM, p); nhanMs(r); })
