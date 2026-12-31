@@ -319,6 +319,14 @@ table.gs .num[data-l]::before{content:attr(data-l) ": ";color:var(--s);font-weig
     </div>
     <p class="hint" style="margin:6px 0 0">Sửa nhận xét xong bấm ra ngoài là tự lưu. Nút Xóa dùng cho dòng điểm bị trùng.</p>
    </div>
+   <div class="card">
+    <h3>Số buổi học</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+     <div><label class="f" for="pHoc">Số buổi đã học</label><input type="text" inputmode="numeric" id="pHoc" autocomplete="off"></div>
+     <div><label class="f" for="pTong">Tổng số buổi của khóa</label><input type="text" inputmode="numeric" id="pTong" autocomplete="off"></div>
+    </div>
+    <p class="hint" style="margin:6px 0 0">Để trống là tự tính. Gõ số nào thì báo cáo hiện số đó, tự lưu cho khóa này.</p>
+   </div>
    <div class="card sec4">
     <h3>Nhận xét của cô (cả khóa)</h3>
     <textarea id="pCmt" rows="5" placeholder="Khóa này con đi học đều, hoàn thành tốt BTVN…"></textarea>
@@ -390,6 +398,6 @@ table.gs .num[data-l]::before{content:attr(data-l) ": ";color:var(--s);font-weig
 <div class="toast" id="toast"></div>
 <script src="sync.js?v=202612292000"></script>
 <script src="lo-trinh-luyen-thi.js?v=202611181400"></script>
-<script src="bao-cao.js?v=202612301000"></script>
+<script src="bao-cao.js?v=202612312030"></script>
 </body>
 </html>

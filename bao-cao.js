@@ -63,7 +63,10 @@ function summary(s,mon,rng){
   const caList=sess.filter(x=>!x.bu).flatMap(x=>Array(Math.max(1,String(x.fNo||"").split("+").filter(p=>/\d/.test(p)).length)).fill(x));
   // buổi nghỉ (có phép / không phép) vẫn tính buổi của khóa
   const nCp=caList.filter(x=>x.abs==='cp').length,nKp=caList.filter(x=>x.abs==='kp').length;
-  return {sess,caList,buList,nCa:caList.length,nCp,nKp,days,hwS,hwAvg,words,asked,nTests,att,checks,cmt:rep?rep.cmt:'',total:+s.total||12};
+  // nHoc = số buổi có đi học thật (Ms báo lỗi 2026-12-31): trừ buổi nghỉ, cộng buổi học bù (không quá số buổi đã nghỉ)
+  // tong = số buổi của khóa; khóa học nhiều hơn số ghi trong hồ sơ thì lấy số buổi thật (tránh 06/4)
+  const total=+s.total||12,nHoc=caList.length-nCp-nKp+Math.min(buList.filter(x=>!x.abs).length,nCp+nKp),tong=Math.max(total,nHoc);
+  return {sess,caList,buList,nHoc,tong,nCa:caList.length,nCp,nKp,days,hwS,hwAvg,words,asked,nTests,att,checks,cmt:rep?rep.cmt:'',total};
 }
 // trung bình mỗi lần khảo: "TB 21/30 (70%)"
 // tỉ lệ từ thuộc (mỗi từ tính 1 lần, theo lần khảo gần nhất)
@@ -222,7 +225,7 @@ $('#pStudent').onchange=()=>{if(cmtDirty)saveCmt(true);ptSid=$('#pStudent').valu
 $('#pKhoa').onchange=()=>{if(cmtDirty)saveCmt(true);ptK=$('#pKhoa').value;loadCmt();drawPT();};
 $('#pNext').onclick=()=>{if(cmtDirty)saveCmt(true);const o=$$('#pStudent option').map(x=>x.value),i=o.indexOf(ptSid);if(o.length){ptSid=o[(i+1)%o.length];$('#pStudent').value=ptSid;ptK=null;fillK();loadCmt();drawPT();}};
 const kRepId=()=>{const k=curK();return k?ptSid+'_K'+k.a:'';};
-function loadCmt(){const r=db.reports.find(x=>x.id===kRepId());$('#pCmt').value=r?r.cmt:'';cmtDirty=false;}
+function loadCmt(){const r=db.reports.find(x=>x.id===kRepId());$('#pHoc').value=r&&r.nHoc!=null?r.nHoc:'';$('#pTong').value=r&&r.nTong!=null?r.nTong:'';$('#pCmt').value=r?r.cmt:'';cmtDirty=false;}
 function saveCmt(quiet){
   if(!stu(ptSid)||!curK())return false;
   const id=kRepId(),cmt=$('#pCmt').value.trim();let r=db.reports.find(x=>x.id===id);
@@ -230,6 +233,13 @@ function saveCmt(quiet){
   r.cmt=cmt;SYNC.touch('reports',r);persist();cmtDirty=false;if(!quiet)toast('Đã lưu nhận xét khóa');return true;
 }
 $('#pSave').onclick=()=>saveCmt();
+/* Ms tự sửa 2 số "Số buổi học: đã học / cả khóa" (Ms yêu cầu 2026-12-31): lưu nHoc, nTong vào bản ghi nhận xét khóa; để trống = tự tính */
+const soBuoi=M=>{const r=db.reports.find(x=>x.id===kRepId())||{};return {hoc:r.nHoc!=null?r.nHoc:M.nHoc,tong:r.nTong!=null?r.nTong:M.tong};};
+[['#pHoc','nHoc'],['#pTong','nTong']].forEach(([q,f])=>$(q).addEventListener('input',e=>{
+  const v=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=v;if(!stu(ptSid)||!curK())return;
+  const id=kRepId();let r=db.reports.find(x=>x.id===id);
+  if(!r){if(v==='')return;r={id,studentId:ptSid,month:'K'+curK().a,cmt:''};db.reports.push(r);}
+  r[f]=v===''?null:+v;SYNC.touch('reports',r);persist();drawPT();}));
 function renderPT(){fillPT();if(!cmtDirty)loadCmt();drawPT();}
 
 function sheetHTML(){
@@ -240,7 +250,8 @@ function sheetHTML(){
   const nghiCp=M.caList.filter(x=>x.abs==='cp'),nghiKp=M.caList.filter(x=>x.abs==='kp'),bu=M.buList;
   const uniq=xs=>xs.filter((x,i)=>xs.indexOf(x)===i);
   // chuyên cần gọn: số buổi + (nếu có) ngày nghỉ, buổi học bù
-  const cc=`<div class="bm-cc"><span>Số buổi học: <span class="hw">${two(M.nCa)}</span> / <b>${M.total}</b></span>`
+  const sb=soBuoi(M);
+  const cc=`<div class="bm-cc"><span>Số buổi học: <span class="hw">${two(sb.hoc)}</span> / <b>${two(sb.tong)}</b></span>`
     +(nghiCp.length?`<span class="no">Nghỉ có phép: <b>${uniq(nghiCp).length}</b> buổi (${dl(uniq(nghiCp))})</span>`:'')
     +(nghiKp.length?`<span class="no">Nghỉ không phép: <b>${uniq(nghiKp).length}</b> buổi (${dl(uniq(nghiKp))})</span>`:'')
     +(bu.length?`<span>Học bù: <b>${bu.length}</b> buổi (${dl(bu)})</span>`:'')+'</div>';
@@ -284,7 +295,8 @@ function fitCmt(root){root.querySelectorAll('.bc-cmt .tx').forEach(el=>{let s=17
   while(s>11&&el.scrollHeight>H){s-=.5;el.style.fontSize=s+'px';}});}
 function drawPT(){
   const s=stu(ptSid),k=curK(),M=s&&k?summary(s,'',{a:k.a,b:k.b}):null;
-  $('#pInfo').innerHTML=M?`Khóa ${k.i} (từ ${dmS(k.a)}): ${M.nCa}/${M.total} buổi · BTVN ${M.hwAvg==null?'—':M.hwAvg+'%'} · ${M.asked?M.words+' từ thuộc':'chưa khảo từ'} · ${M.checks.length} bài KT`:'';
+  const sb=M?soBuoi(M):{};$('#pHoc').placeholder=M?'Tự tính: '+M.nHoc:'';$('#pTong').placeholder=M?'Tự tính: '+M.tong:'';
+  $('#pInfo').innerHTML=M?`Khóa ${k.i} (từ ${dmS(k.a)}): ${sb.hoc}/${sb.tong} buổi · BTVN ${M.hwAvg==null?'—':M.hwAvg+'%'} · ${M.asked?M.words+' từ thuộc':'chưa khảo từ'} · ${M.checks.length} bài KT`:'';
   drawPChecks(M);
   const h=sheetHTML(),ex=$('#bcExport');ex.innerHTML=h;fitCmt(ex);
   $('#bcPrev').innerHTML=ex.innerHTML;fitPrev();
