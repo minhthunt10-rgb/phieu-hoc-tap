@@ -10,6 +10,13 @@
 <style>
   .seg2{display:flex;gap:6px;flex-wrap:wrap}.seg2 label{border:1px solid #d9d0c2;border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:13px}
   .seg2 input{margin-right:5px}
+  .rcal{border:1px solid #d9d0c2;border-radius:12px;padding:10px;max-width:420px}
+  .rcal .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.rcal .rh b{color:#2C5A20}
+  .rcal .rh button{border:1px solid #d9d0c2;background:#fff;border-radius:8px;width:40px;height:36px;font-size:18px;cursor:pointer}
+  .rcal .rg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.rcal .rg small{font-weight:700;color:#8a8375}
+  .rcal .rg button{border:1px solid #e6e0d4;background:#fff;border-radius:8px;height:44px;padding:0;font:600 15px/1.1 inherit;font-family:inherit;cursor:pointer;color:#333}
+  .rcal .rg button.td{border-color:#D9682A}.rcal .rg button.on{background:#3F6E2A;border-color:#3F6E2A;color:#fff}
+  .rcal .rg button i{display:block;font:600 10px/1.2 inherit;font-family:inherit;font-style:normal}
   .days{display:flex;gap:6px;flex-wrap:wrap}.days label{border:1px solid #d9d0c2;border-radius:8px;padding:4px 9px;font-weight:700;font-size:13px;cursor:pointer}
   .dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .dchips button{border:1px solid #8DBB72;background:#F3F8EF;color:#3F6E2A;border-radius:8px;padding:4px 8px;font-size:12.5px;cursor:pointer}
@@ -326,14 +333,21 @@
   </div>
   <div class="card"><h3>Lịch 12 buổi kế tiếp</h3>
    <div id="stKeep" class="hint" style="display:none;background:#EEF5E8;border:1px solid #CFE3C2;border-radius:10px;padding:8px 10px;margin:0 0 6px;color:#2C5A20"></div>
-   <div class="row"><div><label class="f">Ngày học buổi đầu</label><input type="date" id="start"></div>
+   <label class="f">Cách xếp lịch</label>
+   <div class="seg2"><label><input type="radio" name="lk" value="auto" checked>Tự tính theo thứ</label><label><input type="radio" name="lk" value="real">Chọn ngày học thực tế</label></div>
+   <div class="row"><div class="lkA"><label class="f">Ngày học buổi đầu</label><input type="date" id="start"></div>
      <div><label class="f">Từ buổi số</label><input type="text" id="from" class="num" inputmode="numeric" autocomplete="off" value="1"></div>
-     <div><label class="f">Số buổi</label><input type="text" id="cnt" class="num" inputmode="numeric" autocomplete="off" value="12"></div>
+     <div class="lkA"><label class="f">Số buổi</label><input type="text" id="cnt" class="num" inputmode="numeric" autocomplete="off" value="12"></div>
      <div><label class="f">Bé đang học buổi</label><input type="text" id="cur" class="num" inputmode="numeric" autocomplete="off" placeholder="Tự tính"></div></div>
    <p class="hint" style="margin:4px 0 0">Buổi hiện tại tự tính theo ngày hôm nay (buổi gần nhất đã tới ngày học). Gõ số khác nếu bé học bù/lệch lịch; gõ 0 để không tô.</p>
+   <div id="lkR" style="display:none"><label class="f">Bấm vào ngày bé học thực tế (bấm lại để bỏ)</label>
+    <div class="rcal" id="rcal"></div>
+    <p class="hint" style="margin:6px 0 0"><span id="rCnt"></span> <button type="button" class="btn g" id="rClr" style="padding:3px 9px;font-size:12px;margin-left:4px">Bỏ chọn hết</button></p></div>
+   <div class="lkA">
    <label class="f">Thứ học trong tuần</label><div class="days" id="days"></div>
    <label class="f">Bấm vào ngày để đánh dấu nghỉ (lịch tự lùi thêm 1 buổi)</label>
    <div class="dchips" id="dlist"></div>
+   </div>
    <label class="f">Chữ trong ngoặc sau ngày nghỉ – cô tự ghi (để trống = "đã lùi lịch")</label><input type="text" id="offTxt" placeholder="VD: Ms bận công tác, học bù T6 04/12">
    <label class="f">Ghi chú thêm (không bắt buộc)</label><input type="text" id="note" placeholder="VD: Ca 1, 17h30–19h00">
   </div>
@@ -443,6 +457,23 @@ $('#find').addEventListener('keydown',e=>{if(!suggL.length)return;
   else if(e.key==='Escape'){$('#sugg').style.display='none';}});
 $('#days').innerHTML=THU.map((t,i)=>`<label><input type="checkbox" value="${i}"> ${t}</label>`).join('');
 $('#day').value=iso(new Date());$('#start').value=iso(new Date());
+/* Chọn ngày học thực tế (Ms yêu cầu 2026-12-31): real = null → tự tính theo thứ; Set ngày → buổi xếp theo đúng các ngày đã bấm.
+   Chuyển sang chế độ này thì điền sẵn các ngày đang tự tính để chỉ cần sửa ngày lệch. */
+let real=null,rMon='';
+function setReal(a){real=a?new Set(a):null;const l=a?[...a].sort():[];rMon=(l[l.length-1]||iso(new Date())).slice(0,7);
+  document.querySelectorAll('[name=lk]').forEach(r=>r.checked=r.value===(real?'real':'auto'));}
+document.querySelectorAll('[name=lk]').forEach(r=>r.addEventListener('change',()=>{
+  if(r.value==='real'&&!real){const {out,skip}=sched();off.clear();skip.forEach(d=>off.add(d));setReal(out);}else if(r.value==='auto')setReal(null);}));
+$('#rClr').onclick=()=>{setReal([]);upd();};
+function drawReal(){document.querySelectorAll('.lkA').forEach(e=>e.style.display=real?'none':'');$('#lkR').style.display=real?'':'none';if(!real)return;
+  const [y,m]=rMon.split('-').map(Number),l=[...real].sort(),from=+$('#from').value||1,td=iso(new Date()),n=new Date(y,m,0).getDate();
+  let h='';for(let i=dow(new Date(y,m-1,1));i>0;i--)h+='<span></span>';
+  for(let i=1;i<=n;i++){const s=iso(new Date(y,m-1,i)),k=l.indexOf(s);
+    h+=`<button type="button" data-r="${s}" aria-pressed="${k>=0}" class="${k>=0?'on':''}${s===td?' td':''}">${i}${k>=0?`<i>Buổi ${from+k}</i>`:''}</button>`;}
+  $('#rcal').innerHTML=`<div class="rh"><button type="button" data-m="-1" aria-label="Tháng trước">‹</button><b>Tháng ${m}/${y}</b><button type="button" data-m="1" aria-label="Tháng sau">›</button></div><div class="rg">${THU.map(t=>`<small>${t}</small>`).join('')}${h}</div>`;
+  $('#rCnt').innerHTML=l.length?`Đã chọn <b>${l.length} buổi</b>: ${l.map(dm).join(', ')}`:'Chưa chọn ngày nào.';
+  $('#rcal').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{rMon=iso(new Date(y,m-1+ +b.dataset.m,1)).slice(0,7);drawReal();});
+  $('#rcal').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const s=b.dataset.r;if(real.has(s))real.delete(s);else{real.add(s);off.delete(s);}upd();});}
 [['800.000','1 buổi/tuần'],['1.200.000',''],['1.600.000','VIP'],['2.000.000','Kèm/IELTS'],['4.000.000','Kèm tại nhà']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=v+(t?' ('+t+')':'');b.onclick=()=>{$('#amt').value=v;upd();};$('#quick').appendChild(b);});
 
 // Số tiền bằng chữ
@@ -466,7 +497,7 @@ function stAutoFill(s){const ds=Object.keys((lich.days||{})[s.id]||{}).map(Numbe
   const last=(db.sessions||[]).filter(x=>x.studentId===s.id&&x.fDate).map(x=>x.fDate).sort().pop();
   let d=last?pd(last):new Date();if(last)d.setDate(d.getDate()+1);
   if(ds.length)for(let k=0;k<7&&!ds.includes(dow(d));k++)d.setDate(d.getDate()+1);
-  $('#start').value=iso(d);$('#from').value='1';$('#offTxt').value='';off.clear();$('#stKeep').style.display='none';}
+  setReal(null);$('#start').value=iso(d);$('#from').value='1';$('#offTxt').value='';off.clear();$('#stKeep').style.display='none';}
 $('#sel').onchange=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value);if(!s){upd();return;}
   $('#name').value=s.name;$('#cls').value=s.cls||'';
   $('#cur').value='';
@@ -477,7 +508,8 @@ $('#sel').onchange=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value
   const last1=phLive().find(r=>r.hpSid===s.id);
   if(last1&&confirm(`${s.name} đã có phiếu ${phKindLab((last1.ph||{}).kind).toLowerCase()} lưu ngày ${new Date(last1.phAt).toLocaleDateString('vi-VN')}.\nMở lại phiếu đó không? (Hủy = ghi phiếu mới)`))phOpen(last1.id);};
 
-function sched(){const ds=[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),n=+$('#cnt').value||12,out=[],skip=[];
+function sched(){if(real)return{out:[...real].sort(),skip:[...off].filter(d=>!real.has(d)).sort()};
+  const ds=[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),n=+$('#cnt').value||12,out=[],skip=[];
   if(!ds.length||!$('#start').value)return{out,skip};
   const d=pd($('#start').value);for(let k=0;k<400&&out.length<n;k++){if(ds.includes(dow(d))){const s=iso(d);(off.has(s)?skip:out).push(s);}d.setDate(d.getDate()+1);}
   return{out,skip};}
@@ -487,6 +519,7 @@ function upd(){
   const kind=document.querySelector('[name=kind]:checked').value,how=document.querySelector('[name=how]:checked').value;
   $('#dLab').textContent=kind==='thu'?'Ngày thu':'Hạn đóng';
   const {out,skip}=sched(),from=+$('#from').value||1,a=num();
+  drawReal();
   $('#dlist').innerHTML=out.concat(skip).sort().map(s=>`<button data-d="${s}" class="${off.has(s)?'off':''}">${THU[dow(pd(s))]} ${dm(s)}</button>`).join('')||'<span class="hint">Chọn thứ học để hiện lịch.</span>';
   document.querySelectorAll('#dlist button').forEach(b=>b.onclick=()=>{const s=b.dataset.d;off.has(s)?off.delete(s):off.add(s);upd();});
   const d=new Date(),no='HP-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
@@ -599,9 +632,9 @@ const SYNC=(!HP_TG&&window.createSync)?createSync({app:'hocphi',cols:['reports']
 let phEdit=null;
 const phLive=()=>hp.recs.filter(r=>String(r.id).startsWith('PH_')&&!r.deleted).sort((a,b)=>(b.phAt||0)-(a.phAt||0));
 const phKindLab=k=>k==='thu'?'Phiếu thu':'Thông báo';
-function phRead(){return{sid:$('#sel').value,name:$('#name').value,cls:$('#cls').value,kind:document.querySelector('[name=kind]:checked').value,
-  amt:$('#amt').value,day:$('#day').value,how:document.querySelector('[name=how]:checked').value,start:$('#start').value,from:$('#from').value,
-  cnt:$('#cnt').value,cur:$('#cur').value,days:[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),off:[...off],
+function phRead(){const rl=real?[...real].sort():null;return{...(rl?{real:rl}:{}),sid:$('#sel').value,name:$('#name').value,cls:$('#cls').value,kind:document.querySelector('[name=kind]:checked').value,
+  amt:$('#amt').value,day:$('#day').value,how:document.querySelector('[name=how]:checked').value,start:(rl&&rl[0])||$('#start').value,from:$('#from').value,
+  cnt:rl&&rl.length?String(rl.length):$('#cnt').value,cur:$('#cur').value,days:[...document.querySelectorAll('#days input:checked')].map(c=>+c.value),off:[...off],
   offTxt:$('#offTxt').value,note:$('#note').value};}
 function phWrite(p){$('#sel').value=p.sid||'';$('#name').value=p.name||'';$('#cls').value=p.cls||'';
   const s=(db.students||[]).find(x=>x.id===p.sid);$('#find').value=s?s.name+(s.cls?' – '+s.cls:''):'';
@@ -609,7 +642,7 @@ function phWrite(p){$('#sel').value=p.sid||'';$('#name').value=p.name||'';$('#cl
   document.querySelectorAll('[name=how]').forEach(r=>r.checked=r.value===(p.how||'Chuyển khoản'));
   $('#amt').value=p.amt||'';$('#day').value=p.day||'';$('#start').value=p.start||'';$('#from').value=p.from||'1';$('#cnt').value=p.cnt||'12';$('#cur').value=p.cur||'';
   document.querySelectorAll('#days input').forEach(c=>c.checked=(p.days||[]).includes(+c.value));
-  off.clear();(p.off||[]).forEach(d=>off.add(d));$('#offTxt').value=p.offTxt||'';$('#note').value=p.note||'';upd();}
+  off.clear();(p.off||[]).forEach(d=>off.add(d));setReal(p.real||null);$('#offTxt').value=p.offTxt||'';$('#note').value=p.note||'';upd();}
 function phSetEdit(id){phEdit=id;const r=id&&hp.recs.find(x=>x.id===id),n=$('#phEdNote');
   $('#phNew').style.display=id?'':'none';n.style.display=id?'':'none';
   if(r)n.textContent=`Đang mở phiếu đã lưu lúc ${new Date(r.phAt).toLocaleString('vi-VN')} – bấm 💾 Lưu phiếu để cập nhật phiếu này, hoặc ＋ Phiếu mới để lưu thành phiếu khác.`;
@@ -632,13 +665,13 @@ function renderPh(){const box=$('#phList');if(!box)return;const q=bd($('#phFind'
 const phLich=sid=>{const r=hp.recs.find(x=>x.id==='PHL_'+sid&&!x.deleted);if(r&&r.lich&&r.lich.start)return r;
   const p=phLive().find(x=>x.hpSid===sid&&x.ph&&x.ph.start);return p?{lich:p.ph,phAt:p.phAt}:null;}; // chưa có thì lấy từ phiếu đã lưu gần nhất
 function phLichSave(){const sid=$('#sel').value;if(!sid||!$('#start').value)return;
-  const p=phRead(),lc={start:p.start,days:p.days,from:p.from,cnt:p.cnt,off:p.off,offTxt:p.offTxt},id='PHL_'+sid;
+  const p=phRead(),lc={start:p.start,days:p.days,from:p.from,cnt:p.cnt,off:p.off,offTxt:p.offTxt,...(p.real?{real:p.real}:{})},id='PHL_'+sid;
   let r=hp.recs.find(x=>x.id===id);if(r&&!r.deleted&&JSON.stringify(r.lich)===JSON.stringify(lc))return;
   if(!r){r={id,month:'PHIEU',hpSid:sid};hp.recs.push(r);}delete r.deleted;
   Object.assign(r,{lich:lc,phAt:Date.now(),cmt:`Lịch khóa học phí – ${p.name} – buổi ${p.from||1}: ${dmy(p.start)}`});SYNC.touch('reports',r);hpSave();}
 function phLichApply(r){const l=r.lich;$('#start').value=l.start;$('#from').value=l.from||'1';$('#cnt').value=l.cnt||'12';
   document.querySelectorAll('#days input').forEach(c=>c.checked=(l.days||[]).includes(+c.value));
-  off.clear();(l.off||[]).forEach(d=>off.add(d));$('#offTxt').value=l.offTxt||'';
+  off.clear();(l.off||[]).forEach(d=>off.add(d));setReal(l.real||null);$('#offTxt').value=l.offTxt||'';
   const k=$('#stKeep');k.style.display='';k.innerHTML=`📌 Đang giữ lịch khóa đã làm phiếu ngày ${dm(iso(new Date(r.phAt)))}: buổi ${esc(l.from||1)} bắt đầu <b>${dmy(l.start)}</b>. <button type="button" class="btn g" id="stRe" style="padding:3px 9px;font-size:12px;margin-left:4px">↻ Tính lại (khóa mới)</button>`;
   $('#stRe').onclick=()=>{const s=(db.students||[]).find(x=>x.id===$('#sel').value);if(s){stAutoFill(s);upd();toast('Đã tính lại lịch – làm phiếu xong lịch mới sẽ được nhớ');}};}
 ['bCopy','bDown'].forEach(id=>$('#'+id).addEventListener('click',phLichSave));
@@ -1159,9 +1192,10 @@ function lgMoney(el){const p=el.value.slice(0,el.selectionStart).replace(/\D/g,'
 function lgBoxes(L){const box=(k,v,c)=>`<div class="lg-box"><small>${k}</small><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
   return (L.kieu==='luot'?box('Buổi làm',L.buoi+' buổi')+L.loai.map(l=>box(esc(l.ten)+' ('+Luong.vnd(l.gia)+')',fmt(l.n)+' lượt')).join(''):box('Mức lương',L.muc?Luong.mucTxt(L):'Chưa đặt')+box('Buổi làm',L.buoi+' buổi')+box('Số giờ',L.gio+' giờ'))+box('Tiền công',vnd(L.cong))+box('Trừ đi muộn',L.truTien?'−'+vnd(L.truTien):'0 đ',L.truTien?'#B23A33':'')+box('Bonus',L.bonus?'+'+vnd(L.bonus):'0 đ',L.bonus?'#2E7D32':'')+box('Thực nhận',vnd(L.thuc),'#D9682A');}
 // Bảng buổi của người tính theo lượt: hiện số lượt trang đọc được, sửa thẳng vào ô nếu ghi chú thiếu/sai
-function lgLuotTbl(ok,L,dis){return `<p class="hint" style="margin:0 0 6px">Số lượt tự đọc từ ghi chú. Sai hoặc thiếu thì sửa thẳng vào ô (ô cam = đã sửa tay, xoá trống để lấy lại số trong ghi chú).</p><table class="fnt"><thead><tr><th>Ngày</th><th>Ghi chú</th>${L.loai.map(l=>`<th class="r">${esc(l.ten)}</th>`).join('')}<th class="r">Tiền công</th></tr></thead><tbody>`+
+const lgThu=d=>['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dow(pd(String(d).slice(0,10)))]||'';
+function lgLuotTbl(ok,L,dis){return `<p class="hint" style="margin:0 0 6px">Số lượt tự đọc từ ghi chú. Sai hoặc thiếu thì sửa thẳng vào ô (ô cam = đã sửa tay, xoá trống để lấy lại số trong ghi chú).</p><table class="fnt"><thead><tr><th>Thứ</th><th>Ngày</th><th>Ghi chú</th>${L.loai.map(l=>`<th class="r">${esc(l.ten)}</th>`).join('')}<th class="r">Tiền công</th></tr></thead><tbody>`+
   ok.map(x=>{const s=lgSua(x),k=s||Luong.docLuot(x,L.loai);
-    return `<tr><td>${esc(dmy(String(x.date).slice(0,10)))}</td><td>${esc([x.lop,x.note].filter(Boolean).join(' · '))||'<small>Không ghi</small>'}${k?'':'<small class="lg-warn">Chưa đọc được số lượt</small>'}</td>`+
+    return `<tr><td>${lgThu(x.date)}</td><td>${esc(dmy(String(x.date).slice(0,10)))}</td><td>${esc([x.lop,x.note].filter(Boolean).join(' · '))||'<small>Không ghi</small>'}${k?'':'<small class="lg-warn">Chưa đọc được số lượt</small>'}</td>`+
       L.loai.map((l,i)=>`<td class="r"><input type="text" inputmode="decimal" class="lg-sl${s?' sua':k?'':' trong'}" id="lgl_${esc(x.id)}_${i}" data-id="${esc(x.id)}" aria-label="Lượt ${esc(l.ten)} ngày ${esc(dmy(String(x.date).slice(0,10)))}" value="${k?fmt(+k[Luong.khoa(l,i)]||0):''}"${dis}></td>`).join('')+
       `<td class="r">${vnd(k?L.loai.reduce((a,l,i)=>a+(+k[Luong.khoa(l,i)]||0)*l.gia,0):0)}</td></tr>`;}).join('')+'</tbody></table>';}
 function lgLuotSua(x,loai,e){if(!x)return;const id=lgLId(x),a=[...document.querySelectorAll('.lg-sl')].filter(q=>q.dataset.id===String(x.id)),v={};
@@ -1183,8 +1217,8 @@ function renderLgOne(){const el=$('#lgOne');if(!lgData)return;const tas=lgData.t
   if(!L)h+=`<div class="fin-empty">${esc(t.name)} không có lương trong ${mLab(m).toLowerCase()} (tháng đã chốt).</div>`;
   else h+=`<div class="lg-boxes" id="lgBoxes">${lgBoxes(L)}</div>
     <div class="lg-bonus"><b>Bonus ${mLab(m).toLowerCase()}</b><input type="text" inputmode="numeric" id="lgdb" value="${L.bonus?fmt(L.bonus):''}" placeholder="0"${dis}><input type="text" id="lgdbn" value="${esc(L.bonusNote||'')}" placeholder="Lý do (KPI, chăm chỉ, dạy thay…)"${dis}>${ch?'<small>Tháng đã chốt – mở chốt để sửa</small>':'<small>Gõ là lưu ngay</small>'}</div>`;
-  h+=`<h4 class="lg-h4">Buổi làm ${mLab(m).toLowerCase()} (đã duyệt)</h4>`+(ok.length&&L&&L.kieu==='luot'?lgLuotTbl(ok,L,dis):ok.length?`<table class="fnt"><thead><tr><th>#</th><th>Ngày</th><th>Giờ vào</th><th>Giờ ra</th><th class="r">Số giờ</th><th>Lớp / công việc</th><th>Đi muộn</th></tr></thead><tbody>`+
-    ok.map((x,i)=>{const l=Luong.lateMin(x.tin);return `<tr><td>${i+1}</td><td>${esc(dmy(String(x.date).slice(0,10)))}</td><td>${esc(x.tin)}</td><td>${esc(x.tout)}</td><td class="r">${x.hours}</td><td>${esc(x.lop||'')}</td><td>${l?`<span style="color:#B23A33">${l} phút</span>`:'–'}</td></tr>`;}).join('')+'</tbody></table>'
+  h+=`<h4 class="lg-h4">Buổi làm ${mLab(m).toLowerCase()} (đã duyệt)</h4>`+(ok.length&&L&&L.kieu==='luot'?lgLuotTbl(ok,L,dis):ok.length?`<table class="fnt"><thead><tr><th>#</th><th>Thứ</th><th>Ngày</th><th>Giờ vào</th><th>Giờ ra</th><th class="r">Số giờ</th><th>Lớp / công việc</th><th>Đi muộn</th></tr></thead><tbody>`+
+    ok.map((x,i)=>{const l=Luong.lateMin(x.tin);return `<tr><td>${i+1}</td><td>${lgThu(x.date)}</td><td>${esc(dmy(String(x.date).slice(0,10)))}</td><td>${esc(x.tin)}</td><td>${esc(x.tout)}</td><td class="r">${x.hours}</td><td>${esc(x.lop||'')}</td><td>${l?`<span style="color:#B23A33">${l} phút</span>`:'–'}</td></tr>`;}).join('')+'</tbody></table>'
     :'<div class="fin-empty">Chưa có buổi nào được duyệt trong tháng này.</div>')+
     (wait?`<p class="hint" style="margin:6px 0 0">Còn <b>${wait} buổi chờ duyệt</b> – duyệt ở trang <a href="diem-danh.html#co">Duyệt điểm danh</a> rồi bấm Tải lại.</p>`:'')+
     (ch&&L&&L.buoi!==ok.length?`<p class="hint" style="margin:6px 0 0">Lúc chốt có ${L.buoi} buổi, nay có ${ok.length} buổi đã duyệt – mở chốt nếu muốn tính lại.</p>`:'');
